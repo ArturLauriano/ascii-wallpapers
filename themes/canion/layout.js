@@ -23,12 +23,14 @@ function layout(W){
  const wide=sat((W-1920)/1920);
  const mid=curve([[505,.478],[535,.497],[575,.468],[640,.478],[720,.425],[800,.335],[900,.245],[1000,.165],[1080,.10]]);
  const half=curve([[505,.004],[540,.012],[600,.026],[660,.05],[740,.088],[820,.115],[920,.155],[1080,.21]]);
+ const vast=smooth(2562,3840,W);
  return {wide,
   // Ground line under the forest: above it, crowns move with the wind.
   roots:x=>mix(560,712,smooth(.50,.66,x/W)),sunX:W*.402,sunY:404,
   riverMid:y=>mid(y)*W,riverHalf:y=>half(y)*W,
   left:y=>(mid(y)-half(y))*W,right:y=>(mid(y)+half(y))*W,
   // Feet of each elk: x, y and body size.
-  herd:[[W*.615,968,122+22*wide],[W*.775,836,92+16*wide],[W*.865,872,98+16*wide],[W*.692,800,63+10*wide]]
+  // Spread so that their walks hardly ever cross. Narrow screens get smaller animals.
+  herd:[[.600-.030*vast,968,97+26*wide+14*vast],[.845-.012*vast,834,73+20*wide+10*vast],[.690+.006*vast,884,78+20*wide+10*vast],[.940+.004*vast,914,70+18*wide+8*vast]].map(([x,y,s])=>[W*x,y,s])
  }
 }

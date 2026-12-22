@@ -5,37 +5,45 @@ function elk(bull,young=false){
  const m=new Shape('elk'),coat=bull?[255,186,116]:[250,170,102],mane=bull?[158,78,52]:[176,92,58],leg=[150,82,56],pale=[255,236,196],line=[92,42,36];
  // Flat colour areas with drawn seams: shoulder, haunch and belly stay legible as letters.
  m.loft([[-.95,.13,.05,.04],[-.88,.12,.25,.19],[-.62,.11,.34,.25],[-.2,.05,.345,.265],[.2,.04,.37,.265],[.48,.10,.35,.225],[.66,.16,.24,.15],[.74,.17,.02,.02]],([x,y,z])=>{
-  if(x<-.79)return pale;
   if(x>.43+.10*y)return mane;
   if(x>.35+.10*y)return line;
-  const haunch=Math.hypot((x+.60)/.34,(y+.02)/.36);if(abs(haunch-1)<.10&&x>-.6)return [176,96,62];
+  if(x<-.70)return blend3(coat,pale,sat((-.70-x)*11));
   if(y<-.20)return [168,92,64];
   return coat
  },44,28);
  const thick=bull?1:.78;
  m.tube([[.44,.10,0,.27*thick],[.66,.34,0,.225*thick],[.82,.58,0,.165*thick],[.93,.77,0,.115]],(p,u)=>u>.90?line:bull||u<.35?mane:[186,104,66],18,14,20);
- // Head, built a little larger than life so that the features survive the lettering.
- m.tube([[.86,.80,0,.11],[1.0,.83,0,.172],[1.17,.78,0,.142],[1.36,.70,0,.105],[1.50,.65,0,.082],[1.56,.63,0,.03]],([x,y,z],u,v)=>{
-  if(u>.86)return [44,24,30];
-  if(u>.74)return pale;
-  if(u<.16)return line;
+ // Head, built larger than life so that the features survive the lettering, above all on the
+ // calf, whose face is only a few letters wide.
+ const big=young?1.26:.92,at=([x,y,z,...r])=>[.94+(x-.94)*big*(young&&x>1?.74:1),.80+(y-.80)*big,z*big,...r.map(v=>v*big)],ball=(c,r,col)=>m.ball(at(c),r.map(v=>v*big),col,7,9,21);
+ m.tube([[.86,.80,0,.11],[1.0,.83,0,.172],[1.17,.78,0,.142],[1.36,.70,0,.105],[1.50,.65,0,.082],[1.56,.63,0,.03]].map(at),([x,y,z],u,v)=>{
+  if(u>.84)return [30,16,24];
+  if(u>(young?.68:.70))return pale;
+  if(u<.12)return line;
+  if(young)return [246,150,84];
   return sin(v*TAU)<-.45?[255,226,180]:bull?[226,138,84]:[244,164,104]
  },20,16,21);
  for(const s of [1,-1]){
-  m.ball([1.09,.865,.125*s],[.105,.080,.035],[255,238,204],7,9,21);m.ball([1.10,.868,.150*s],[.062,.056,.03],[4,2,8],7,8,21);
-  m.fin([[.88,.93,s*.07],[.76,1.06,s*.22],[.66,1.09,s*.38]],[[.98,.90,s*.09],[.92,.95,s*.26],[.68,1.05,s*.39]],(p,u,v)=>v>.3&&v<.75&&u<.8?pale:[170,92,60],22,7,4,.02);
+  if(young)ball([1.13,.845,.135*s],[.085,.078,.05],[0,0,0]);
+  else{ball([1.08,.865,.125*s],[.115,.092,.035],[255,240,208]);ball([1.10,.868,.150*s],[.070,.066,.03],[4,2,8])}
+  // A calf holds its big ears up, clear of the face.
+  const ear=([x,y,z])=>at(young?[x+.04,y+(y-.9)*.75,z*.8]:[x,y,z]);
+  m.fin([[.88,.93,s*.07],[.76,1.06,s*.22],[.66,1.09,s*.38]].map(ear),[[.98,.90,s*.09],[.92,.95,s*.26],[.68,1.05,s*.39]].map(ear),(p,u,v)=>v>.3&&v<.75&&u<.8?pale:[170,92,60],22,7,4,.02);
   if(bull){
-   const bone=(p,u)=>u>.55?[255,255,250]:[255,236,206],B=[[.94,.92,.07],[.78,1.18,.26],[.60,1.50,.42],[.55,1.84,.44],[.66,2.12,.34]];
-   m.tube(B.map(([x,y,z],i)=>[x,y,z*s,[.058,.056,.05,.042,.02][i]]),bone,22,7,21);
-   for(const [i,dx,dy,dz] of [[0,.42,.16,.06],[1,.40,.24,.08],[2,.36,.34,.06],[3,.30,.26,.02],[3,-.20,.34,.04]]){
-    const [x,y,z]=i?B[i]:[.92,1.0,.12];
-    m.tube([[x,y,z*s,.046],[x+dx*.7,y+dy*.35,(z+dz*.6)*s,.042],[x+dx,y+dy,(z+dz)*s,.018]],bone,9,6,21)
+   // Joints 23 and 24: two thick beams with three open tines each. Finer branches would tangle,
+   // and the shaded right antler stays apart from the left one when they overlap.
+   const lit=s>0,joint=lit?23:24,bone=(p,u)=>lit?u>.6?[255,252,238]:[255,232,190]:u>.6?[186,184,186]:[164,156,150],B=[[.94,.90,.08],[.70,1.20,.32],[.46,1.54,.50],[.42,1.92,.56],[.60,2.24,.46]];
+   m.tube(B.map(([x,y,z],i)=>[x,y,z*s,[.066,.064,.058,.05,.03][i]]),bone,24,8,joint);
+   for(const [i,dx,dy,dz] of [[0,.50,.20,.10],[2,.44,.26,.06],[3,.42,.16,-.04]]){
+    const [x,y,z]=i?B[i]:[.88,.99,.13];
+    m.tube([[x,y,z*s,.054],[x+dx*.65,y+dy*.25,(z+dz*.6)*s,.05],[x+dx,y+dy,(z+dz)*s,.028]],bone,10,7,joint)
    }
   }
  }
  const fat=young?1.12:1,foot=[[34,22,26],leg];
  [[.46,.15],[.46,-.15],[-.66,.16],[-.66,-.16]].forEach(([x,z],i)=>{
-  const back=i>1,path=back?[[x+.02,-.02,z,.20],[x+.06,-.38,z,.115],[x-.10,-.68,z,.068],[x-.03,-.95,z,.055],[x+.02,-1.15,z,.062]]:[[x,-.05,z,.155],[x+.01,-.42,z,.088],[x+.015,-.70,z,.066],[x,-.95,z,.052],[x+.03,-1.15,z,.062]];
+  // Straight at rest: motion.js bends every leg towards its planted hoof.
+  const back=i>1,path=[[-.05,back?.21:.16],[-.40,back?.125:.09],[-.70,.07],[-.95,.056],[-1.15,.066]].map(([y,r])=>[x,y,z,r]);
   m.tube(path.map(p=>[p[0],p[1],p[2],p[3]*fat]),(p,u)=>u>.92?foot[0]:blend3(back?coat:mane,leg,sat(u*2.2)),18,9,30+i)
  });
  m.tube([[-.90,.22,0,.05],[-1.0,.12,0,.055],[-1.03,-.02,0,.02]],pale,6,7,40);

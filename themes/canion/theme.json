@@ -6,5 +6,7 @@
   "author": "Abissal",
   "interactive": true,
   "thumbAt": 44,
-  "minTravel": [0.6, 0.08]
+  "minTravel": [0.6, 0.08],
+  "click": [1300, 940],
+  "quiet": [230, 700]
 }

@@ -62,11 +62,15 @@ O plano do fundo nunca esconde malhas. Dê a cada objeto grande uma faixa própr
 | `pose(w, time, now, feed, a)` | Obrigatório. Desenha as malhas do quadro |
 | `ambient(w, a)` | Opcional. Roda entre a luz e as letras e pode recolorir `w.raw` (r, g, b, tipo) e `w.shade` por célula. O Cânion usa para água, nuvens e vento |
 | `particles(w, put, a)` | Opcional. `put(x, y, código, r, g, b)` |
-| `meshes` | Obrigatório, pode ser `{}`. Por tipo de malha: `deform`, `solid`, `small` |
+| `meshes` | Obrigatório, pode ser `{}`. Por tipo de malha: `deform`, `solid`, `small` e `codes`, que troca o tipo de letra de uma junta (`{23: 3}` faz a junta 23 sair com o tipo 3) |
 | `frontZ` | Limite do plano da frente |
-| `light` | `shafts` raios, `caustics` reflexos de água, `sway` balanço das plantas verdes da frente (0 desliga, 1 padrão), `shimmer` cintilação geral da luz (1 padrão), `horizon` altura acima da qual o fundo escurece |
+| `light` | `shafts` raios, `caustics` reflexos de água, `sway` balanço das plantas verdes da frente (0 desliga, 1 padrão), `shimmer` cintilação geral da luz (1 padrão), `glitter` brilho que corre pelo corpo dos animais, bom para escamas e ruim para pelo (1 padrão), `horizon` altura acima da qual o fundo escurece |
 | `dust` | `density` e `color` dos pontos em suspensão |
 
 Os padrões de `light` e `dust` são subaquáticos. Em outros ambientes, comece zerando-os, como no `_modelo`.
 
 `feed` é o último clique (`x`, `y`, `at`) ou `null`. Em `themes/abissal/motion.js` ele atrai os peixes.
+
+## Cliques no teste do navegador
+
+`theme.json` aceita dois pontos, em pixels de uma tela de 1920: `click`, onde o clique deve mudar a cena, e `quiet`, onde não deve. `tools/test-browser.py` confere os dois.

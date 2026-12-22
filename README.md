@@ -16,7 +16,7 @@ Um vale ao pôr do sol. A águia cruza o céu, quatro alces pastam cada um no se
 
 - Clique no **céu** e a águia voa até lá.
 - Clique no **rio** e um salmão salta, cada vez para um lado.
-- Clique no **campo** e os alces levantam a cabeça.
+- Clique no **campo** ou nas árvores dele e os alces levantam a cabeça. No cânion o clique não faz nada.
 
 **[Baixar para o Lively (ZIP, 2 MB)](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/CANION-Lively.zip)** · [Código do tema](themes/canion)
 

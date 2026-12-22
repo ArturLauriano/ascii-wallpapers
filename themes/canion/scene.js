@@ -22,7 +22,7 @@ function paintScene(W,make){
   const w=h*rnd(.19,.235),tier=max(17,h/rnd(8,10.5)),seed=rnd(0,90),top=y-h,tw=max(3,h*.0085);
   shader(x-w*1.15-6,x+w*1.15+6,top,y,(X,Y)=>{
    const t=(Y-top)/h,ph=(Y-top)/tier,f=ph-floor(ph),side=X<x?-1:1;
-   if(t>.93)return abs(X-x)<tw*1.6?rgb([168,92,62],near*.8):0;
+   if(t>.93)return abs(X-x)<tw*1.6?rgb([84,46,50],near*.8):0;
    const jag=.80+.42*n2(floor(ph)*3.7+side*9+seed,seed),hw=w*pow(min(1,t*1.09),.86)*(.50+.50*f)*jag+2,u=(X-x)/hw;
    if(abs(u)>1.24)return 0;
    if(abs(u)>1)return 'rgb(0,0,0)';
@@ -30,13 +30,16 @@ function paintScene(W,make){
    return rgb(tone,near*(.42+.72*f)*(f<.12?.45:1))
   })
  }
+ // Rock colours keep their hue when they get bright: a clipped orange would turn yellow and
+ // be taken for grass by the wind.
+ const stone=(p,k)=>{const v=min(k*gain,250/max(...p));return 'rgb('+clamp8(p[0]*v)+','+clamp8(p[1]*v)+','+clamp8(p[2]*v)+')'};
  function boulder(x,y,a,b,warm=.6){
   const p=[],N=11,ph=rnd(0,6);
   for(let i=0;i<N;i++){const u=TAU*i/N,r=rnd(.8,1.08);p.push([x+cos(u)*a*r,y+max(-1,min(.55,sin(u)))*b*r])}
-  poly(p.map(([X,Y])=>[x+(X-x)*1.16+2,y+(Y-y)*1.22+4]),'rgb(2,3,8)');poly(p,rgb([118,72,104],1));
+  poly(p.map(([X,Y])=>[x+(X-x)*1.16+2,y+(Y-y)*1.22+4]),'rgb(2,3,8)');poly(p,stone([118,72,104],1));
   c.save();c.beginPath();p.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.closePath();c.clip();
-  poly([[x-a,y-b*1.1],[x+a*.7,y-b*1.1],[x+a*rnd(.1,.5),y-b*rnd(.1,.4)],[x-a*1.1,y+b*rnd(-.1,.2)]],rgb(mix3([190,130,130],[255,176,108],warm),rnd(.8,1)));
-  poly([[x+a*.2,y-b*.2],[x+a*1.1,y-b*.7],[x+a*1.1,y+b],[x,y+b]],rgb([72,52,104],rnd(.8,1.2)));
+  poly([[x-a,y-b*1.1],[x+a*.7,y-b*1.1],[x+a*rnd(.1,.5),y-b*rnd(.1,.4)],[x-a*1.1,y+b*rnd(-.1,.2)]],stone(mix3([196,126,136],[255,166,112],warm),rnd(.8,1)));
+  poly([[x+a*.2,y-b*.2],[x+a*1.1,y-b*.7],[x+a*1.1,y+b],[x,y+b]],stone([72,52,104],rnd(.8,1.2)));
   line([[x-a*.3,y-b*.7],[x-a*.05,y-b*.1],[x-a*.2,y+b*.5]],'rgb(30,18,28)',3.4);c.restore()
  }
  function tuft(x,y,h,k=1,n=9){
@@ -120,7 +123,7 @@ function paintScene(W,make){
  shader(W*.30,W,540,H,(x,y)=>{
   if(x<L.right(y)+14*(n1(y*.07,9)-.5)||y<crest(x)-60*smooth(.62,.52,x/W))return;
   const k=fbm(x*.022,y*.034),fine=n2(x*.16,y*.10),near=smooth(560,1000,y);
-  const sun=smooth(.40,.64,fbm(x*.0062+3,y*.017)),grass=mix3([34,104,84],mix3([120,178,62],[255,200,84],smooth(.45,.8,k)),sun);
+  const sun=.24+.76*smooth(.28,.76,fbm(x*.0062+3,y*.013+.004*x)),grass=mix3([34,104,84],mix3([120,178,62],[255,200,84],smooth(.45,.8,k)),sun);
   return rgb(grass,(.54+.38*sun+.24*(fine-.5))*mix(.85,1.1,near))
  });
  // Forest, painted from the horizon towards the viewer.
@@ -135,12 +138,18 @@ function paintScene(W,make){
  trees.sort((a,b)=>a[1]-b[1]).forEach(t=>{if(abs(t[0]-L.riverMid(t[1]))>L.riverHalf(t[1])+4)pine(...t,.5)});
  for(let i=0;i<120+wide*90;i++){const y=rnd(700,1070),x=rnd(L.right(y)+20,W);tuft(x,y,rnd(14,30)*y/900,.72,7)}
  for(const [u,y,h] of [[.835,752,590],[.948,790,752],[1.004,738,540],[.705,722,330]])pine(W*u,y,h,1.12,.8);
- for(let i=0;i<150+wide*90;i++){const y=600+470*pow(random(),.8),x=L.right(y)+rnd(-14,34)*y/800;boulder(x,y,rnd(10,36)*y/900,rnd(8,24)*y/900,.8)}
 
- // NEAR PLANE: rocks and grass that hide hooves and frame the lower corners.
- layer();
+ // Grass where the herd feeds. It stays behind the animals, which walk across it.
  for(const [x,y,s] of L.herd)for(let i=0;i<13;i++)tuft(x+rnd(-1.7,1.7)*s,y+rnd(5,16),s*rnd(.18,.32),.85,6);
- for(let i=0;i<40+wide*34;i++){const x=W*rnd(.34,1.01),y=rnd(1062,1100);tuft(x,y,rnd(34,74),.95,10)}
- for(let i=0;i<26+wide*22;i++){const x=W*rnd(.36,1),y=rnd(1030,1084);boulder(x,y,rnd(24,62),rnd(18,40),.6);if(i%2)tuft(x+rnd(-40,40),y+16,rnd(26,54),1,9)}
+ // Right bank rocks come last, so no blade is ever painted across them.
+ const shore=[];
+ for(let i=0;i<96+wide*60;i++){const y=590+480*pow(random(),.85),near=max(.62,y/930);shore.push([L.right(y)+rnd(-10,30)*near,y,rnd(17,37)*near])}
+ shore.sort((a,b)=>a[1]-b[1]).forEach(([x,y,a])=>boulder(x,y,a,a*rnd(.58,.80),.8));
+
+ // NEAR PLANE: rocks and grass that frame the lower edge, below every hoof.
+ layer();
+ for(let i=0;i<54+wide*44;i++)tuft(W*rnd(.34,1.01),rnd(1066,1096),rnd(40,78),.95,10);
+ // Whole rocks in front of the grass, spaced so that each one keeps its own outline.
+ for(let x=W*.365;x<W*1.01;){const a=rnd(30,58);boulder(x+a,rnd(1044,1068),a,a*rnd(.62,.80),.75);x+=a*2+rnd(-6,120)}
  return layers
 }

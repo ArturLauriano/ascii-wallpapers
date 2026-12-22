@@ -20,7 +20,8 @@ class Wallpaper {
   const cp=cos(pitch),sp=sin(pitch),ce=cos(elevation),se=sin(elevation);
   let w=this.width,h=this.height,mx=w/this.W,my=h/H;
   // small: tiny flock members; solid: fins drawn with the dense body alphabet.
-  const {deform=null,small=false,solid=false}=THEME.meshes[kind]||{},q=this.vertex;
+  const {deform=null,small=false,solid=false,codes=null}=THEME.meshes[kind]||{},q=this.vertex;
+  const glitter=THEME.light?.glitter??1;
   let theta=this.time*TAU/DURATION,bright=cos(theta*4+x0*.008+y0*.004);
   for(let i=0,k=0;i<v.length;i+=10,k+=7){
    let x=v[i],y=v[i+1],z=v[i+2],a=v[i+3],b=v[i+4],c=v[i+5],j=v[i+9];
@@ -45,13 +46,13 @@ class Wallpaper {
    spec*=spec;spec*=spec;spec*=spec;spec*=spec;
    let rim=(1-N)*(1-N)*(1-N),shine=spec*(small?21:63)+rim*32;
    const glint=sin(x*9+z*11+y*6-theta*6+bright)+cos(z*13+x*4+theta*4);
-   let l=(.316+.79*diffuse+.11*N+.175*rim)*(.95+.059*glint+.059*bright)*light;
+   let l=(.316+.79*diffuse+.11*N+.175*rim)*(.95+(.059*glint+.059*bright)*glitter)*light;
    if(small){l=.53*l+.415;shine*=.32}
    if(j===7){shine=62;l=1.44}
    if(j===1||j===2)l=.51+.62*l;
    t[k+3]=v[i+6]*l+shine*.87;t[k+4]=v[i+7]*l+shine;t[k+5]=v[i+8]*l+shine*1.06;
    if(solid&&(j===1||j===2)){t[k+3]-=shine*.6;t[k+4]-=shine*.6;t[k+5]-=shine*.6}
-   t[k+6]=j===7?7:small?4:solid?1:j===1||j===2?2:j===5||j===6?3:1
+   t[k+6]=codes&&codes[j]?codes[j]:j===7?7:small?4:solid?1:j===1||j===2?2:j===5||j===6?3:1
   }
   const depth=this.depth,rgb=this.rgb;
   for(let f=0;f<tri.length;f+=3){
@@ -198,7 +199,7 @@ class Wallpaper {
  // Slashes follow silhouettes. Bodies, membranes and scenery use
  // different alphabets, so changing illumination also reshapes the type.
  typeset(){
-  const {cols:C,rows:R,raw,shade,noise,cells,W}=this,a=this.time*TAU/DURATION;
+  const {cols:C,rows:R,raw,shade,noise,cells,W}=this,a=this.time*TAU/DURATION,glitter=THEME.light?.glitter??1;
   const fishset='.,:;i+cooO08B8$#@8',reefset=' .,:-=!|r/coo0*8BO$#',finset='--=~/\\|!i';
   let n=C*R;
   for(let k=0;k<n;k++){
@@ -212,7 +213,7 @@ class Wallpaper {
     let exterior=kind===1&&(raw[q-1]>=5||raw[q+7]>=5||raw[q-4*C+3]>=5||raw[q+4*C+3]>=5);
     let radiance=.44*v+.22*r+.22*g+.12*b;
     let jolt=sin(i*.53+j*.33+4*a)+cos(i*.193-j*.79-6*a);
-    let idx=max(0,min(fishset.length-1,floor(.6+v*.041+radiance*.027+1.45*(rnd-.5)+jolt*.92)));
+    let idx=max(0,min(fishset.length-1,floor(.6+v*.041+radiance*.027+1.45*(rnd-.5)+jolt*.92*glitter)));
     ch=fishset.charCodeAt(idx);
     if(exterior&&dx+dy>47&&rnd>.17){ch=side;l=1.17;r+=19;g+=19;b+=22}
     if(kind===2){

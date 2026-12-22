@@ -38,7 +38,11 @@ with sync_playwright() as p:
     for spot in [(300,300),(960,540),(1700,900)]:
         page.mouse.move(*spot)
     assert same(still, shot('hover')), 'passar o mouse não pode alterar a cena'
-    page.mouse.click(844, 599)
+    # theme.json may say where a 1920 px click works ("click") and where it must not ("quiet").
+    if 'quiet' in info:
+        page.mouse.click(*info['quiet'])
+        assert same(still, shot('quiet')), 'clique fora das áreas ativas mudou a cena'
+    page.mouse.click(*info.get('click', [844, 599]))
     assert same(still, shot('click')) != info.get('interactive', False)
     page.keyboard.press('h')
     page.locator('#fps').click()

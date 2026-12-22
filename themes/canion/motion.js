@@ -4,25 +4,37 @@ const routes=(L,W)=>({
  eagle:new Route(W,[[.165,185],[.28,160],[.50,165],[.72,190],[.90,180],[.87,265],[.66,250],[.44,205],[.24,215],[.165,215],[.18,145],[.38,245],[.62,185],[.86,165],[.93,230],[.70,175],[.46,165],[.24,170]],.62,2.4)
 });
 // The engine draws one mesh at a time, so the deformations read the current animal from here.
-const NOW={graze:0,step:0,walk:0,flap:0,ear:0,lift:0};
+const NOW={graze:0,feet:null,bend:0,look:0,bob:0,tail:0,flap:0,ear:0,lift:0};
 const turn=(q,px,py,t)=>{
  const s=sin(t),k=cos(t),x=q.x-px,y=q.y-py,a=q.a,b=q.b;
  q.x=px+x*k-y*s;q.y=py+x*s+y*k;q.a=a*k-b*s;q.b=a*s+b*k
 };
+const HIPS=[[.46,.15],[.46,-.15],[-.66,.16],[-.66,-.16]];
 const elkBody=q=>{
  const {j}=q,g=NOW.graze;
- if(j>=20&&j<23){
+ // Curved spine: shoulders lead a turn and the rump follows.
+ const spine=v=>{const t=NOW.bend*v.x;v.z+=NOW.bend*v.x*v.x*.5;v.x-=v.z*t*.6};
+ if(j>=30&&j<34){
+  // Two-bone leg from the hip to a hoof that stays where it was planted.
+  const i=j-30,[hx,hz]=HIPS[i],f=NOW.feet[i],s=sat((-.05-q.y)/1.10),hip={x:hx,z:hz},dx=q.x-hx,dz=q.z-hz;
+  spine(hip);
+  const hy=-.05+NOW.bob,len=i<2?1.108:1.145,D=min(len,Math.hypot(f.x-hip.x,f.y-hy,f.z-hip.z)),bow=.5*sqrt(max(0,len*len-D*D))*(i<2?1:-1);
+  const kx=(hip.x+f.x)/2+bow,ky=(hy+f.y)/2,kz=(hip.z+f.z)/2,u=s<.5?2*s:2*s-1;
+  q.x=dx+(s<.5?mix(hip.x,kx,u):mix(kx,f.x,u));q.y=s<.5?mix(hy,ky,u):mix(ky,f.y,u);q.z=dz+(s<.5?mix(hip.z,kz,u):mix(kz,f.z,u));
+  return
+ }
+ if(j>=20&&j<25){
   const [px,py]=ELK.pivot,[hx,hy]=ELK.poll;
   if(j===22)q.y+=.10*NOW.ear*max(0,abs(q.z)-.08);
   if(j>=21)turn(q,hx,hy,.62*g+NOW.lift);
+  // A grazing head rolls a little, so one antler sits above the other.
+  if(j>=21&&g>0){const r=.42*g,c=cos(r),e=sin(r),y=q.y-hy,z=q.z;q.y=hy+y*c-z*e;q.z=y*e+z*c}
   // Lowering the neck also stretches it, as the shoulders dip.
   const d=j===20?sat(Math.hypot(q.x-px,q.y-py)/.80):1,s=1+.20*g*d;
-  q.x=px+(q.x-px)*s;q.y=py+(q.y-py)*s;turn(q,px,py,-1.86*g*smooth(0,1,d))
- }else if(j>=30&&j<34){
-  const i=j-30,phase=NOW.step+[0,PI,PI*1.5,PI*.5][i],hip=i<2?.46:-.66,down=sat((-.1-q.y)/1.05);
-  turn(q,hip,-.05,.30*sin(phase)*NOW.walk*down);
-  q.y+=.13*max(0,cos(phase))*NOW.walk*down*down
- }else if(j===40)q.z+=.16*NOW.ear*sat((.2-q.y)*5)
+  q.x=px+(q.x-px)*s;q.y=py+(q.y-py)*s;turn(q,px,py,-1.86*g*smooth(0,1,d));
+  const t=NOW.look*d,k=cos(t),h=sin(t),x=q.x-px,z=q.z;q.x=px+x*k-z*h;q.z=x*h+z*k
+ }else if(j===40)q.z+=.20*NOW.tail*sat((.2-q.y)*4);
+ q.y+=NOW.bob;spine(q)
 };
 const wingBeat=(q,wave)=>{
  if(q.j!==50)return;
@@ -38,39 +50,86 @@ const saddle=(q,wave,theta)=>{
 };
 // Periodic timelines, in seconds within the 120 s journey.
 const during=(t,spans,ramp)=>{let v=0;for(const [a,b] of spans)v=max(v,smooth(a,a+ramp,t)*(1-smooth(b-ramp,b,t)));return v};
-const track=(t,keys)=>{
- let v=keys[0][1];for(let i=1;i<keys.length;i++){const [a,p]=keys[i-1],[b,q]=keys[i];if(t>=a)v=mix(p,q,smooth(a,b,t))}return v
-};
-// Every elk has its own meals, walks and turns: x is in body lengths, face 1 looks left.
+// Ground motion of one elk. Each move is [start, end, ...legs of the path], and a leg is
+// [length, turn]: positions are in body sizes, X to the right and Z towards the viewer.
+// Turns are walked along an arc. Cadence follows distance, so hooves never slide.
+const SWING=.22,ORDER=[.25,.75,0,.5];
+function trail(moves){
+ let X=0,Z=0,A=PI;
+ const list=moves.map(([from,to,...legs])=>{
+  const pts=[[X,Z,A]],total=legs.reduce((v,l)=>v+l[0],0),ds=.01;
+  for(const [len,arc] of legs){
+   const a0=A,n=Math.round(len/ds);
+   for(let i=1;i<=n;i++){A=a0+arc*smooth(0,1,(i-.5)/n);X+=cos(A)*len/n;Z+=sin(A)*len/n;pts.push([X,Z,A])}
+   A=a0+arc
+  }
+  return {from,to,total,pts,cycles:max(1,Math.round(total/.78))}
+ });
+ const pose=(m,c)=>{const v=sat(c/m.cycles)*(m.pts.length-1),i=min(m.pts.length-2,floor(v)),f=v-i,p=m.pts[i],q=m.pts[i+1];return [mix(p[0],q[0],f),mix(p[1],q[1],f),mix(p[2],q[2],f)]};
+ const home=(m,c,i)=>{const [x,z,a]=pose(m,c),[u,v]=HIPS[i];return [x+u*cos(a)-v*sin(a),z+u*sin(a)+v*cos(a)]};
+ // Landing spots, each under the place where the hip will be at mid-stance.
+ for(const m of list)m.land=ORDER.map((o,i)=>Array.from({length:m.cycles},(_,n)=>home(m,min(m.cycles,n+o+SWING+.39),i)));
+ list.forEach((m,k)=>{const before=list[(k+list.length-1)%list.length];m.start=before.land.map(l=>l[l.length-1])});
+ // Loops may end a few hundredths away from the start; both ends are the same place by design.
+ return t=>{
+  let m=list[list.length-1],c=m.cycles;
+  for(const e of list){if(t>=e.to){m=e;c=e.cycles}else{if(t>=e.from){m=e;const u=(t-e.from)/(e.to-e.from),r=.16;c=e.cycles*(u<r?u*u/(2*r):u>1-r?1-r-(1-u)*(1-u)/(2*r):u-r/2)/(1-r)}break}}
+  const [x,z,a]=pose(m,c),step=.12,ahead=pose(m,c+.5)[2],bend=(pose(m,c+step)[2]-pose(m,c-step)[2])/(2*step*m.total/m.cycles);
+  const feet=ORDER.map((o,i)=>{
+   const v=c-o,n=floor(v),f=v-n,to=n<0?m.start[i]:m.land[i][min(n,m.cycles-1)],was=n<1?m.start[i]:m.land[i][n-1];
+   const s=n>=0&&n<m.cycles&&f<SWING?f/SWING:1,e=s*s*(3-2*s),X=mix(was[0],to[0],e)-x,Z=mix(was[1],to[1],e)-z;
+   return {x:X*cos(a)+Z*sin(a),z:-X*sin(a)+Z*cos(a),y:-1.15+.17*sin(PI*s)}
+  });
+  return {x,z,a,feet,cycle:c,bend,ahead:ahead-a,busy:m.from<t&&t<m.to}
+ }
+}
+// Every elk has its own meals and walks, so the herd never moves in step.
+// Depth of an elk from the ground under its feet, at the same tilt its body is drawn with.
+// Whoever stands lower on the screen is always in front.
+const near=foot=>400+(foot-780)/.13;
 const HERD=[
- {mesh:'bull',meals:[[5,23],[33,50],[70,87],[98,114]],x:[[24,0],[31,-.95],[60,-.95],[68,0],[120,0]],face:[[52,1],[58,0],[89,0],[95,1]]},
- {mesh:'cow',meals:[[13,30],[43,62],[77,93],[103,117]],x:[[32,0],[38,-.6],[70,-.6],[75,0],[120,0]],face:[[64,1],[69,0],[95,0],[100,1]]},
- {mesh:'cow',meals:[[1,14],[21,40],[56,74],[79,91]],x:[[41,0],[50,1.0],[94,1.0],[102,0],[120,0]],face:[[15,1],[20,0],[91,0],[94,1]]},
- {mesh:'calf',meals:[[8,17],[27,35],[49,66],[84,97],[107,118]],x:[[18,0],[25,-1.0],[41,-1.0],[48,0],[120,0]],face:[[36,1],[40,0],[69,0],[75,1]]}
+ {mesh:'bull',meals:[[5,22],[32,50],[63,87],[98,116]],walk:trail([[24,26.2,[.5,0]],[51.5,58,[2.9,-PI],[.5,0]],[89,95.5,[2.9,-PI]]])},
+ {mesh:'cow',meals:[[12,30],[38,62],[74,93],[103,118]],walk:trail([[32,35.5,[1,0]],[64,72,[2.7,-PI],[1,0]],[95,101.5,[2.7,-PI]]])},
+ {mesh:'cow',meals:[[1,13],[25,48],[54,72],[77,90],[103,117]],walk:trail([[15,23,[2.7,-PI],[.8,0]],[92,100.5,[2.7,-PI],[.8,0]]])},
+ {mesh:'calf',meals:[[6,16],[24,34],[46,66],[76,95],[104,117]],walk:trail([[18,21,[1.2,0]],[36,43.5,[2.5,-PI],[1.2,0]],[68,74,[2.5,-PI]]])}
 ];
 function pose(w,time,now,feed,a){
  const {L,models:m}=w,t=mod(time,JOURNEY);
  // A click makes the herd look up for a few seconds.
  let alert=0;
- for(const g of w.gestures)if(!inRiver(L,g)&&!inSky(L,g))alert=max(alert,smooth(0,.9,now-g.at)*(1-smooth(5,9,now-g.at)));
+ for(const g of w.gestures)if(zone(w,g)==='field')alert=max(alert,smooth(0,.9,now-g.at)*(1-smooth(5,9,now-g.at)));
  HERD.forEach((e,i)=>{
-  const [x0,foot,size]=L.herd[i],x=x0+track(t,e.x)*size,face=track(t,e.face);
-  const speed=abs(track(mod(t+.2,JOURNEY),e.x)-track(mod(t-.2,JOURNEY),e.x))/.4;
-  const meal=during(t,e.meals,2.4)*(1-alert);
-  NOW.graze=meal*(1+.035*sin(a*(17+i*2)+i));NOW.walk=sat(speed*9);NOW.step=(x-x0)/size*7.5;
-  NOW.ear=pow(max(0,sin(a*(3+i)+i*2)),6)*sin(a*52);NOW.lift=.10*sin(a*(2+i)+i)*(1-meal)+.12*alert;
-  const yaw=PI*face+(face>.5?-1:1)*.16,y=foot-1.13*size;
+  const [x0,ground,size]=L.herd[i],p=e.walk(t),x=x0+p.x*size,foot=ground+p.z*size*.13,gait=p.busy?1:0;
+  const meal=during(t,e.meals,2.4)*(1-alert),idle=(1-meal)*(1-alert);
+  NOW.graze=meal*(1+.03*sin(a*(17+i*2)+i));NOW.feet=p.feet;
+  NOW.bend=max(-.45,min(.45,p.bend*.30));
+  // The head stays a little open to the viewer, which keeps the two antlers apart in profile.
+  NOW.look=max(-.6,min(.6,p.ahead*.55))+.34*cos(p.a)*(1-.35*meal)+(p.busy?0:.32*idle*sin(a*(2+i)+i*1.7));
+  NOW.bob=gait*.022*cos(p.cycle*TAU*2)-gait*.012;
+  NOW.ear=pow(max(0,sin(a*(3+i)+i*2)),6)*sin(a*40);NOW.tail=pow(max(0,sin(a*(4+i)+i)),4)*sin(a*26);
+  NOW.lift=.07*sin(a*(2+i)+i)*idle+.12*alert+gait*.045*sin(p.cycle*TAU*2);
+  const y=foot-1.13*size,side=cos(p.a);
   w.cast(x,foot-2,size*1.5,size*.24,.75);w.cast(x,y,size*1.7,size*1.25,.36);
-  const hx=x-(face*2-1)*size*1.12,hy=y-size*.80*(1-meal)+size*.72*meal;w.cast(hx,hy,size*.92,size*.72,.80);
-  if(!i)w.cast(x-(face*2-1)*size*.95,y-size*1.25*(1-meal)+size*.5*meal,size*.95,size*1.05,.45);
-  w.surface(m[e.mesh],x,y,size,yaw,0,0,0,900+300*i*(i?-.5:1)+(i?0:900),1.02,.13)
+  w.cast(x+side*size*1.12,y-size*.80*(1-meal)+size*.72*meal,size*.92,size*.72,.80);
+  w.surface(m[e.mesh],x,y,size,p.a,0,0,0,near(foot),1.02,.13)
  });
  salmonJumps(w,now,a);
  flight(w,time,now,a);
- horseman(w,a)
+ horseman(w,a);
+ // Shadows fall on grass, sky and water. Rocks keep their painted light at all times.
+ for(const k of (w.valley||(w.valley=prepare(w))).stone)w.shadow[k]=1
 }
 // Calls the eagle: a click in the upper half sends it there, it circles once and rejoins its route.
-const inSky=(L,g)=>g.y<H*.5&&!inRiver(L,g);
+// What a click landed on: the river, the open sky, or the meadow with its trees. The canyon
+// and everything else on the left bank give null and do not react.
+function zone(w,g){
+ if(g.zone===undefined){
+  const {L,W}=w,SX=W/3,X=max(0,min(SX-1,g.x/3|0)),Y=max(0,min(H/4-1,g.y/4|0));
+  const solid=w.planes[1][(Y*SX+X)*4+3]>127;
+  g.zone=inRiver(L,g)?'river':g.y<H*.5&&!solid?'sky':g.x>L.riverMid(max(HORIZON,g.y))?'field':null
+ }
+ return g.zone
+}
 function eagleAt(w,time,now){
  const p=w.routes.eagle.at(time),c=w.call;if(!c)return {x:p.x,y:p.y,rush:0};
  const t=now-c.at,go=smooth(0,c.go,t),back=smooth(c.go+c.stay,c.go+c.stay+c.back,t),u=max(0,t-c.go*.8)*TAU/c.stay;
@@ -78,7 +137,7 @@ function eagleAt(w,time,now){
  return {x:p.x+mix(mix(c.dx,x-p.x,go),0,back),y:p.y+mix(mix(c.dy,y-p.y,go),0,back),rush:sat(t*2)*(1-smooth(c.go+c.stay+c.back*.8,c.go+c.stay+c.back,t))}
 }
 function flight(w,time,now,a){
- for(const g of w.gestures)if(inSky(w.L,g)&&g!==w.heard){
+ for(const g of w.gestures)if(zone(w,g)==='sky'&&g!==w.heard){
   const from=eagleAt(w,time,now),p=w.routes.eagle.at(time),y=max(125,min(430,g.y)),far=Math.hypot(g.x-from.x,y-from.y);
   w.heard=g;w.call={x:g.x,y,at:g.at,dx:from.x-p.x,dy:from.y-p.y,go:max(1.5,min(5.5,far/400)),stay:3.4,back:5};
   if(w.course===undefined)w.course=p.yaw
@@ -145,18 +204,30 @@ function salmonJumps(w,now,a){
 function prepare(w){
  const {cols:C,rows:R,W,L}=w,cloud=lattice(71,16,32),veil=lattice(72,32,64),water=lattice(73,64,64),fine=lattice(74,64,64);
  const sky=[],river=[],crowns=[],grass=[];
+ const stone=[],SX=W/3,SY=H/4,[,mid,near]=w.planes,green=m=>m[1]>m[0]*.75&&m[1]>m[2]*1.04;
+ // Material of a cell, decided once from the painted maps: rock only if no blade touches it.
+ const material=(i,j)=>{
+  let plants=0,rocks=0;
+  for(let s=0;s<4;s++){
+   const u=(min(SY-1,((j+.25+.5*(s>>1))*SY/R)|0)*SX+min(SX-1,((i+.25+.5*(s&1))*SX/C)|0))*4,m=near[u+3]>127?near:mid[u+3]>127?mid:null;
+   if(m)green([m[u],m[u+1],m[u+2]])?plants++:rocks++
+  }
+  return plants===4?1:rocks?2:0
+ };
  for(let j=0;j<R;j++)for(let i=0;i<C;i++){
   const x=(i+.5)*W/C,y=(j+.5)*H/R,k=i+j*C;
+  const kind=material(i,j);
   const lift=L.roots(x)-y;
-  if(x>W*.49&&lift>4)crowns.push({k,i,j,x,amp:22*pow(lift/560,1.12)});
-  if(x>L.right(y)+20&&lift<-14)grass.push({k,x,y});
+  if(x>W*.49&&x>L.right(max(y,HORIZON+1))+70&&lift>4)crowns.push({k,i,j,x,amp:22*pow(lift/560,1.12)});
+  else if(kind===2)stone.push(k);
+  if(kind===1&&x>L.right(y)+20&&lift<-14)grass.push({k,i,j,x,y});
   if(y<HORIZON+4)sky.push({k,x,y});
   else{
    const h=L.riverHalf(y),u=(x-L.riverMid(y))/h;
    if(abs(u)<1.02){const d=y-HORIZON;river.push({k,x,y,u,d,s:25*Math.log(6+.04*d),q:(x-L.riverMid(y))/(15+.15*d)})}
   }
  }
- return {cloud,veil,water,fine,sky,river,crowns,grass}
+ return {cloud,veil,water,fine,sky,river,crowns,grass,stone}
 }
 // Wind: crowns lean with height while the roots stay put, and gusts brush the meadow.
 // Crowns are resampled between map pixels, so they glide instead of jumping by a letter.
@@ -174,10 +245,20 @@ function wind(w,S,a,turnT){
   const layer=cover>.84?6:5,l=(layer===5?.63+.13*noise[k]:1.02)*.25*shadow[k];
   raw[q]=clamp8(r*l);raw[q+1]=clamp8(g*l);raw[q+2]=clamp8(b*l);raw[q+3]=layer;shade[k]=max(raw[q],raw[q+1],raw[q+2])
  }
- for(const {k,x,y} of S.grass){
-  const q=k*4;if(raw[q+3]!==6&&raw[q+3]!==8||raw[q+1]<raw[q]*.72)continue;
-  const v=.80+.52*smooth(.34,.74,S.veil(x/150-64*turnT,y/64+.3*sin(x*.006)));
-  raw[q]=clamp8(raw[q]*v);raw[q+1]=clamp8(raw[q+1]*v);raw[q+2]=clamp8(raw[q+2]*v);shade[k]=max(raw[q],raw[q+1],raw[q+2])
+ for(const {k,i,j,x,y} of S.grass){
+  const q=k*4,kind=raw[q+3];if(kind!==6&&kind!==8)continue;
+  // Blades slide a few pixels and only over other blades, so rocks beside them stay whole.
+  const gust=S.veil(x/150-64*turnT,y/64+.3*sin(x*.006)),v=.84+.40*smooth(.34,.74,gust),map=kind===8?w.planes[2]:trees;
+  const at=max(0,min(SX-2,sw*(i+.5)-(gust-.35)*3.4*(.6+.4*sin(9*a-x*.02)))),x0=floor(at),f=at-x0;
+  let r=0,g=0,b=0,ok=true;
+  for(let s=0;s<2&&ok;s++){
+   const m=(min(SY-1,(sh*(j+.25+.5*s))|0)*SX+x0)*4,n=m+4;
+   for(const [u,share] of [[m,1-f],[n,f]]){const R0=map[u],G0=map[u+1],B0=map[u+2];if(map[u+3]<128||G0<R0*.75||G0<B0*1.04){ok=false;break}r+=R0*share;g+=G0*share;b+=B0*share}
+  }
+  const l=(kind===8?.88:1.02)*.5*shadow[k]*v;
+  if(ok){raw[q]=clamp8(r*l);raw[q+1]=clamp8(g*l);raw[q+2]=clamp8(b*l)}
+  else{raw[q]=clamp8(raw[q]*v);raw[q+1]=clamp8(raw[q+1]*v);raw[q+2]=clamp8(raw[q+2]*v)}
+  shade[k]=max(raw[q],raw[q+1],raw[q+2])
  }
 }
 function ambient(w,a){
@@ -213,7 +294,34 @@ function ambient(w,a){
 }
 // Clicks answer at once: rings and spray on the water, a ripple of light on land.
 function particles(w,put){
+ // Edge letters depend on their neighbours. Rocks keep the first ones they got, so moving
+ // grass or water beside them cannot redraw them.
+ const {stone,ink=w.valley.ink=new Map()}=w.valley,{cells,raw}=w;
+ for(const k of stone){
+  const q=k*4;if(raw[q+3]!==6&&raw[q+3]!==8)continue;
+  const kept=ink.get(k);
+  if(kept){cells[q]=kept[0];cells[q+1]=kept[1];cells[q+2]=kept[2];cells[q+3]=kept[3]}
+  else ink.set(k,[cells[q],cells[q+1],cells[q+2],cells[q+3]])
+ }
+ // Black keylines. Heads, antlers (kind 3) and the eagle get one over any scenery, and an animal
+ // gets one where it passes in front of another, or of a farther part of itself.
+ const C=w.cols,R=w.rows,{depth,rgb}=w,v=w.valley,z=v.z||(v.z=new Float32Array(C*R).fill(-1e7)),live=v.live||(v.live=[]);
+ for(const k of live)z[k]=-1e7;
+ live.length=0;
+ for(let k=C,q=4*C+3;k<C*(R-1);k++,q+=4){
+  const kind=raw[q];if(kind>4&&kind!==7)continue;
+  const i=k%C;if(!i||i===C-1)continue;
+  const at=4*C*((k-i)/C)+2*i;let d=-1e7;
+  for(const u of [at,at+1,at+2*C,at+2*C+1])if(rgb[u]&&depth[u]>d)d=depth[u];
+  z[k]=d;live.push(k)
+ }
+ const round=[-C-1,-C,-C+1,-1,1,C-1,C,C+1];
+ for(const k of live){
+  const d=z[k],bold=d>2700||raw[k*4+3]===3;
+  for(const o of round){const n=k+o;if(z[n]<0?bold:d-z[n]>210)cells[n*4+3]=32}
+ }
  for(const g of w.gestures){
+  if(!zone(w,g))continue;
   const t=w.tick-g.at,wet=inRiver(w.L,g);
   if(wet){
    const {size,x0,y0,x1,y1}=plan(w.L,g);
@@ -236,8 +344,8 @@ function particles(w,put){
 }
 const THEME={
  layout,models,routes,pose,ambient,particles,
- meshes:{elk:{deform:elkBody,solid:true},eagle:{deform:wingBeat,solid:true},salmon:{deform:swimWave(.5,2.6),solid:true},rider:{deform:saddle,solid:true}},
+ meshes:{elk:{deform:elkBody,solid:true,codes:{21:3,22:3,23:3,24:3}},eagle:{deform:wingBeat,solid:true},salmon:{deform:swimWave(.5,2.6),solid:true},rider:{deform:saddle,solid:true}},
  frontZ:2600,
- light:{shafts:0,caustics:0,horizon:0,sway:1.3,shimmer:.3},
+ light:{shafts:0,caustics:0,horizon:0,sway:0,shimmer:0,glitter:.12},
  dust:{density:0}
 };
