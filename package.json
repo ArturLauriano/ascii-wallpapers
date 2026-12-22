@@ -2,6 +2,7 @@
   "name": "ascii-wallpapers",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Papéis de parede animados em ASCII para Windows, com motor 3D próprio e temas independentes",
   "engines": { "node": ">=20" },
   "scripts": {

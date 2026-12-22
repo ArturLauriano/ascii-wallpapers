@@ -11,7 +11,8 @@ Cada cena combina modelos 3D, convertidos em caracteres a cada quadro, com um ce
 | Tema | Pasta | Descrição |
 | --- | --- | --- |
 | **Abissal II · Recife** | [`themes/abissal`](themes/abissal) | Tubarão-martelo, raia, tartaruga, cavalos-marinhos, lula, lagosta, caranguejo e cardumes em volta de um naufrágio. Clique para alimentar os peixes. |
-| Modelo · Órbita | [`themes/_modelo`](themes/_modelo) | Tema mínimo, ponto de partida para os próximos. |
+
+**[Baixar a versão pronta para o Lively](https://github.com/ArturLauriano/ascii-wallpapers/releases/latest)**
 
 ## Resoluções
 
@@ -31,7 +32,7 @@ O motor é um só, e cada papel de parede é uma pasta. Um tema novo não mexe n
 core/               motor: malhas 3D, luz, rotas, escolha das letras e página
 themes/
   abissal/          recife, o tema completo
-  _modelo/          tema mínimo, copiado para começar outro
+  _modelo/          molde de exemplo, copiado para começar outro tema
     layout.js       posição das grandes massas em cada largura
     scene.js        cenário, pintado em três planos de profundidade
     models.js       modelos 3D dos personagens
@@ -51,7 +52,7 @@ Do código à tela:
 
 ## Compilar
 
-Requer Node.js 20 ou mais novo. Funciona no Windows, no Linux e no macOS.
+Só é necessário para mudar o código. Requer Node.js 20 ou mais novo. Funciona no Windows, no Linux e no macOS.
 
 ```sh
 npm install
@@ -62,9 +63,10 @@ Os arquivos saem em `dist/abissal/`: o HTML e o ZIP do Lively.
 
 ## Instalar no Windows
 
-1. Abra o Lively e arraste `ABISSAL-II-Lively.zip` para a biblioteca, sem descompactar.
-2. Escolha o monitor. Para duas telas, use a opção de estender o papel de parede por todas elas (Span).
-3. Para clicar na cena, habilite o mouse nas opções de entrada do Lively.
+1. Baixe o `ABISSAL-II-Lively.zip` em [Releases](https://github.com/ArturLauriano/ascii-wallpapers/releases/latest).
+2. Abra o Lively e arraste o ZIP para a biblioteca, sem descompactar.
+3. Escolha o monitor. Para duas telas, use a opção de estender o papel de parede por todas elas (Span).
+4. Para clicar na cena, habilite o mouse nas opções de entrada do Lively.
 
 No navegador: `H` mostra os controles, `F` abre em tela cheia, `D` muda o tamanho das letras e `Espaço` pausa.
 
@@ -77,7 +79,7 @@ npm run still -- castelo 2560 still 0 20 40
 npm test -- castelo
 ```
 
-O passo a passo está em [`docs/CRIAR-TEMA.md`](docs/CRIAR-TEMA.md), e o funcionamento do motor, em [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md). Agentes de código devem começar por [`AGENTS.md`](AGENTS.md).
+O comando `new` copia o molde de `themes/_modelo`, uma cena simples com uma nave e um planeta, só para você ter algo funcionando desde o começo. O passo a passo está em [`docs/CRIAR-TEMA.md`](docs/CRIAR-TEMA.md), e o funcionamento do motor, em [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md). Agentes de código devem começar por [`AGENTS.md`](AGENTS.md).
 
 ## Vídeo em loop
 
@@ -89,4 +91,6 @@ python3 tools/video.py abissal 3840
 
 O recife de 2 minutos passa de 200 MB. O GitHub recusa arquivos acima de 100 MB no repositório, então publique vídeos em Releases.
 
-As letras vêm da fonte DejaVu Sans Mono Bold, já convertida em `core/font.bin`.
+## Licença
+
+[MIT](LICENSE). Pode usar, modificar e distribuir, mantendo o aviso de autoria. As letras vêm da fonte DejaVu Sans Mono Bold, já convertida em `core/font.bin`, que segue a [licença da própria fonte](https://dejavu-fonts.github.io/License.html).
