@@ -1,0 +1,10 @@
+{
+  "name": "MODELO",
+  "title": "Modelo · Órbita",
+  "description": "Tema mínimo em ASCII: uma nave passa por trás e pela frente de um planeta, sobre um vale à noite.",
+  "hint": "",
+  "author": "",
+  "interactive": false,
+  "thumbAt": 12,
+  "minTravel": [0.4, 0.2]
+}

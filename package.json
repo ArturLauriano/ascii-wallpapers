@@ -1,0 +1,20 @@
+{
+  "name": "ascii-wallpapers",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Papéis de parede animados em ASCII para Windows, com motor 3D próprio e temas independentes",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "new": "node tools/new-theme.cjs",
+    "build": "node tools/build.cjs",
+    "paint": "node tools/paint.cjs",
+    "pack": "node tools/pack.cjs",
+    "still": "node tools/render.cjs",
+    "test": "node tools/test.cjs"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "0.1.100",
+    "pngjs": "7.0.0",
+    "sharp": "0.35.5"
+  }
+}

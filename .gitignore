@@ -1,0 +1,7 @@
+node_modules/
+dist/
+study/
+__pycache__/
+*.mp4
+.DS_Store
+Thumbs.db
