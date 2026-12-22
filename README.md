@@ -2,17 +2,31 @@
 
 Coleção pública dos papéis de parede animados que faço para mim, todos desenhados só com letras (ASCII).
 
-![Abissal II · Recife](themes/abissal/preview.jpg)
-
 Cada cena combina modelos 3D, convertidos em caracteres a cada quadro, com um cenário pintado por código. O resultado é um único arquivo HTML, sem internet nem bibliotecas, que roda como papel de parede no [Lively Wallpaper](https://www.rocksdanister.com/lively/) (Windows) ou direto no navegador.
 
 ## Temas
 
-| Tema | Pasta | Descrição |
-| --- | --- | --- |
-| **Abissal II · Recife** | [`themes/abissal`](themes/abissal) | Tubarão-martelo, raia, tartaruga, cavalos-marinhos, lula, lagosta, caranguejo e cardumes em volta de um naufrágio. Clique para alimentar os peixes. |
+Cada ZIP serve para todos os tamanhos de tela da lista abaixo.
 
-**[Baixar o Abissal II para o Lively (ZIP, 2 MB)](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/ABISSAL-II-Lively.zip)**
+### Cânion · Entardecer
+
+![Cânion · Entardecer](themes/canion/preview.jpg)
+
+Um vale ao pôr do sol. A águia cruza o céu, quatro alces pastam cada um no seu ritmo, o rio corre, as nuvens passam devagar, o vento balança as árvores e um cavaleiro observa tudo do alto do penhasco.
+
+- Clique no **céu** e a águia voa até lá.
+- Clique no **rio** e um salmão salta, cada vez para um lado.
+- Clique no **campo** e os alces levantam a cabeça.
+
+**[Baixar para o Lively (ZIP, 2 MB)](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/CANION-Lively.zip)** · [Código do tema](themes/canion)
+
+### Abissal II · Recife
+
+![Abissal II · Recife](themes/abissal/preview.jpg)
+
+Tubarão-martelo, raia, tartaruga, cavalos-marinhos, lula, lagosta, caranguejo e cardumes em volta de um naufrágio. Clique para alimentar os peixes.
+
+**[Baixar para o Lively (ZIP, 2 MB)](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/ABISSAL-II-Lively.zip)** · [Código do tema](themes/abissal)
 
 ## Resoluções
 
@@ -31,7 +45,8 @@ O motor é um só, e cada papel de parede é uma pasta. Um tema novo não mexe n
 ```text
 core/               motor: malhas 3D, luz, rotas, escolha das letras e página
 themes/
-  abissal/          recife, o tema completo
+  canion/           vale ao entardecer
+  abissal/          recife
   _modelo/          molde de exemplo, copiado para começar outro tema
     layout.js       posição das grandes massas em cada largura
     scene.js        cenário, pintado em três planos de profundidade
@@ -57,14 +72,14 @@ Só é necessário para mudar o código. Requer Node.js 20 ou mais novo. Funcion
 
 ```sh
 npm install
-npm run build -- abissal
+npm run build -- canion
 ```
 
-Os arquivos saem em `dist/abissal/`: o HTML e o ZIP do Lively.
+Os arquivos saem em `dist/canion/`: o HTML e o ZIP do Lively.
 
 ## Instalar no Windows
 
-1. Baixe o [`ABISSAL-II-Lively.zip`](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/ABISSAL-II-Lively.zip).
+1. Baixe o ZIP do tema que você quer, em [Temas](#temas).
 2. Abra o Lively e arraste o ZIP para a biblioteca, sem descompactar.
 3. Escolha o monitor. Para duas telas, use a opção de estender o papel de parede por todas elas (Span).
 4. Para clicar na cena, habilite o mouse nas opções de entrada do Lively.

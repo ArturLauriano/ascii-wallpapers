@@ -28,9 +28,10 @@
 
 1. **`pose`** limpa os buffers e chama `THEME.pose`, que desenha cada malha com `w.surface(...)` em um buffer com 2 × 2 amostras por letra e teste de profundidade.
 2. **`resolve`** combina malhas e cenário em uma cor por letra e aplica sombras, raios de luz e cáusticas.
-3. **`typeset`** troca cor por letra. O brilho escolhe o caractere, e as bordas viram `/ \ | _`. Corpos, membranas e cenário usam alfabetos diferentes.
-4. **`particles`** escreve letras soltas por cima e chama `THEME.particles`.
-5. A página envia a grade à placa de vídeo, que desenha as letras e um brilho leve em volta.
+3. **`ambient`**, se o tema tiver, anima o próprio cenário.
+4. **`typeset`** troca cor por letra. O brilho escolhe o caractere, e as bordas viram `/ \ | _`. Corpos, membranas e cenário usam alfabetos diferentes.
+5. **`particles`** escreve letras soltas por cima e chama `THEME.particles`.
+6. A página envia a grade à placa de vídeo, que desenha as letras e um brilho leve em volta.
 
 ## Profundidade
 
@@ -59,10 +60,11 @@ O plano do fundo nunca esconde malhas. Dê a cada objeto grande uma faixa própr
 | `models()` | Obrigatório. Malhas prontas, em `w.models` |
 | `routes(L, W)` | Obrigatório, pode devolver `{}`. Rotas, em `w.routes` |
 | `pose(w, time, now, feed, a)` | Obrigatório. Desenha as malhas do quadro |
+| `ambient(w, a)` | Opcional. Roda entre a luz e as letras e pode recolorir `w.raw` (r, g, b, tipo) e `w.shade` por célula. O Cânion usa para água, nuvens e vento |
 | `particles(w, put, a)` | Opcional. `put(x, y, código, r, g, b)` |
 | `meshes` | Obrigatório, pode ser `{}`. Por tipo de malha: `deform`, `solid`, `small` |
 | `frontZ` | Limite do plano da frente |
-| `light` | `shafts` raios, `caustics` reflexos de água, `sway` balanço das plantas verdes da frente (0 desliga, 1 padrão), `horizon` altura acima da qual o fundo escurece |
+| `light` | `shafts` raios, `caustics` reflexos de água, `sway` balanço das plantas verdes da frente (0 desliga, 1 padrão), `shimmer` cintilação geral da luz (1 padrão), `horizon` altura acima da qual o fundo escurece |
 | `dust` | `density` e `color` dos pontos em suspensão |
 
 Os padrões de `light` e `dust` são subaquáticos. Em outros ambientes, comece zerando-os, como no `_modelo`.

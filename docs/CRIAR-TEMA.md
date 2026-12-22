@@ -64,4 +64,6 @@ Os pontos são `[x/W, y, z]` e a curva fecha sozinha. `route.at(time, atraso)` d
 - **Escala relativa importa.** Compare os personagens lado a lado antes de fechar os tamanhos.
 - **Patas acompanham a distância percorrida**, não o relógio. Assim não patinam.
 - **Quadro parado engana.** Olhe ao menos quatro momentos, em cada largura.
+- **Cenário parado parece morto.** Anime água, nuvens e copas com `THEME.ambient`, como no Cânion.
+- **Sombra colorida, não preta.** Roxo e azul mantêm a cena viva sobre o fundo preto.
 - **Preto de verdade no fundo** dá profundidade e descansa a vista atrás dos ícones.

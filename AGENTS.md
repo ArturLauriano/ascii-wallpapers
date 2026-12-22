@@ -6,7 +6,7 @@ Repositório de papéis de parede animados em ASCII. O motor fica em `core/` e c
 
 1. `docs/ARQUITETURA.md`: caminho de um quadro, do modelo 3D à letra.
 2. `docs/CRIAR-TEMA.md`: contrato do tema e lições já aprendidas.
-3. `themes/_modelo/`: menor tema completo. `themes/abissal/`: exemplo rico.
+3. `themes/_modelo/`: menor tema completo. `themes/abissal/`: cena com muitos personagens. `themes/canion/`: cenário vivo, com água, nuvens e vento.
 
 ## Comandos
 

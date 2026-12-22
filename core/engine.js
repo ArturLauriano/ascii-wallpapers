@@ -133,7 +133,7 @@ class Wallpaper {
  resolve(){
   const {cols:C,rows:R,rgb,depth,planes:[back,reef,edge],W,raw,shadow,noise}=this;
   const a=this.time*TAU/DURATION;
-  const {caustics=1,horizon=400,sway:swing=1}=THEME.light||{},front=THEME.frontZ??2600;
+  const {caustics=1,horizon=400,sway:swing=1,shimmer=1}=THEME.light||{},front=THEME.frontZ??2600;
   const SX=W/3,SY=H/4,sw=SX/C,sh=SY/R;
   const sinX=this.sinX||(this.sinX=new Float32Array(C)),cosX=this.cosX||(this.cosX=new Float32Array(C));
   for(let i=0;i<C;i++){sinX[i]=sin(i*.114+2*a)+.52*cos(i*.207-3*a);cosX[i]=cos(i*.185+3*a)}
@@ -178,7 +178,7 @@ class Wallpaper {
      let n=noise[k],p=this.rays[k]*(.93+.23*wave+.23*sinX[i]);
      let caustic=max(0,1-abs(this.ripple[k]*1.84+.39*wave+.21*warp*cosX[i]+.27*sinX[i])*4);
      let layer=edgeCount>.88?8:dist>.84?6:5;
-     let floorLight=1+caustic*(layer===5?.93:.18)*caustics+.041*wave+.087*cosX[i];
+     let floorLight=1+caustic*(layer===5?.93:.18)*caustics+.041*wave*shimmer+.087*cosX[i]*shimmer;
      // Quantize identically on fresh and reused tiles, including the first frame.
      ri|=0;gi|=0;bi|=0;
      if((!cached||flag===255)&&fish===0&&!flexible){
@@ -265,5 +265,5 @@ class Wallpaper {
   }
   THEME.particles?.(this,put,a)
  }
- frame(time,now=time){this.pose(time,now);this.resolve();this.typeset();this.particles();return this.cells}
+ frame(time,now=time){this.pose(time,now);this.resolve();THEME.ambient?.(this,this.time*TAU/DURATION);this.typeset();this.particles();return this.cells}
 }

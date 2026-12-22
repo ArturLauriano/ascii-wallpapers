@@ -1,0 +1,10 @@
+{
+  "name": "CANION",
+  "title": "Cânion · Entardecer",
+  "description": "Entardecer em ASCII: uma águia cruza o vale, alces pastam na margem, um cavaleiro observa do penhasco, o rio corre e as nuvens passam devagar entre o cânion e as montanhas.",
+  "hint": "Clique no céu para chamar a águia, no rio para um salmão saltar e no campo para os alces olharem.",
+  "author": "Abissal",
+  "interactive": true,
+  "thumbAt": 44,
+  "minTravel": [0.6, 0.08]
+}
