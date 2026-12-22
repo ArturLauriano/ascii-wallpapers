@@ -39,4 +39,5 @@ npm test -- <id>
 1. `npm test -- <id>` passa.
 2. Você abriu os PNGs de `npm run still` nas três larguras, em pelo menos quatro momentos, e cada elemento é reconhecível.
 3. O `bench` em 3840 fica abaixo de 41,7 ms por quadro.
-4. A tabela de temas do `README.md` foi atualizada.
+4. O ZIP do Lively foi copiado de `dist/<id>/` para `downloads/`.
+5. A tabela de temas e o link de download do `README.md` foram atualizados.

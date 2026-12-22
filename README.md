@@ -12,7 +12,7 @@ Cada cena combina modelos 3D, convertidos em caracteres a cada quadro, com um ce
 | --- | --- | --- |
 | **Abissal II · Recife** | [`themes/abissal`](themes/abissal) | Tubarão-martelo, raia, tartaruga, cavalos-marinhos, lula, lagosta, caranguejo e cardumes em volta de um naufrágio. Clique para alimentar os peixes. |
 
-**[Baixar a versão pronta para o Lively](https://github.com/ArturLauriano/ascii-wallpapers/releases/latest)**
+**[Baixar o Abissal II para o Lively (ZIP, 2 MB)](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/ABISSAL-II-Lively.zip)**
 
 ## Resoluções
 
@@ -40,6 +40,7 @@ themes/
     theme.json      nome, título e descrição
     maps/           cenário já pintado
 tools/              pintar, empacotar, gerar imagens e vídeos, testar
+downloads/          ZIPs prontos para o Lively
 docs/               arquitetura e guia de criação de temas
 ```
 
@@ -63,7 +64,7 @@ Os arquivos saem em `dist/abissal/`: o HTML e o ZIP do Lively.
 
 ## Instalar no Windows
 
-1. Baixe o `ABISSAL-II-Lively.zip` em [Releases](https://github.com/ArturLauriano/ascii-wallpapers/releases/latest).
+1. Baixe o [`ABISSAL-II-Lively.zip`](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/ABISSAL-II-Lively.zip).
 2. Abra o Lively e arraste o ZIP para a biblioteca, sem descompactar.
 3. Escolha o monitor. Para duas telas, use a opção de estender o papel de parede por todas elas (Span).
 4. Para clicar na cena, habilite o mouse nas opções de entrada do Lively.
