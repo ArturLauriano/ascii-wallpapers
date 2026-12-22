@@ -2,9 +2,9 @@
 // node tools/render.cjs <theme> <width> bench           milliseconds per frame
 // node tools/render.cjs <theme> <width> film 24         raw character cells on stdout, for video.py
 const fs=require('fs'),path=require('path'),{PNG}=require('pngjs');
-const {at,info,api,maps,font}=require('./lib/load.cjs');
+const {at,info,api,maps,font,widths}=require('./lib/load.cjs');
 const [,,id,w='1920',mode='still',...rest]=process.argv;info(id);
-const W=+w===2560?2562:+w,{Wallpaper,paintPixels,JOURNEY}=api(id),wall=new Wallpaper(W,maps(id,W)),ink=font();
+const W=+w===2560||+w===2562?widths(id)[1]:+w,{Wallpaper,paintPixels,JOURNEY}=api(id),wall=new Wallpaper(W,maps(id,W)),ink=font(id);
 async function main(){
  if(mode==='film'){
   const fps=Number(rest[0]||24),frames=JOURNEY*fps;
@@ -14,7 +14,7 @@ async function main(){
   }
   return
  }
- const out=new Uint32Array(wall.cols*wall.rows*48),data=Buffer.from(out.buffer);
+ const out=new Uint32Array(wall.cols*wall.rows*wall.cw*wall.ch),data=Buffer.from(out.buffer);
  if(mode==='bench'){
   let sum=0;for(let i=0;i<48;i++){const s=performance.now();wall.frame(i/24);sum+=performance.now()-s}
   console.log(W,'px:',(sum/48).toFixed(1),'ms por quadro (limite a 24 fps: 41,7)');return
@@ -22,7 +22,7 @@ async function main(){
  const dir=at('study',id);fs.mkdirSync(dir,{recursive:true});
  for(const t of rest.length?rest.map(Number):[0]){
   paintPixels(wall.frame(t),wall.cols,wall.rows,ink,out);
-  const f=path.join(dir,W+'-'+t+'.png');fs.writeFileSync(f,PNG.sync.write({width:wall.cols*6,height:wall.rows*8,data}));
+  const f=path.join(dir,W+'-'+t+'.png');fs.writeFileSync(f,PNG.sync.write({width:wall.cols*wall.cw,height:wall.rows*wall.ch,data}));
   console.log(path.relative(at(),f))
  }
 }

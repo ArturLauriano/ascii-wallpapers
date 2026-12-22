@@ -2,7 +2,7 @@
 // A small depth-buffer rasterizer shades the meshes at twice the character
 // resolution. Multiple samples per glyph preserve the lines of the fins.
 class Wallpaper {
- constructor(W,planes,cw=6,ch=8){
+ constructor(W,planes,cw=TYPE.w,ch=TYPE.h){
   this.W=W;this.L=THEME.layout(W);this.models=THEME.models();this.routes=THEME.routes(this.L,W);this.planes=planes;
   this.cw=cw;this.ch=ch;this.cols=Math.round(W/cw);this.rows=Math.round(H/ch);
   this.width=this.cols*2;this.height=this.rows*2;
@@ -45,7 +45,7 @@ class Wallpaper {
    let spec=max(0,-.274*X+.482*V+.833*N);
    spec*=spec;spec*=spec;spec*=spec;spec*=spec;
    let rim=(1-N)*(1-N)*(1-N),shine=spec*(small?21:63)+rim*32;
-   const glint=sin(x*9+z*11+y*6-theta*6+bright)+cos(z*13+x*4+theta*4);
+   const glint=glitter?sin(x*9+z*11+y*6-theta*6+bright)+cos(z*13+x*4+theta*4):0;
    let l=(.316+.79*diffuse+.11*N+.175*rim)*(.95+(.059*glint+.059*bright)*glitter)*light;
    if(small){l=.53*l+.415;shine*=.32}
    if(j===7){shine=62;l=1.44}
@@ -101,12 +101,12 @@ class Wallpaper {
  // Height of the skyline of the middle scenery plane, read from the painted map.
  crest(x){
   if(!this.skyline){
-   const n=this.W/3,raw=new Float32Array(n),reef=this.planes[1];
-   for(let i=0;i<n;i++){let j=0;while(j<200&&reef[(j*n+i)*4+3]<150)j++;raw[i]=j*4}
+   const n=this.W/TYPE.mapX,raw=new Float32Array(n),reef=this.planes[1];
+   for(let i=0;i<n;i++){let j=0;while(j<200&&reef[(j*n+i)*4+3]<150)j++;raw[i]=j*TYPE.mapY}
    const open=Array.from(raw,(_,i)=>{let v=1e9;for(let k=-14;k<=14;k++)v=min(v,raw[max(0,min(n-1,i+k))]);return v});
    this.skyline=open.map((_,i)=>{let v=0,w=0;for(let k=-40;k<=40;k++){const g=exp(-k*k/520);v+=g*open[max(0,min(n-1,i+k))];w+=g}return v/w})
   }
-  const p=max(0,min(this.W/3-2,x/3-.5)),i=floor(p);return mix(this.skyline[i],this.skyline[i+1],p-i)
+  const p=max(0,min(this.W/TYPE.mapX-2,x/TYPE.mapX-.5)),i=floor(p);return mix(this.skyline[i],this.skyline[i+1],p-i)
  }
  gesture(x,y,at){
   this.gestures.push({x,y,at});if(this.gestures.length>4)this.gestures.shift();
@@ -135,7 +135,7 @@ class Wallpaper {
   const {cols:C,rows:R,rgb,depth,planes:[back,reef,edge],W,raw,shadow,noise}=this;
   const a=this.time*TAU/DURATION;
   const {caustics=1,horizon=400,sway:swing=1,shimmer=1}=THEME.light||{},front=THEME.frontZ??2600;
-  const SX=W/3,SY=H/4,sw=SX/C,sh=SY/R;
+  const SX=W/TYPE.mapX,SY=H/TYPE.mapY,sw=SX/C,sh=SY/R;
   const sinX=this.sinX||(this.sinX=new Float32Array(C)),cosX=this.cosX||(this.cosX=new Float32Array(C));
   for(let i=0;i<C;i++){sinX[i]=sin(i*.114+2*a)+.52*cos(i*.207-3*a);cosX[i]=cos(i*.185+3*a)}
   const baseW=C*2,cache=this.background,cached=this.banked;
@@ -212,7 +212,7 @@ class Wallpaper {
    if(subject){
     let exterior=kind===1&&(raw[q-1]>=5||raw[q+7]>=5||raw[q-4*C+3]>=5||raw[q+4*C+3]>=5);
     let radiance=.44*v+.22*r+.22*g+.12*b;
-    let jolt=sin(i*.53+j*.33+4*a)+cos(i*.193-j*.79-6*a);
+    let jolt=glitter?sin(i*.53+j*.33+4*a)+cos(i*.193-j*.79-6*a):0;
     let idx=max(0,min(fishset.length-1,floor(.6+v*.041+radiance*.027+1.45*(rnd-.5)+jolt*.92*glitter)));
     ch=fishset.charCodeAt(idx);
     if(exterior&&dx+dy>47&&rnd>.17){ch=side;l=1.17;r+=19;g+=19;b+=22}

@@ -1,0 +1,12 @@
+{
+  "name": "XEQUE",
+  "title": "Xeque · Último Lance",
+  "description": "Fantasia sombria em ASCII: um cavaleiro exausto encara um dragão de obsidiana sobre um tabuleiro de xadrez suspenso nas nuvens, entre um exército de marfim e outro de lava.",
+  "hint": "Clique no cavaleiro ou no dragão para começar o duelo e em uma peça para ela encarar você.",
+  "author": "Abissal",
+  "interactive": true,
+  "thumbAt": 7.6,
+  "type": { "w": 4, "h": 6, "fill": 0.36, "mapX": 2, "mapY": 3 },
+  "click": [1230, 480],
+  "quiet": [960, 1040]
+}

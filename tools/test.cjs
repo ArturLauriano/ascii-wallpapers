@@ -1,11 +1,11 @@
 // Runs the real engine in memory: closed loop, visible motion, continuous routes.
 // node tools/test.cjs [theme]     without a theme, tests all of them
 const fs=require('fs'),assert=require('node:assert/strict');
-const {at,themes,info,api,maps,WIDTHS}=require('./lib/load.cjs');
+const {at,themes,info,api,maps,widths,base}=require('./lib/load.cjs');
 const changed=(x,y)=>{let n=0;for(let i=3;i<x.length;i+=4)if(x[i]!==y[i])n++;return n};
 for(const id of process.argv[2]?[process.argv[2]]:themes()){
  const t=info(id),{Wallpaper,JOURNEY,Route}=api(id);
- for(const W of WIDTHS){
+ for(const W of widths(id)){
   const w=new Wallpaper(W,maps(id,W)),snap=time=>Buffer.from(w.frame(time));
   const first=snap(0),seam=changed(first,snap(JOURNEY)),step=changed(first,snap(1/24));
   assert.equal(seam,0,id+': o quadro final difere do primeiro em '+seam+' letras');
@@ -20,7 +20,7 @@ for(const id of process.argv[2]?[process.argv[2]]:themes()){
    const need=t.minTravel||[0,0];
    assert((x1-x0)/W>=need[0]&&(y1-y0)/1080>=need[1],id+'/'+name+': percurso curto demais')
   }
-  const extra=at('themes',id,'test.cjs');if(fs.existsSync(extra))require(extra)({w,W,snap,assert});
+  const extra=at('themes',base(id),'test.cjs');if(fs.existsSync(extra))require(extra)({w,W,snap,assert});
   console.log('ok',id,W,'| emenda',seam,'| letras que mudam por quadro',step,'| rotas',list.length)
  }
 }

@@ -11,7 +11,8 @@
 | `core/engine.js` | Classe `Wallpaper`: projeção, luz, profundidade e escolha das letras |
 | `core/pixels.js` | Letras em pixels pela CPU, para PNG e navegador sem WebGL |
 | `core/display.js` | Página: WebGL, escolha da resolução, teclado e clique |
-| `core/page.html`, `core/font.bin` | Molde da página e atlas de letras de 6 × 8 px |
+| `core/page.html` | Molde da página |
+| `core/font.bin`, `core/font-4x6.bin`, `core/font-8x12.bin` | Atlas de letras, um por tamanho. `node tools/font.cjs 5 8` cria outro |
 | `themes/<id>/layout.js` | Âncoras da composição por largura |
 | `themes/<id>/scene.js` | Pintura do cenário. Roda só na compilação |
 | `themes/<id>/models.js` | Malhas do tema |
@@ -22,7 +23,7 @@
 
 ## Compilação
 
-`paint` executa `scene.js`, que devolve três planos na resolução cheia, e os reduz para `W/3 × 270`. `pack` junta código, mapas e fonte em um HTML e monta o ZIP do Lively.
+`paint` executa `scene.js`, que devolve três planos na resolução cheia, e os reduz para `W/3 × 270` (ou a escala de `type`, abaixo). `pack` junta código, mapas e fonte em um HTML e monta o ZIP do Lively.
 
 ## Um quadro
 
@@ -74,3 +75,27 @@ Os padrões de `light` e `dust` são subaquáticos. Em outros ambientes, comece 
 ## Cliques no teste do navegador
 
 `theme.json` aceita dois pontos, em pixels de uma tela de 1920: `click`, onde o clique deve mudar a cena, e `quiet`, onde não deve. `tools/test-browser.py` confere os dois.
+
+## Tamanho da letra e versões de um tema
+
+Sem nada no `theme.json`, a letra tem 6 × 8 px sobre fundo preto. Para mudar:
+
+```json
+"type": { "w": 4, "h": 6, "fill": 0.36, "mapX": 2, "mapY": 3 }
+```
+
+- `w` e `h`: tamanho da letra. 1920, 2560 e 3840 precisam ser divisíveis por `w`, e 1080 por `h`. Exige o arquivo `core/font-<w>x<h>.bin`.
+- `fill`: de 0 a 1, quanto da cor da letra aparece atrás dela. Com 0 o fundo é preto e as letras se destacam. Valores altos parecem pintura.
+- `mapX` e `mapY`: quantos pixels da tela cabem em um pixel dos mapas. O normal é metade da letra.
+
+O motor recebe esses valores na constante `TYPE`. No código do tema, use `w.cw` e `w.ch` em vez de 6 e 8.
+
+Uma versão do mesmo tema com outra letra é uma pasta que só tem `theme.json`, com `extends`. Ela herda o código e as opções do tema original, como em `themes/xeque-ascii`:
+
+```json
+{ "extends": "xeque", "name": "XEQUE-ASCII", "title": "Xeque (ASCII)", "type": { "w": 6, "h": 8, "fill": 0, "mapX": 3, "mapY": 4 } }
+```
+
+Mudou o cenário do original? Rode `npm run build` nele e em cada versão.
+
+`tools/video.py` só aceita temas com a letra padrão.

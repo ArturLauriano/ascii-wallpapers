@@ -1,0 +1,12 @@
+{
+  "extends": "xeque",
+  "name": "XEQUE-ASCII-GRANDE",
+  "title": "Xeque · Último Lance (ASCII grande)",
+  "type": {
+    "w": 8,
+    "h": 12,
+    "fill": 0,
+    "mapX": 4,
+    "mapY": 6
+  }
+}

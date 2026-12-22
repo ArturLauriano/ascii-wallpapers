@@ -1,7 +1,8 @@
+// node tools/font.cjs [width height]
 // Only needed to change the typeface. Requires DejaVu Sans Mono Bold installed.
 // A tiny antialiased monospace atlas, identical on all computers.
 const {createCanvas}=require('@napi-rs/canvas'),fs=require('fs');
-let w=6,h=8,a=createCanvas(128*w,h),c=a.getContext('2d');
+const [w,h]=process.argv.length>3?process.argv.slice(2).map(Number):[6,8];let a=createCanvas(128*w,h),c=a.getContext('2d');
 c.font='bold 16px "DejaVu Sans Mono"';
 for(let i=33;i<127;i++){
  let ch=String.fromCharCode(i),g=createCanvas(36,48),p=g.getContext('2d');
@@ -12,7 +13,7 @@ for(let i=33;i<127;i++){
 let data=c.getImageData(0,0,a.width,h).data,mask=Buffer.alloc(w*h*128);
 for(let k=0;k<128;k++)for(let j=0;j<h;j++)for(let i=0;i<w;i++){
  let alpha=data[4*(j*a.width+k*w+i)+3];
- mask[k*48+j*6+i]=Math.min(255,Math.round(255*Math.pow(alpha/255,.86)*1.32))
+ mask[(k*h+j)*w+i]=Math.min(255,Math.round(255*Math.pow(alpha/255,.86)*1.32))
 }
-fs.writeFileSync(require('path').join(__dirname,'../core/font.bin'),mask);
-console.log('core/font.bin pronto');
+fs.writeFileSync(require('path').join(__dirname,'../core',w===6?'font.bin':'font-'+w+'x'+h+'.bin'),mask);
+console.log('fonte pronta',w,h);

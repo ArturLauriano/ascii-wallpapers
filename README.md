@@ -8,6 +8,31 @@ Cada cena combina modelos 3D, convertidos em caracteres a cada quadro, com um ce
 
 Cada ZIP serve para todos os tamanhos de tela da lista abaixo.
 
+### Xeque · Último Lance
+
+![Xeque · Último Lance](themes/xeque-ascii/preview.jpg)
+
+Fantasia sombria sobre um tabuleiro de xadrez suspenso nas nuvens. Um cavaleiro exausto encara um dragão de obsidiana, entre um exército de marfim e outro de lava. As peças trocam caretas de desdém, e a cada 15 segundos o cavaleiro ergue a espada e o dragão responde com fogo.
+
+- Clique no **cavaleiro** ou no **dragão** e o duelo começa na hora. A contagem dos 15 segundos recomeça a partir do clique.
+- Clique em uma **peça** e ela encara você.
+
+O tema vem em três versões, com a mesma cena e tamanhos de letra diferentes:
+
+| Versão | Letra | Para quem quer | |
+| --- | --- | --- | --- |
+| ASCII | 6 × 8 px | Letras visíveis, como nos outros temas | **[Baixar ZIP](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/XEQUE-ASCII-Lively.zip)** |
+| ASCII grande | 8 × 12 px | O máximo de cara de terminal, com menos detalhe | **[Baixar ZIP](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/XEQUE-ASCII-GRANDE-Lively.zip)** |
+| Detalhada | 4 × 6 px | Mais detalhe e cores cheias, quase uma pintura | **[Baixar ZIP](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/XEQUE-Lively.zip)** |
+
+| Detalhada | ASCII grande |
+| --- | --- |
+| ![Versão detalhada](themes/xeque/preview.jpg) | ![Versão ASCII grande](themes/xeque-ascii-grande/preview.jpg) |
+
+A detalhada é a mais pesada. Se o computador não acompanhar, ela passa sozinha de 24 para 15 quadros por segundo.
+
+[Código do tema](themes/xeque)
+
 ### Cânion · Entardecer
 
 ![Cânion · Entardecer](themes/canion/preview.jpg)
@@ -35,7 +60,7 @@ O mesmo HTML escolhe a composição pela proporção da tela.
 | Tela | Desenhado em |
 | --- | --- |
 | 1920 × 1080, Full HD | 1920 px |
-| 2560 × 1080, ultrawide (também serve 3440 × 1440, ampliado) | 2562 px |
+| 2560 × 1080, ultrawide (também serve 3440 × 1440, ampliado) | 2562 px (2560 px quando a letra não tem 6 px) |
 | 3840 × 1080, dois monitores Full HD lado a lado | 3840 px |
 
 ## Como o projeto é organizado
@@ -45,6 +70,9 @@ O motor é um só, e cada papel de parede é uma pasta. Um tema novo não mexe n
 ```text
 core/               motor: malhas 3D, luz, rotas, escolha das letras e página
 themes/
+  xeque/            cavaleiro, dragão e xadrez
+  xeque-ascii/      a mesma cena com letras de 6 × 8 (só configuração e mapas)
+  xeque-ascii-grande/  idem, com letras de 8 × 12
   canion/           vale ao entardecer
   abissal/          recife
   _modelo/          molde de exemplo, copiado para começar outro tema
@@ -63,7 +91,7 @@ Do código à tela:
 
 1. `scene.js` pinta o cenário uma única vez, na compilação.
 2. A cada quadro, `motion.js` posiciona os modelos 3D.
-3. O motor ilumina tudo e troca cada bloco de 6 × 8 pixels por uma letra: o brilho escolhe o caractere, e os contornos viram `/ \ | _`.
+3. O motor ilumina tudo e troca cada bloco de pixels (6 × 8, ou o tamanho que o tema pedir) por uma letra: o brilho escolhe o caractere, e os contornos viram `/ \ | _`.
 4. A placa de vídeo desenha as letras na tela.
 
 ## Compilar
@@ -104,8 +132,6 @@ Opcional, para quem prefere MP4. Requer Linux, macOS ou WSL com Python 3, g++ e 
 ```sh
 python3 tools/video.py abissal 3840
 ```
-
-O recife de 2 minutos passa de 200 MB. O GitHub recusa arquivos acima de 100 MB no repositório, então publique vídeos em Releases.
 
 ## Licença
 

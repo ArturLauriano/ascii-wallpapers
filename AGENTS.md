@@ -27,6 +27,7 @@ npm test -- <id>
 - **Editou `scene.js` ou `layout.js`, repinte** com `npm run build`. Para `models.js` e `motion.js` basta `npm run pack`.
 - **O loop precisa fechar.** Na animação, use múltiplos inteiros de `a` (`sin(3*a)`) ou rotas `Route`. Nada de `Math.random()` nem `Date` por quadro: use `rng(semente)` na preparação.
 - **Três larguras sempre:** 1920, 2562 e 3840, com altura 1080. Posições derivam de `W` ou de `layout(W)`.
+- **Temas com `extends`** (como `xeque-ascii`) não têm código próprio. Edite o tema original e recompile as versões.
 - **2562 não é erro.** É a largura mais próxima de 2560 divisível por 6, a largura da letra. As larguras precisam ser múltiplas de 6.
 - **Sem dependências em tempo de execução.** O HTML final não acessa a rede. As dependências do npm servem só para compilar.
 - **Os arquivos não são módulos.** São concatenados em um único escopo, na ordem de `tools/lib/load.cjs`. Não use `import`, `export` ou `require` em `core/` e nos arquivos do tema, e não repita nomes globais do motor (`H`, `PI`, `mix`, `sub`, `add`, `unit`, `spline` e outros).

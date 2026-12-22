@@ -66,4 +66,6 @@ Os pontos são `[x/W, y, z]` e a curva fecha sozinha. `route.at(time, atraso)` d
 - **Quadro parado engana.** Olhe ao menos quatro momentos, em cada largura.
 - **Cenário parado parece morto.** Anime água, nuvens e copas com `THEME.ambient`, como no Cânion.
 - **Sombra colorida, não preta.** Roxo e azul mantêm a cena viva sobre o fundo preto.
+- **Letra menor não é sempre melhor.** Com 4 × 6 px e fundo colorido o Xeque ficou bonito, mas deixou de parecer ASCII. Por isso ele tem três versões.
+- **O que não se mexe pode ser desenhado uma vez só.** No Xeque, os corpos das peças ficam guardados e só as cabeças são refeitas.
 - **Preto de verdade no fundo** dá profundidade e descansa a vista atrás dos ícones.

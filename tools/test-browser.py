@@ -11,7 +11,13 @@ import json, os, sys
 root = Path(__file__).resolve().parent.parent
 theme = sys.argv[1]
 info = json.loads((root/'themes'/theme/'theme.json').read_text(encoding='utf8'))
+if 'extends' in info:
+    info = {**json.loads((root/'themes'/info['extends']/'theme.json').read_text(encoding='utf8')), **info}
 url = (root/'dist'/theme/(info['name']+'.html')).as_uri()
+letter = info.get('type', {}).get('w', 6)
+middle = 2562 if letter == 6 else 2560
+# Canvas width at 1920 after one press of D: 8 px cells by default, 6 px cells in other sizes.
+large = 1440 if letter == 6 else 320*letter
 study = root/'study'/theme
 study.mkdir(parents=True, exist_ok=True)
 with sync_playwright() as p:
@@ -26,7 +32,7 @@ with sync_playwright() as p:
     def shot(name):
         return Image.open(BytesIO(page.screenshot(path=str(study/f'browser-{name}.png')))).convert('RGB')
     same = lambda a, b: ImageChops.difference(a, b).getbbox() is None
-    for view, canvas in [(3840,3840),(2560,2562),(1920,1920)]:
+    for view, canvas in [(3840,3840),(2560,middle),(1920,1920)]:
         page.set_viewport_size({'width':view,'height':1080})
         page.wait_for_selector(f'canvas[data-ready="{canvas}"]')
         page.wait_for_timeout(200)
@@ -48,7 +54,7 @@ with sync_playwright() as p:
     page.locator('#fps').click()
     assert page.locator('#fps').inner_text() == '15 fps'
     page.keyboard.press('d')
-    page.wait_for_function('document.querySelector("canvas").width===1440')
+    page.wait_for_function('document.querySelector("canvas").width==='+str(large))
     page.keyboard.press('h')
     assert page.locator('aside').is_hidden()
     before = shot('paused')

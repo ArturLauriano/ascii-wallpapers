@@ -7,7 +7,10 @@ import json, os, subprocess as sp, sys, time
 root = Path(__file__).resolve().parent.parent
 os.chdir(root)
 theme, w = sys.argv[1], int(sys.argv[2])
-name = json.loads(Path(f'themes/{theme}/theme.json').read_text(encoding='utf8'))['name']
+info = json.loads(Path(f'themes/{theme}/theme.json').read_text(encoding='utf8'))
+name = info['name']
+if info.get('type', {}).get('w', 6) != 6 or 'extends' in info:
+    raise SystemExit('O vídeo ainda só aceita temas com letras de 6 x 8')
 # 2560 is drawn at 2562 (whole six-pixel letters) and loses the last two pixels.
 draw = 2562 if w == 2560 else w
 out = Path('dist') / theme / f'{name}-{w}x1080.mp4'
