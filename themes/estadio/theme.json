@@ -1,0 +1,13 @@
+{
+  "name": "ESTADIO",
+  "title": "Estádio · Fim de Tarde",
+  "description": "Partida de futebol em ASCII: dois times correm, disputam a bola com marcação e carrinhos, trocam passes, cruzam e cabeceiam num estádio lotado entre morros verdes, com rojões subindo da torcida.",
+  "hint": "Todo clique solta rojões. No gramado, também lança a bola ali; na arquibancada, puxa a ola.",
+  "author": "Abissal",
+  "interactive": true,
+  "thumbAt": 7.7,
+  "click": [
+    960,
+    900
+  ]
+}

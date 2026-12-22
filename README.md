@@ -10,6 +10,18 @@ Cada cena combina modelos 3D, convertidos em caracteres a cada quadro, com um ce
 
 Cada ZIP serve para todos os tamanhos de tela da lista abaixo.
 
+### Estádio · Fim de Tarde
+
+![Estádio · Fim de Tarde](themes/estadio/preview.jpg)
+
+Uma partida de futebol num estádio lotado entre morros verdes. Quem tem a bola procura espaço, toca, cruza e cabeceia. O outro time pressiona, marca homem a homem e rouba a bola no bote, no corte ou no carrinho, e aí os papéis se invertem. Um árbitro acompanha. A torcida é feita de bonequinhos de letras que levantam os braços (`\o/`) e, a cada 15 segundos, soltam rojões e um sinalizador.
+
+- Clique em **qualquer lugar** e a torcida solta uma nova leva de rojões. No céu, o primeiro estoura onde você clicou.
+- Clique no **gramado** e a bola é lançada ali. Os dois times reagem e seguem jogando a partir da nova posição.
+- Clique na **arquibancada** e também começa uma ola a partir daquele ponto.
+
+**[Baixar para o Lively (ZIP, 1 MB)](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/ESTADIO-Lively.zip)** · [Código do tema](themes/estadio)
+
 ### Xeque · Último Lance
 
 ![Xeque · Último Lance](themes/xeque-ascii/preview.jpg)
@@ -75,6 +87,7 @@ themes/
   xeque/            cavaleiro, dragão e xadrez
   xeque-ascii/      a mesma cena com letras de 6 × 8 (só configuração e mapas)
   xeque-ascii-grande/  idem, com letras de 8 × 12
+  estadio/          partida de futebol
   canion/           vale ao entardecer
   abissal/          recife
   _modelo/          molde de exemplo, copiado para começar outro tema
