@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Papéis de parede animados desenhados só com letras, rodando ao vivo no navegador.">
+<meta property="og:title" content="ASCII Wallpapers">
+<meta property="og:description" content="Papéis de parede animados desenhados só com letras, rodando ao vivo no navegador.">
+<title>ASCII Wallpapers</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23070809'/%3E%3Cpath d='M3 13 7 3h2l4 10M5 9h6' stroke='%23f0b45a' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#e9e4d8;--soft:#a39d90;--line:#2c2a27;--lit:#f0b45a;--gap:clamp(16px,4vw,56px)}
+*{box-sizing:border-box}
+html{background:#070809;color:var(--ink);font:16px/1.55 "DejaVu Sans Mono","Cascadia Mono",Menlo,Consolas,ui-monospace,monospace;-webkit-text-size-adjust:100%}
+body{margin:0}
+a{color:inherit;text-underline-offset:.25em;text-decoration-color:var(--soft)}
+a:hover{color:var(--lit)}
+:focus-visible{outline:2px solid var(--lit);outline-offset:3px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+header{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;justify-content:space-between;padding:18px var(--gap)}
+h1{font-size:1rem;margin:0;font-weight:700}
+h2{font-size:clamp(1.35rem,3.4vw,2.1rem);line-height:1.2;margin:0;text-wrap:balance}
+p{margin:0;max-width:62ch}
+.pick{display:flex;flex-wrap:wrap;border:0;margin:0;padding:0;gap:0 18px;font-size:.875rem}
+.pick legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.pick button{padding:11px 0;color:var(--soft);border-bottom:2px solid transparent}
+.pick button:hover{color:var(--ink)}
+.pick button[aria-pressed=true]{color:var(--lit);border-color:var(--lit)}
+.stage{position:relative;background:#000;overflow:hidden}
+.screen{position:relative;width:100%;aspect-ratio:var(--ratio,16/9);max-height:88vh;max-height:88svh;margin:auto;max-width:calc(88svh*var(--wide,1.7778))}
+.screen>*{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.screen img{object-fit:cover;transition:opacity .5s}
+.screen.live img{opacity:0}
+.tap{cursor:default;touch-action:pan-x pan-y;z-index:2}
+.leave{position:fixed;z-index:4;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));padding:11px 16px;background:#070809e6;border:1px solid var(--line);border-radius:4px;font-size:.875rem}
+.stage:not(.open) .leave{display:none}
+.stage.open{position:fixed;inset:0;z-index:9;overflow:auto hidden;overscroll-behavior:contain}
+.stage.open .screen{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;aspect-ratio:auto}
+@media(orientation:portrait){.stage.open .screen{width:calc(100vh*16/9);width:calc(100dvh*16/9)}}
+.about{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 48px;padding:24px var(--gap) clamp(56px,9vw,112px)}
+.about p{color:var(--soft);font-size:.9375rem}
+.about .hint{color:var(--ink)}
+.words{display:grid;gap:12px;align-content:start}
+.do{display:flex;flex-direction:column;align-items:flex-start;font-size:.9375rem}
+.do>*{padding:10px 0;text-align:left;text-decoration:underline;text-decoration-color:var(--soft);text-underline-offset:.25em}
+.do>:hover{color:var(--lit)}
+.do .get{color:var(--lit);text-decoration-color:currentColor}
+footer{border-top:1px solid var(--line);padding:28px var(--gap) 48px;color:var(--soft);font-size:.875rem;display:grid;gap:10px}
+@media(max-width:720px){.about{grid-template-columns:1fr}.do{flex-flow:wrap;gap:0 24px}}
+@media(prefers-reduced-motion:reduce){.screen img{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>ASCII Wallpapers</h1>
+<fieldset class="pick" id="sizes"><legend>Formato da tela</legend>
+<button data-ratio="16/9" data-wide="1.7778" aria-pressed="true">Full HD</button><button data-ratio="64/27" data-wide="2.3704" aria-pressed="false">Ultrawide</button><button data-ratio="32/9" data-wide="3.5556" aria-pressed="false">Dois monitores</button>
+</fieldset>
+</header>
+<main>
+{{themes}}
+</main>
+<footer>
+<p>Tudo é desenhado no seu navegador, letra por letra. Só o tema na tela fica rodando, para poupar o computador.</p>
+<p>Para usar no Windows, baixe o ZIP e arraste para o <a href="https://www.rocksdanister.com/lively/">Lively Wallpaper</a>, sem descompactar.</p>
+<p><a href="https://github.com/ArturLauriano/ascii-wallpapers">Código no GitHub</a>, licença MIT.</p>
+</footer>
+<script>
+{
+const all=[...document.querySelectorAll('.theme')],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const seen=new Map(),stopped=new Set(calm?all:[]);
+let live=null,opened=null;
+const part=(t,s)=>t.querySelector(s);
+
+function label(t){part(t,'.play').textContent=t===live?'Pausar':'Rodar'}
+function stop(){
+ if(!live)return;
+ const t=live;live=null;
+ part(t,'.screen').classList.remove('live');part(t,'iframe')?.remove();label(t)
+}
+function start(t){
+ if(live===t)return;
+ stop();live=t;label(t);
+ const frame=document.createElement('iframe'),screen=part(t,'.screen');
+ frame.src=t.dataset.now+'/';frame.title=part(t,'h2').textContent+', animação';frame.tabIndex=-1;
+ screen.prepend(frame);
+ // The poster stays until the engine has drawn its first frame.
+ (function wait(){
+  if(!frame.isConnected)return;
+  if(frame.contentDocument?.querySelector('canvas[data-ready]'))screen.classList.add('live');
+  else setTimeout(wait,80)
+ })()
+}
+// Only the theme that fills most of the window runs.
+function choose(){
+ if(opened)return;
+ let best=null,most=.35;
+ for(const t of all){const v=seen.get(t)||0;if(v>most&&!stopped.has(t)){most=v;best=t}}
+ if(best)start(best);else if(live&&(seen.get(live)||0)<.15)stop()
+}
+const watch=new IntersectionObserver(list=>{
+ for(const e of list)seen.set(e.target.closest('.theme'),e.intersectionRatio);
+ choose()
+},{threshold:[0,.15,.35,.5,.65,.8,.95,1]});
+
+function close(){
+ if(!opened)return;
+ const t=opened;opened=null;
+ part(t,'.stage').classList.remove('open');document.body.style.overflow='';
+ if(document.fullscreenElement)document.exitFullscreen();
+ part(t,'.full').focus({preventScroll:true});choose()
+}
+function open(t){
+ const stage=part(t,'.stage');
+ stopped.delete(t);opened=t;start(t);stage.classList.add('open');document.body.style.overflow='hidden';
+ stage.scrollLeft=(stage.scrollWidth-stage.clientWidth)/2;
+ stage.requestFullscreen?.().catch(()=>{});part(t,'.leave').focus({preventScroll:true})
+}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+for(const t of all){
+ label(t);watch.observe(part(t,'.screen'));
+ part(t,'.play').onclick=()=>{if(live===t){stopped.add(t);stop()}else{stopped.delete(t);start(t)}};
+ part(t,'.full').onclick=()=>open(t);
+ part(t,'.leave').onclick=close;
+ // Taps reach the scene through this layer, so a finger can still scroll the page.
+ part(t,'.tap').onclick=e=>{
+  const w=part(t,'iframe')?.contentWindow,c=w?.document.querySelector('canvas');if(!c)return;
+  const r=e.currentTarget.getBoundingClientRect();
+  c.dispatchEvent(new w.PointerEvent('pointerdown',{button:0,clientX:(e.clientX-r.left)*w.innerWidth/r.width,clientY:(e.clientY-r.top)*w.innerHeight/r.height}))
+ };
+ for(const b of t.querySelectorAll('[data-id]'))b.onclick=()=>{
+  for(const o of t.querySelectorAll('[data-id]'))o.setAttribute('aria-pressed',o===b);
+  t.dataset.now=b.dataset.id;part(t,'img').src=b.dataset.id+'/preview.jpg';part(t,'.get').href=b.dataset.zip;
+  if(live===t)stop();stopped.delete(t);start(t)
+ }
+}
+const sizes=document.querySelectorAll('#sizes button');
+for(const b of sizes)b.onclick=()=>{
+ for(const o of sizes)o.setAttribute('aria-pressed',o===b);
+ document.body.style.setProperty('--ratio',b.dataset.ratio);document.body.style.setProperty('--wide',b.dataset.wide)
+}
+}
+</script>
+</body>
+</html>

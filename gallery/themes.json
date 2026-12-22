@@ -1,0 +1,4 @@
+{
+  "order": ["xeque", "canion", "abissal"],
+  "start": { "xeque": "xeque-ascii" }
+}

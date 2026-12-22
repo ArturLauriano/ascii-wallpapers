@@ -4,6 +4,8 @@ Coleção pública dos papéis de parede animados que faço para mim, todos dese
 
 Cada cena combina modelos 3D, convertidos em caracteres a cada quadro, com um cenário pintado por código. O resultado é um único arquivo HTML, sem internet nem bibliotecas, que roda como papel de parede no [Lively Wallpaper](https://www.rocksdanister.com/lively/) (Windows) ou direto no navegador.
 
+**[Ver os temas rodando ao vivo](https://arturlauriano.github.io/ascii-wallpapers/)**, direto no navegador.
+
 ## Temas
 
 Cada ZIP serve para todos os tamanhos de tela da lista abaixo.
@@ -124,6 +126,17 @@ npm test -- castelo
 ```
 
 O comando `new` copia o molde de `themes/_modelo`, uma cena simples com uma nave e um planeta, só para você ter algo funcionando desde o começo. O passo a passo está em [`docs/CRIAR-TEMA.md`](docs/CRIAR-TEMA.md), e o funcionamento do motor, em [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md). Agentes de código devem começar por [`AGENTS.md`](AGENTS.md).
+
+## Galeria ao vivo
+
+A cada push na `main`, o GitHub Actions monta a galeria e publica no GitHub Pages. Na primeira vez, escolha **GitHub Actions** em Settings, Pages, Source.
+
+Um tema novo entra sozinho, no topo. Para mudar a ordem ou a versão inicial, edite `gallery/themes.json`. Para gerar em `dist/site/` e ver no seu computador:
+
+```sh
+npm run gallery
+python3 -m http.server -d dist/site
+```
 
 ## Vídeo em loop
 

@@ -10,6 +10,7 @@
     "build": "node tools/build.cjs",
     "paint": "node tools/paint.cjs",
     "pack": "node tools/pack.cjs",
+    "gallery": "node tools/gallery.cjs",
     "still": "node tools/render.cjs",
     "test": "node tools/test.cjs"
   },

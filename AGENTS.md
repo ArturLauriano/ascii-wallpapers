@@ -19,6 +19,7 @@ npm run pack -- <id>                      # só reempacota, sem repintar
 npm run still -- <id> 2560 still 0 20 40  # PNGs em study/<id>/
 npm run still -- <id> 3840 bench          # tempo por quadro
 npm test -- <id>
+npm run gallery                           # galeria ao vivo em dist/site/
 ```
 
 ## Regras
@@ -42,3 +43,4 @@ npm test -- <id>
 3. O `bench` em 3840 fica abaixo de 41,7 ms por quadro.
 4. O ZIP do Lively foi copiado de `dist/<id>/` para `downloads/`.
 5. A tabela de temas e o link de download do `README.md` foram atualizados.
+6. A posição do tema em `gallery/themes.json` foi conferida. Sem entrada ali, ele aparece no topo da galeria.
