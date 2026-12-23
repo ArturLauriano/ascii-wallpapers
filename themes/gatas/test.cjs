@@ -35,11 +35,22 @@ module.exports=({w,W,snap,assert})=>{
  for(const [t0,u,y,more] of [[3,.55,1000],[20,.9,700],[33,.7,300],[50,.1,900],[61,.35,660],[118,.8,1030],[70,.6,960,[[71,.9,800],[74,.5,980],[78,.95,1000],[84.5,.45,900]]]]){
   const all=[[t0,u,y],...(more||[]).map(m=>m)];clear();
   all.forEach(([t,u,y],i)=>{
-   const next=all[i+1]?all[i+1][0]:t+30;w.pose(t-1/24);w.gesture(W*u,y,t);let near=1e9,left=1e9;
+   const next=all[i+1]?all[i+1][0]:t+50;w.pose(t-1/24);w.gesture(W*u,y,t);let near=1e9,left=1e9;
    follow(t,next,'clique '+[t,u,y],(q,now)=>{if(q<t+2.2)near=Math.min(near,Math.hypot(now.ball.x-W*u,now.ball.y-y));if(q<t+8)left=Math.min(left,now.plain.x)});
    assert(near<45,'a bola não chegou ao clique '+[t,u,y]+': '+near.toFixed(0));if(!all[i+1]||next-t>5)assert(left<-100,'a da direita não saiu de cena: '+left.toFixed(0))
   });
   assert(w.scare===null,'a brincadeira não recomeçou depois do clique em '+t0)
+ }
+ // Nobody touches anybody. Bodies are lines from rump to nose on the floor and touch at .36 units.
+ const unit=y=>185*(1+(y-668)/237*.40),line=s=>[-.42,-.12,.18,.48].map(k=>[s.x+Math.cos(s.yaw)*k*unit(s.y),s.y+Math.sin(s.yaw)*k*unit(s.y)/2.2]);
+ const gap=(a,b)=>{const u=unit((a.y+b.y)/2);let v=9;for(const p of line(a))for(const q of line(b))v=Math.min(v,Math.hypot(p[0]-q[0],(p[1]-q[1])*2.2)/u);return v};
+ for(let n=0;n<40;n++){
+  const t0=(n*7.3)%30,x=W*(.08+.88*((n*13)%40)/40),y=[300,660,720,800,900,1010][n%6],again=n%3?0:t0+4+n%7;clear();w.pose(t0);w.gesture(x,y,t0);let done=!again;
+  for(let t=t0;t<t0+70;t+=1/8){
+   if(!done&&t>=again){done=true;w.gesture(W*(.15+.7*(n%8)/8),640+(n*53)%380,t)}
+   w.pose(t);if(!w.scare&&done)break;const {black,calico}=w.cast2,{left,right}=w.game;
+   for(const [a,b] of [[left,black],[left,calico],[right,black],[right,calico],[left,right]])if(a.x>-150&&b.x>-150){const v=gap(a,b);assert(v>.36,'gatas se bateram: clique '+[t0,Math.round(x),y]+' em '+t.toFixed(2)+', '+v.toFixed(2))}
+  }
  }
  clear();w.surface=draw
 };

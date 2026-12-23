@@ -166,9 +166,14 @@ function paintScene(W,make){
   const cloth=(col,a,b,y0,y1)=>fade(a,y0,b,y1,[0,rgb(col,1.12)],[1,rgb(col,.62)]);
   const shape=(d,fill,stroke)=>{c.beginPath();d();c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=6;c.stroke()}};
   const seam='rgb(30,24,23)',tone=[138,122,110];
-  // Back rest, in upright rolls that come towards us.
-  shape(()=>{c.moveTo(-10,496);c.quadraticCurveTo(X(70),440,X(140),462);c.quadraticCurveTo(X(172),490,X(170),640);c.lineTo(X(120),H);c.lineTo(-10,H)},cloth([124,108,97],0,X(170),460,900),seam);
-  for(const [a,b,d] of [[118,150,128],[84,122,86],[46,88,40],[6,46,-16]])line([[X(a),462+(150-a)*.13],[X(b),600],[X(d),H*.92]],seam,6);
+  // Back rest: straight, flat against the side wall. A light top, then an upright front in panels.
+  // wall, lip and foot are its three long edges, from the far end (0) to the near one (1).
+  const edge3=(x0,y0,x1,y1)=>t=>[mix(x0,x1,t),mix(y0,y1,t)],wall=edge3(X(112),466,-10,488),lip=edge3(X(154),488,-10,548),foot=edge3(X(154),700,-10,1070);
+  poly([lip(0),lip(1),foot(1),[-10,H],[X(60),H],foot(0),[X(196),650]],rgb([92,79,71]));
+  const parts=[0,.20,.45,.74,1];for(let i=0;i<4;i++){const a=parts[i],b=parts[i+1],l=lip(b)[0],q=lip(a)[0];poly([lip(a),lip(b),foot(b),foot(a)],fade(l,0,q,0,[0,'rgb(92,79,71)'],[.45,'rgb(134,117,104)'],[1,'rgb(84,72,65)']))}
+  poly([wall(0),lip(0),lip(1),wall(1)],'rgb(172,154,138)');
+  for(const t of parts.slice(1,4))line([lip(t),foot(t)],seam,8);
+  line([[X(196),650],lip(0),wall(0)],seam,5);line([[lip(0)[0],lip(0)[1]+9],[lip(1)[0],lip(1)[1]+9]],seam,8);line([lip(0),lip(1)],'rgb(226,206,186)',7);line([wall(0),wall(1)],'rgb(196,176,156)',4);
   // Chaise: top, then front.
   shape(()=>{c.moveTo(X(126),694);c.lineTo(X(250),626);c.quadraticCurveTo(X(275),614,X(320),613);c.lineTo(E-95,612);c.quadraticCurveTo(E-52,612,E-36,640);c.lineTo(E-2,690);c.quadraticCurveTo(E,706,E-14,708);c.lineTo(S,712)},cloth([164,146,130],X(130),E,620,760),seam);
   shape(()=>{c.moveTo(S-14,706);c.lineTo(E-10,702);c.quadraticCurveTo(E+4,704,E+2,730);c.lineTo(E-2,800);c.quadraticCurveTo(E-4,816,E-26,816);c.lineTo(S-10,826)},cloth([110,95,86],S,E,700,850),seam);
