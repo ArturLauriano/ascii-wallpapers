@@ -44,12 +44,15 @@ module.exports=({w,W,snap,assert})=>{
  // Nobody touches anybody. Bodies are lines from rump to nose on the floor and touch at .36 units.
  const unit=y=>185*(1+(y-668)/237*.40),line=s=>[-.42,-.12,.18,.48].map(k=>[s.x+Math.cos(s.yaw)*k*unit(s.y),s.y+Math.sin(s.yaw)*k*unit(s.y)/2.2]);
  const gap=(a,b)=>{const u=unit((a.y+b.y)/2);let v=9;for(const p of line(a))for(const q of line(b))v=Math.min(v,Math.hypot(p[0]-q[0],(p[1]-q[1])*2.2)/u);return v};
+ // The same for the sofa: distance from her body to its outline on the floor.
+ const off=s=>{const u=unit(s.y);let v=9;for(const [x,y] of line(s)){if(w.L.inside(x,y))return -1;for(const [a,b,c,d] of w.L.sides){const X=(c-a)/u,Y=(d-b)*2.2/u,p=(x-a)/u,q=(y-b)*2.2/u,k=Math.max(0,Math.min(1,(p*X+q*Y)/(X*X+Y*Y)));v=Math.min(v,Math.hypot(p-X*k,q-Y*k))}}return v};
  for(let n=0;n<40;n++){
   const t0=(n*7.3)%30,x=W*(.08+.88*((n*13)%40)/40),y=[300,660,720,800,900,1010][n%6],again=n%3?0:t0+4+n%7;clear();w.pose(t0);w.gesture(x,y,t0);let done=!again;
   for(let t=t0;t<t0+70;t+=1/8){
    if(!done&&t>=again){done=true;w.gesture(W*(.15+.7*(n%8)/8),640+(n*53)%380,t)}
    w.pose(t);if(!w.scare&&done)break;const {black,calico}=w.cast2,{left,right}=w.game;
    for(const [a,b] of [[left,black],[left,calico],[right,black],[right,calico],[left,right]])if(a.x>-150&&b.x>-150){const v=gap(a,b);assert(v>.36,'gatas se bateram: clique '+[t0,Math.round(x),y]+' em '+t.toFixed(2)+', '+v.toFixed(2))}
+   for(const s of [black,calico,left,right])if(s.x>-150)assert(off(s)>.28,'gata no sofá: clique '+[t0,Math.round(x),y]+' em '+t.toFixed(2)+', '+off(s).toFixed(2))
   }
  }
  clear();w.surface=draw

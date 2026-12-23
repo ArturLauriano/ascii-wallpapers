@@ -162,28 +162,48 @@ function paintScene(W,make){
  // NEAR PLANE. The sofa: long seats on the left and the chaise where the white cat lies.
  layer();
  {
-  const k=sofa.k,X=x=>x*k,E=sofa.edge,S=sofa.seat;
+  const k=sofa.k,X=x=>x*k,{vx,x0,x1,x2}=sofa,E=sofa.edge;
   const cloth=(col,a,b,y0,y1)=>fade(a,y0,b,y1,[0,rgb(col,1.12)],[1,rgb(col,.62)]);
   const shape=(d,fill,stroke)=>{c.beginPath();d();c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=6;c.stroke()}};
-  const seam='rgb(30,24,23)',tone=[138,122,110];
-  // Back rest: straight, flat against the side wall. A light top, then an upright front in panels.
-  // wall, lip and foot are its three long edges, from the far end (0) to the near one (1).
-  const edge3=(x0,y0,x1,y1)=>t=>[mix(x0,x1,t),mix(y0,y1,t)],wall=edge3(X(112),466,-10,488),lip=edge3(X(154),488,-10,548),foot=edge3(X(154),700,-10,1070);
-  poly([lip(0),lip(1),foot(1),[-10,H],[X(60),H],foot(0),[X(196),650]],rgb([92,79,71]));
-  const parts=[0,.20,.45,.74,1];for(let i=0;i<4;i++){const a=parts[i],b=parts[i+1],l=lip(b)[0],q=lip(a)[0];poly([lip(a),lip(b),foot(b),foot(a)],fade(l,0,q,0,[0,'rgb(92,79,71)'],[.45,'rgb(134,117,104)'],[1,'rgb(84,72,65)']))}
-  poly([wall(0),lip(0),lip(1),wall(1)],'rgb(172,154,138)');
-  for(const t of parts.slice(1,4))line([lip(t),foot(t)],seam,8);
-  line([[X(196),650],lip(0),wall(0)],seam,5);line([[lip(0)[0],lip(0)[1]+9],[lip(1)[0],lip(1)[1]+9]],seam,8);line([lip(0),lip(1)],'rgb(226,206,186)',7);line([wall(0),wall(1)],'rgb(196,176,156)',4);
-  // Chaise: top, then front.
-  shape(()=>{c.moveTo(X(126),694);c.lineTo(X(250),626);c.quadraticCurveTo(X(275),614,X(320),613);c.lineTo(E-95,612);c.quadraticCurveTo(E-52,612,E-36,640);c.lineTo(E-2,690);c.quadraticCurveTo(E,706,E-14,708);c.lineTo(S,712)},cloth([164,146,130],X(130),E,620,760),seam);
-  shape(()=>{c.moveTo(S-14,706);c.lineTo(E-10,702);c.quadraticCurveTo(E+4,704,E+2,730);c.lineTo(E-2,800);c.quadraticCurveTo(E-4,816,E-26,816);c.lineTo(S-10,826)},cloth([110,95,86],S,E,700,850),seam);
-  line([[S,716],[E-18,712]],'rgb(196,176,156)',5);
-  // Three seat cushions, each one nearer.
-  const seat=(l0,r0,y0,l1,r1,y1,m)=>{shape(()=>{c.moveTo(l0,y0+6);c.quadraticCurveTo(l0+20,y0-6,l0+60,y0-4);c.lineTo(r0-34,y0);c.quadraticCurveTo(r0,y0,r0,y0+28);c.lineTo(r1,y1);c.lineTo(l1,y1)},cloth(tone,l0,r0,y0,y1+60),seam);line([[l0+40,y0+6],[r0-30,y0+8]],rgb([188,168,150],m),5)};
-  seat(X(118),S+2,692,X(80),S-4,806,1);seat(X(74),S-6,802,X(40),S-16,944,.95);seat(X(30),S-16,940,X(-10),S-30,H+10,.9);
-  for(const [a,b,y0,y1] of [[S+2,S-4,718,800],[S-6,S-16,830,940],[S-16,S-30,968,H]])poly([[a-26,y0],[a-4,y0],[b-4,y1],[b-30,y1]],'rgba(60,46,42,.55)');
+  // Every piece is an upholstered block: a box with round edges (radius r) whose faces swell a
+  // little (puff), modelled in units and lit from above, on the side of the lamps. deep: units of
+  // depth, counted from the eye.
+  const LENS=1691,deep=f=>LENS/unitAt(f),lit=[.54,.80,.44];
+  const block=(xa,xb,ha,hb,za,zb,r,puff,col,lean=0)=>{
+   const lo=[xa,ha,zb],hi=[xb,hb,za],mid=lo.map((v,i)=>(v+hi[i])/2),half=lo.map((v,i)=>(hi[i]-v)/2),n=26,eye=[0,3.203,0];
+   // lo/hi: depth runs away from us, so its axis is turned round: towards us is positive.
+   half[2]=abs(half[2]);
+   const point=(ax,sg,u,v)=>{
+    const q=[0,0,0],b=(ax+1)%3,d=(ax+2)%3;q[ax]=sg*half[ax];q[b]=u*half[b];q[d]=v*half[d];
+    const core=q.map((w,i)=>max(-half[i]+r,min(half[i]-r,w))),off=q.map((w,i)=>w-core[i]),l=Math.hypot(...off)||1,N=off.map(w=>w/l);
+    const swell=puff*(1-u*u)**2*(1-v*v)**2,P=core.map((w,i)=>w+N[i]*r);P[ax]+=sg*swell;
+    N[b]+=puff*4*u*(1-u*u)*(1-v*v)**2/half[b];N[d]+=puff*4*v*(1-v*v)*(1-u*u)**2/half[d];const m=Math.hypot(...N);
+    return {p:[mid[0]+P[0]-lean*(mid[1]+P[1]-ha),mid[1]+P[1],mid[2]-P[2]],n:N.map(w=>w/m)}
+   };
+   const flat=({p:[x,h,z]})=>[vx+x*LENS/z,EYE+(eye[1]-h)*LENS/z],curve=t=>sin(t*PI/2);
+   for(const [ax,sg] of [[0,1],[0,-1],[2,1],[1,1]])for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+    const at=t=>curve(t/n*2-1),q=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]].map(([a,b])=>point(ax,sg,at(a),at(b))),o=point(ax,sg,curve((i+.5)/n*2-1),curve((j+.5)/n*2-1));
+    const look=o.p[0]*-o.n[0]+(eye[1]-o.p[1])*o.n[1]+o.p[2]*o.n[2];if(look<=0)continue;
+    // Letters flatten fine shading, so the creases between the blocks are wide and deep (soft).
+    const light=max(0,o.n[0]*lit[0]+o.n[1]*lit[1]+o.n[2]*lit[2]);
+     const low=smooth(ha-.02,ha+.20,o.p[1]),w=(mid[2]-o.p[2])/half[2],crease=col.open?1:smooth(1.02,1-col.soft,abs(w))*(1+.16*w);
+    const g=(.14+1.12*light**1.5)*(.50+.50*low)*(.16+.84*crease),pts=q.map(flat);
+    poly(pts,rgb(col.tone,g));c.strokeStyle=rgb(col.tone,g);c.lineWidth=1.6;c.stroke()
+   }
+  };
+  const tone=[172,150,132],za=deep(SOFA_FAR),zb=deep(SOFA_NEAR),last=4.05;
+  // Back rest: soft upright rolls, one behind the other along the side wall.
+  const rolls=6;for(let i=0;i<rolls;i++){const u=mix(za+.02,last,i/rolls),v=mix(za+.02,last,(i+1)/rolls);block(x0-.46,x0+.02,.05,BACK,v-.02,u+.02,.21,.05,{tone,soft:.75},.06)}
+  // Chaise, open at the front and at its end, then three seat cushions, each one nearer.
+  block(x0-.1,x2,-.10,SEAT,zb,za,.11,.035,{tone,open:true});
+  for(let i=0;i<3;i++)block(x0-.1,x1,-.10,SEAT+.02,mix(zb,last,(i+1)/3)-.01,mix(zb,last,i/3)+.01,.13,.07,{tone,soft:.42});
+  // The crease between the chaise and the seats, piping along its edge, and the dent under the white cat.
+  const trail=(list,col,w)=>line(list.map(([x,h,f])=>seen(vx,x,h,f)),col,w);
+  trail([[x0+.05,SEAT+.015,SOFA_NEAR-3],[x1-.10,SEAT+.015,SOFA_NEAR-3],[x1-.01,SEAT-.06,SOFA_NEAR-2]],'rgba(24,18,18,.8)',15);
+  trail([[x1+.10,SEAT-.045,SOFA_NEAR-1],[x2-.07,SEAT-.045,SOFA_NEAR-1]],'rgb(214,190,168)',4);
+  c.save();c.translate(L.white[0],L.white[1]-2);c.scale(1,.16);glow(0,0,k*170,[10,7,8],.85);c.restore();
   // Woven texture.
-  c.globalCompositeOperation='source-atop';for(let i=0;i<W*.5;i++){const x=rnd(0,E),y=rnd(450,H);box(x,y,rnd(8,26),4,r()<.5?'rgba(20,14,14,.16)':'rgba(255,230,200,.10)')}c.globalCompositeOperation='source-over';
+  c.globalCompositeOperation='source-atop';for(let i=0;i<W*.5;i++){const x=rnd(0,E),y=rnd(420,H);box(x,y,rnd(8,26),4,r()<.5?'rgba(20,14,14,.14)':'rgba(255,230,200,.08)')}c.globalCompositeOperation='source-over';
   // Cushions.
   shape(()=>{c.moveTo(X(154),500);c.quadraticCurveTo(X(195),516,X(228),506);c.quadraticCurveTo(X(240),560,X(270),606);c.quadraticCurveTo(X(215),606,X(176),622);c.quadraticCurveTo(X(172),560,X(154),500)},cloth([44,62,130],X(154),X(270),500,640),'rgb(10,12,26)');
   shape(()=>{c.moveTo(X(140),574);c.quadraticCurveTo(X(190),568,X(232),550);c.quadraticCurveTo(X(250),592,X(276),626);c.quadraticCurveTo(X(228),638,X(186),660);c.quadraticCurveTo(X(168),612,X(140),574)},cloth([224,204,172],X(140),X(276),550,690),'rgb(40,30,26)');
