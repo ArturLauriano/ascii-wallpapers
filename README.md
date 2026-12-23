@@ -10,15 +10,15 @@ Cada cena combina modelos 3D, convertidos em caracteres a cada quadro, com um ce
 
 Cada ZIP serve para todos os tamanhos de tela da lista abaixo.
 
-### Gatas · Noite de Natal
+### Gatas Christmas
 
-![Gatas · Noite de Natal](themes/gatas/preview.jpg)
+![Gatas Christmas](themes/gatas/preview.jpg)
 
 Uma sala na noite de Natal, com a árvore piscando e cinco gatas. A branquinha, no sofá, balança a cabeça olhando as luzes e de vez em quando vira para você e mia. No fundo, a pretinha e a tricolor se cheiram, e a cada 15 segundos uma dá um tapa na cabeça da outra: quem apanhou fica brava e corre atrás. Elas se revezam. Na frente, duas pretinhas brincam com uma bolinha de lã.
 
 - Clique em **qualquer lugar** e a bolinha pula para lá. A pretinha da direita leva um susto e foge por trás do sofá, para o corredor da esquerda. A amiga fica olhando, curiosa, depois busca a bolinha, e a fujona volta para brincar.
 
-**[Baixar para o Lively (ZIP, 1 MB)](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/GATAS-Lively.zip)** · [Código do tema](themes/gatas)
+**[Baixar para o Lively (ZIP, 1 MB)](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/GATAS-CHRISTMAS-Lively.zip)** · [Código do tema](themes/gatas)
 
 ### Estádio · Fim de Tarde
 

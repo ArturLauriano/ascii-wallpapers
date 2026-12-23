@@ -53,12 +53,13 @@ const STARTLED=posed({
 });
 const CURIOUS=posed({...SITTING,spine:[[-.27,.15,0,.17],[-.24,.37,0,.200],[-.06,.58,0,.168],[.08,.74,0,.118],[.15,.85,0,.090]],head:[.23,.95,0,0,.06,0],ears:-.25,eyes:1.2,
  tail:[[-.36,.09,0,.058],[-.52,.08,.02,.052],[-.64,.18,.03,.048],[-.66,.34,.02,.042],[-.58,.42,0,.026]]});
-// The white one lies on the chaise like a sphinx, with the tail wrapped to the front.
+// The white one lies on the chaise like a sphinx. She has a stub of a tail and no right hind leg, the
+// one on our side: only the round hip is there. The other hind leg is tucked under her, out of sight.
 const RESTING=posed({
  spine:[[-.46,.17,0,.175],[-.22,.235,0,.225],[.08,.24,0,.210],[.27,.36,0,.150],[.35,.48,0,.115]],
  legs:[leg(.12,[.18,.17,.095],[.34,.07,.065],[.48,.055,.054],[.62,.048,.056]),leg(-.10,[.20,.17,.095],[.40,.07,.065],[.56,.055,.054],[.72,.048,.056]),
-  leg(.14,[-.36,.18,.165],[-.12,.13,.120,.04],[-.22,.06,.060,.06],[-.02,.045,.052,.07]),leg(-.14,[-.36,.18,.160],[-.12,.13,.110],[-.22,.06,.060],[-.02,.045,.050])],
- tail:[[-.58,.13,.04,.095],[-.52,.08,.26,.105],[-.30,.07,.37,.110],[-.06,.07,.38,.100],[.12,.07,.33,.050]],head:[.41,.63,0,-.6,.08,0]
+  leg(.04,[-.36,.20,.150],[-.31,.19,.145],[-.27,.18,.130],[-.24,.18,.100]),leg(-.14,[-.36,.18,.160],[-.12,.13,.110],[-.22,.06,.060],[-.02,.045,.050])],
+ tail:[[-.54,.26,.02,.070],[-.575,.285,.02,.072],[-.61,.31,.02,.070],[-.64,.33,.02,.062],[-.66,.345,.02,.042]],head:[.41,.63,0,-.6,.08,0]
 });
 // Two rigid bones between a joint and a foot; side says where the knee points.
 function knee(x0,y0,x1,y1,a,b,side){
@@ -359,7 +360,7 @@ function resting(w,time){
  const p=alive(tuned(RESTING,q=>{
   const sway=sin(8*a);q[HEAD+3]=mix(-.62+.42*sway,1.66,turn);q[HEAD+5]=mix(.17*sin(8*a-.6),.05*sin(8*a),turn);q[HEAD+4]=mix(.10+.06*cos(8*a),.02+.20*cry,turn);
   q[HEAD]+=.03*sway*(1-turn)+.04*turn;q[HEAD+1]+=.012*cos(16*a)+.02*cry;q[HEAD+2]+=.05*turn;q[JAW]=cry;q[EARS]=.10*cry;q[EYES]=1.1-.75*cry
- }),a,6,.7,turn>.9&&cry<.02?0:time*3/40+.1);
+ }),a,6,.35,turn>.9&&cry<.02?0:time*3/40+.1);
  return {x,y,yaw:-.12,p,z:ON_SOFA,lift:0}
 }
 function pose(w,time,now,feed,a){
