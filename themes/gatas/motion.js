@@ -83,7 +83,7 @@ function gait(phase,run,go){
 }
 
 // THE DEFORMATION. Curves of the cat being drawn, sampled once per frame: place, two axes, radius.
-const TRACK=RINGS.map(n=>new Float32Array((n+1)*10)),SKULL={m:new Float32Array(9),x:0,y:0,z:0,jaw:0,ears:0,k:1,tag:[0,0,0]};
+const TRACK=RINGS.map(n=>new Float32Array((n+1)*10)),SKULL={m:new Float32Array(9),x:0,y:0,z:0,jaw:0,ears:0,k:1,band:15*10};
 const COUNT=[5,4,4,4,4,5],START=[SPINE,LEGS,LEGS+16,LEGS+32,LEGS+48,TAIL];
 function curves(p,fat,head,bushy){
  for(let c=0;c<6;c++){
@@ -102,7 +102,6 @@ function curves(p,fat,head,bushy){
  // Columns: nose, crown and side of the head.
  m[0]=cp*cy;m[1]=sp;m[2]=cp*sy;m[3]=-sp*cr*cy-sr*sy;m[4]=cp*cr;m[5]=-sp*cr*sy+sr*cy;m[6]=sp*sr*cy-cr*sy;m[7]=-cp*sr;m[8]=sp*sr*sy+cr*cy;
  SKULL.x=x;SKULL.y=y;SKULL.z=z;SKULL.jaw=p[JAW];SKULL.ears=p[EARS];SKULL.k=head;
- const o=18*10,T=TRACK[0];SKULL.tag=[T[o]-T[o+3]*T[o+9]*1.02,T[o+1]-T[o+4]*T[o+9]*1.02-.02,T[o+2]]
 }
 const skull=(x,y,z)=>{const {m,k}=SKULL;return [SKULL.x+(m[0]*x+m[3]*y+m[6]*z)*k,SKULL.y+(m[1]*x+m[4]*y+m[7]*z)*k,SKULL.z+(m[2]*x+m[5]*y+m[8]*z)*k]};
 const jawed=(x,y)=>{const t=-.72*SKULL.jaw,c=cos(t),s=sin(t),X=x-.01,Y=y+.055;return [X*c-Y*s+.01,X*s+Y*c-.055]};
@@ -112,7 +111,12 @@ const puppet=q=>{
   const T=TRACK[j-10],o=Math.round(q.x)*10,y=q.y,z=q.z,r=T[o+9],a=y*T[o+3]+z*T[o+6],b=y*T[o+4]+z*T[o+7],c=y*T[o+5]+z*T[o+8];
   q.x=T[o]+a*r;q.y=max(.004,T[o+1]+b*r);q.z=T[o+2]+c*r;q.a=a;q.b=b;q.c=c;return
  }
- if(j===20){q.x+=SKULL.tag[0];q.y+=SKULL.tag[1];q.z+=SKULL.tag[2];return}
+ if(j>19){
+  // The collar goes around the neck, a little above the fur, and the tag hangs under the chin.
+  const T=TRACK[0],o=SKULL.band,t=j===21?q.x:PI,c=cos(t),s=sin(t),a=c*T[o+3]+s*T[o+6],b=c*T[o+4]+s*T[o+7],d=c*T[o+5]+s*T[o+8];
+  if(j===20){const r=T[o+9]+.075;q.x+=T[o]+a*r;q.y=max(.045,T[o+1]+b*r-.02)+q.y;q.z+=T[o+2]+d*r;return}
+  const r=T[o+9]+q.z,w=q.y;q.x=T[o]+a*r+w*(T[o+4]*T[o+8]-T[o+5]*T[o+7]);q.y=T[o+1]+b*r+w*(T[o+5]*T[o+6]-T[o+3]*T[o+8]);q.z=T[o+2]+d*r+w*(T[o+3]*T[o+7]-T[o+4]*T[o+6]);q.a=a;q.b=b;q.c=d;return
+ }
  let {x,y,z,a,b,c}=q;const {m}=SKULL;
  if(j===17&&SKULL.jaw>.01)[x,y]=jawed(x,y);
  else if(j>17){
@@ -127,12 +131,13 @@ function onScreen(cam,[x,y,z]){
  const ca=cos(cam.yaw),sa=sin(cam.yaw),ce=cos(TILT),se=sin(TILT),X=x*ca-z*sa,D=x*sa+z*ca,Y=y*ce-D*se,Z=y*se+D*ce,k=cam.size/(1-Z*cam.size/3790);
  return [cam.x+X*k,cam.y-Y*k,cam.z+Z*k]
 }
+const GREEN=[124,240,84];
 const LOOKS={
- white:{fat:1.04,head:1.42,bushy:1.15,eye:[150,226,120],size:1.12,light:.90,nose:[240,120,120]},
- black:{fat:.96,head:1.18,bushy:1,eye:[255,206,60],size:1,light:1.25,nose:[30,24,30]},
- calico:{fat:1.08,head:1.18,bushy:1.9,eye:[255,190,70],size:1.03,light:1.02,nose:[236,120,110]},
- pink:{fat:1,head:1.16,bushy:1,eye:[255,204,50],size:1,light:1.3,nose:[30,24,30]},
- plain:{fat:1.02,head:1.16,bushy:1,eye:[255,190,40],size:1,light:1.3,nose:[30,24,30]}
+ white:{whiskers:true,fat:1.04,head:1.42,bushy:1.15,eye:GREEN,size:1.12,light:.90,nose:[240,120,120]},
+ black:{fat:.96,head:1.18,bushy:1,eye:GREEN,size:1,light:1.25,nose:[30,24,30]},
+ calico:{fat:1.08,head:1.18,bushy:1.9,eye:GREEN,size:1.03,light:1.02,nose:[236,120,110]},
+ pink:{fat:1,head:1.16,bushy:1,eye:GREEN,size:1,light:1.3,nose:[30,24,30]},
+ plain:{fat:1.02,head:1.16,bushy:1,eye:GREEN,size:1,light:1.3,nose:[30,24,30]}
 };
 // s: {x, y on the floor, yaw, p, lift, z}
 function drawCat(w,name,s){
@@ -151,6 +156,9 @@ function faceOf(w,cam,look,p){
  for(const s of [1,-1]){
   const f=dir(.72,.16,s*.62);if(f<.16)continue;
   const [x,y,z]=onScreen(cam,skull(.122,.022,s*.082));marks.push({kind:0,x,y,z,rx:k*.043*mix(.55,1,sat(f*1.2)),ry:k*.047*open,open,col:look.eye,mad:p[EARS]>.75&&open<1})
+ }
+ if(look.whiskers)for(const s of [1,-1])for(const [y0,y1,x1] of [[-.030,.045,.13],[-.048,-.040,.15],[-.064,-.120,.14]]){
+  const a=onScreen(cam,skull(.165,y0,s*.055)),b=onScreen(cam,skull(x1,y1,s*.37));marks.push({kind:3,x:a[0],y:a[1],z:a[2],x1:b[0],y1:b[1],z1:b[2]})
  }
  const f=dir(1,-.1,0);if(f<-.12)return;
  const [x,y,z]=onScreen(cam,skull(.196,-.022,0));marks.push({kind:1,x,y,z,col:look.nose});
@@ -381,7 +389,10 @@ function ambient(w,a){
   if(raw[q]>4)continue;const at=4*C*j+2*i;let d=0;for(const u of [at,at+1,at+2*C,at+2*C+1])if(rgb[u]&&depth[u]>d)d=depth[u];z[k]=d||1;live.push(k)
  }
  for(const k of live){
-  const q=k*4,d=z[k],up=d-z[k-C],l=d-z[k-1],r=d-z[k+1],far=z[k-C]===0?1:0;
+  const q=k*4,d=z[k];
+  // Collars and tags keep their own full colour.
+  if(raw[q+3]===3){const m=min(raw[q],raw[q+1],raw[q+2])*.55;for(let i=0;i<3;i++)raw[q+i]=clamp8((raw[q+i]-m)*1.55);shade[k]=max(raw[q],raw[q+1],raw[q+2]);continue}
+  const up=d-z[k-C],l=d-z[k-1],r=d-z[k+1],far=z[k-C]===0?1:0;
   const bright=raw[q]+raw[q+1]+raw[q+2]>330;
   // On light fur, folds behind a nearer part fall into shade.
   if(bright&&(z[k+C]-d>20||z[k+1]-d>24||z[k-1]-d>24)){raw[q]*=.48;raw[q+1]*=.42;raw[q+2]*=.40;shade[k]=max(raw[q],raw[q+1],raw[q+2]);continue}
@@ -403,6 +414,12 @@ function particles(w,put,a){
  const around=[-C-1,-C,-C+1,-1,1,C-1,C,C+1];
  for(const k of live)for(const o of around){const n=k+o;if(z0(zed,n)||zed[k]-zed[n]>150&&zed[n]>1)cells[n*4+3]=32}
  for(const m of w.marks){
+  if(m.kind===3){
+   // Whiskers: thin strokes that stand out where they leave the face.
+   const X=m.x1-m.x,Y=m.y1-m.y,n=Math.ceil(max(abs(X)/cw,abs(Y)/ch)),lean=abs(Y)<abs(X)*.30?45:abs(X)<abs(Y)*.35?124:X*Y>0?92:47;
+   for(let i=1;i<=n;i++){const u=i/n,k=cell(m.x+X*u,m.y+Y*u+abs(X)*.10*u*u);if(k<0||zed[k])continue;const q=k*4,v=1-.15*u;cells[q]=255*v;cells[q+1]=250*v;cells[q+2]=240*v;cells[q+3]=lean}
+   continue
+  }
   const paint=(x,y,code,r,g,b)=>{const k=cell(x,y);if(k<0||!zed[k]||zed[k]>m.z+34)return;const q=k*4;cells[q]=r;cells[q+1]=g;cells[q+2]=b;cells[q+3]=code};
   const cx=(floor(m.x/cw)+.5)*cw,cy=(floor(m.y/ch)+.5)*ch;
   if(m.kind===1)paint(m.x,m.y,m.col[0]>100?118:46,...m.col);
@@ -412,8 +429,8 @@ function particles(w,put,a){
     if(nx&&ny&&Math.hypot(i/(nx+.35),j/(ny+.35))>1.12)continue;
     if(m.kind===2){const tongue=j===ny&&ny>0;paint(cx+i*cw,cy+j*ch,tongue?111:35,...(tongue?[255,140,140]:[150,16,34]));continue}
     if(m.open<.3){if(!j)paint(cx+i*cw,cy,45,...m.col.map(v=>v*.7));continue}
-    const pupil=!i&&!j&&nx>0;if(m.mad&&j===-ny&&ny>0)continue;
-    paint(cx+i*cw,cy+j*ch,pupil?32:64,...(m.mad?[255,150,30]:m.col))
+    const pupil=nx>0&&Math.hypot(i*cw/m.rx,j*ch/m.ry)<(m.open>1.15?.55:.42);if(m.mad&&j===-ny&&ny>0)continue;
+    paint(cx+i*cw,cy+j*ch,pupil?32:64,...m.col)
    }
   }
  }
@@ -424,7 +441,7 @@ const z0=(z,n)=>z[n]===0;
 const routes=()=>({});
 const THEME={
  layout,models,routes,pose,ambient,particles,
- meshes:{cat:{deform:puppet,solid:true},yarn:{solid:true}},
+ meshes:{cat:{deform:puppet,solid:true,codes:{20:3,21:3}},yarn:{solid:true}},
  frontZ:2600,
  light:{shafts:0,caustics:0,horizon:0,sway:0,shimmer:0,glitter:0},
  dust:{density:0}
