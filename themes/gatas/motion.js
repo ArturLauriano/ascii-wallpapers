@@ -250,7 +250,7 @@ function rivals(w,time){
  return {black:role(0,first),calico:role(1,!first),hit:abs(u-HIT-.12)<.34?{x:(first?G.B:G.A)[0]+(first?-1:1)*unitAt(cy)*.26,y:cy-unitAt(cy)*.98,k:u-HIT}:null}
 }
 // THE TWO THAT PLAY. The ball goes from paw to paw; every push is a real touch.
-const TAPS=[[.6,1],[2.0,-1],[3.6,1],[4.7,-1],[6.6,1],[7.7,-1],[9.0,1],[10.7,-1]],GAME=12,REACH=.93,YARN=.088,RESUME=[[2.6,3.1],[5.3,6.1],[8.3,8.5],[11.3,12]];
+const TAPS=[[.6,1],[2.0,-1],[3.6,1],[4.7,-1],[6.6,1],[7.7,-1],[9.0,1],[10.7,-1]],GAME=12,REACH=.93,GRAB=.86,YARN=.088,RESUME=[[2.6,3.1],[5.3,6.1],[8.3,8.5],[11.3,12]];
 // With quiet the friend is away: the ball rests at her paws and nobody taps.
 function playing(w,time,quiet){
  const [bx,by]=w.L.ball,k=unitAt(by),t=mod(time,GAME),a=mod(time,DURATION)*TAU/DURATION,last=TAPS[TAPS.length-1];
@@ -281,14 +281,25 @@ function apart(x,y,[x0,y0,x1,y1]){
 const sofaGap=(L,x,y)=>L.inside(x,y)?-1:min(...L.sides.map(b=>apart(x,y,b)));
 const LAPS=20,GX=44,GY=20;
 const atOnce=g=>{for(;;){const v=g.next();if(v.done)return v.value}};
-// The same direction, counted so that a turn from or to a pose always passes by us (PI/2): faces show.
-const facing=v=>PI/2+atan2(sin(v-PI/2),cos(v-PI/2)),turned=(a,b,k)=>{const q=between(a,b,k);q.yaw=mix(a.yaw,b.yaw,sat(k));return q};
-const facingAt=(to,way)=>to+TAU*Math.round((way.yaw[way.n]-PI/2)/TAU);
+// The same direction b, counted from a: the short way round, and past us when both ways are alike.
+const toward=(a,b)=>{const d=atan2(sin(b-a),cos(b-a));return a+(abs(d)>2.5&&sin(a+d/2)<0?d-Math.sign(d)*TAU:d)};
+const turned=(a,b,k)=>{const q=between(a,b,k);q.yaw=mix(a.yaw,b.yaw,sat(k));return q};
+const facingAt=(way,yaw)=>toward(way.yaw[way.n],yaw);
+// Turning round, she walks a small curve instead of spinning on the spot: places every 1/LAPS s,
+// and the way she faces, counted from its beginning. radius in units.
+const TURN=3.2;
+function bend(from,to,radius,u){
+ const n=Math.ceil(abs(to-from)/TURN*LAPS),v=radius*TURN/LAPS*u,out=[[0,0,from]];let x=0,y=0;
+ for(let i=0;i<n;i++){const a=mix(from,to,(i+.5)/n);x+=v*cos(a);y+=v*sin(a)/DEEPER;out.push([x,y,a])}return abs(to-from)<.5?[[0,0,to]]:out
+}
 // from, to: [x, y]. start: seconds after the click. cruise: units per second. calm: until then she
 // would rather sit still. berth: the extra distance she likes to keep, so that nobody hides anybody.
-// hold: how long the goal must stay free. busy(u): [body, room] of the others.
+// hold: how long the goal must stay free. look: the way she faces before. lead, tail: curves that she
+// walks before and after, from bend. busy(u): [body, room] of the others.
 // A generator: it pauses now and then, so that the work can be spread over several frames.
-function* guide(w,{from,to,start,cruise,dt,busy,calm=0,hold=1,berth=1.15}){
+function* guide(w,{from,to,start,cruise,dt,busy,calm=0,hold=1,berth=1.15,look=PI/2,lead=[[0,0]],tail=[[0,0]]}){
+ const begin=start,first=from,goal=to,ahead=lead[lead.length-1],rest=tail[tail.length-1];
+ start+=(lead.length-1)/LAPS;from=[from[0]+ahead[0],from[1]+ahead[1]];to=[to[0]-rest[0],to[1]-rest[1]];
  const {L,W}=w,x0=max(-352,min(from[0],to[0])-460),x1=min(W-60,max(from[0],to[0])+460),nx=max(2,Math.ceil((x1-x0)/GX)+1),ny=22,N=nx*ny,X=i=>x0+(i%nx)*GX,Y=i=>618+floor(i/nx)*GY;
  // The floor, and the gap between the sofa and the wall. Near the sofa is allowed, but not liked:
  // half a cat of room lets her turn there without brushing against it.
@@ -302,16 +313,27 @@ function* guide(w,{from,to,start,cruise,dt,busy,calm=0,hold=1,berth=1.15}){
   for(let h=max(0,2*l-1);h<=2*l+1;h++)for(const o of others(h)){const a=(x-o[2])/u,b=(y-o[3])*DEEPER/u;if(a*a+b*b>o[4]*o[4])continue;const d=apart(x,y,o[0])-o[1];if(d<o[5])v+=d<0?60-90*d:5*(o[5]-d)**2}
   return v*dt
  };
+ // Best of all is a straight walk, even if she has to sit and wait for it while the others run by.
+ const xs=[],ys=[];let last=0;{
+  const u=unitAt((from[1]+to[1])/2),far=Math.hypot(to[0]-from[0],(to[1]-from[1])*DEEPER)/u,legs=Math.ceil(far/(.85*cruise*dt)),none=max(0,Math.ceil((calm-start)/dt)),keep=Math.ceil(hold/dt);
+  const at=l=>{const k=legs?sat(l/legs):1;return [mix(from[0],to[0],k),mix(from[1],to[1],k)]},clear=([x,y],l)=>others(2*l).every(([b,room])=>apart(x,y,b)>room-.08);
+  let fair=true;for(let l=0;l<=legs&&fair;l++){const [x,y]=at(l);fair=y<642||sofaGap(L,x,y)>.72}
+  if(fair)for(let pause=0;pause<=none+9/dt;pause++){
+   if(pause>=none){let l=0;while(l<=legs+keep&&clear(at(l),pause+l))l++;if(l>legs+keep){last=pause+legs;for(let i=0;i<=last;i++)[xs[i],ys[i]]=at(max(0,i-pause));break}}
+   if(!clear(from,pause))break
+  }
+ }
+ if(!xs.length){
  // A* over (moment, place), cheapest first. A node is l*N+n. ahead of the goal nothing can cost
  // less than walking straight at cruising speed.
  const most=Math.ceil(34/dt),cost=new Float32Array((most+1)*N).fill(1e9),back=new Int32Array((most+1)*N),toll=new Map(),keys=[],nodes=[];
- const left=Float32Array.from({length:N},(_,n)=>Math.hypot(X(n)-X(B),(Y(n)-Y(B))*DEEPER)/unitAt((Y(n)+Y(B))/2)*2.1/cruise);
+ const least=Float32Array.from({length:N},(_,n)=>Math.hypot(X(n)-X(B),(Y(n)-Y(B))*DEEPER)/unitAt((Y(n)+Y(B))/2)*2.1/cruise);
  const push=(k,v)=>{let i=keys.length;keys.push(k);nodes.push(v);while(i){const p=(i-1)>>1;if(keys[p]<=k)break;keys[i]=keys[p];nodes[i]=nodes[p];i=p}keys[i]=k;nodes[i]=v};
  const pull=()=>{
   const v=nodes[0],k=keys.pop(),x=nodes.pop(),n=keys.length;if(!n)return v;let i=0;
   for(;;){let c=2*i+1;if(c>=n)break;if(c+1<n&&keys[c+1]<keys[c])c++;if(keys[c]>=k)break;keys[i]=keys[c];nodes[i]=nodes[c];i=c}keys[i]=k;nodes[i]=x;return v
  };
- let best=1e9,last=0,count=0;cost[A]=0;push(left[A],A);const done=new Uint8Array((most+1)*N);
+ let best=1e9,count=0;cost[A]=0;push(least[A],A);const done=new Uint8Array((most+1)*N);
  while(keys.length&&keys[0]<best){
   const at=pull();if(done[at])continue;if(++count%700===0)yield;done[at]=1;const n=at%N,l=(at-n)/N+1,c=cost[at];
   if(n===B&&l>1||A===B&&n===B){let v=c;for(let h=1;h*dt<=hold&&v<best;h++)v+=crowd(to[0],to[1],l-1+h);if(v<best){best=v;last=l-1}}
@@ -320,30 +342,38 @@ function* guide(w,{from,to,start,cruise,dt,busy,calm=0,hold=1,berth=1.15}){
    const a=cx+i,b=cy+j;if(a<0||b<0||a>=nx||b>=ny)continue;const m=a+b*nx,k=l*N+m;if(!open[m]||done[k])continue;
    // Time costs, haste costs more, and before calm any step is a pity.
    const e=l2/(u*u);let v=c+(early?0:dt)+e/(cruise*cruise*dt)+(early?4*sqrt(e):0);if(v>=cost[k])continue;
-   let w=toll.get(k);if(w===undefined)toll.set(k,w=crowd(X(m),Y(m),l)+brush[m]*dt);v+=w;if(v<cost[k]){cost[k]=v;back[k]=at;push(v+left[m],k)}
+   let w=toll.get(k);if(w===undefined)toll.set(k,w=crowd(X(m),Y(m),l)+brush[m]*dt);v+=w;if(v<cost[k]){cost[k]=v;back[k]=at;push(v+least[m],k)}
   }
  }
- const xs=[],ys=[];for(let l=last,k=last*N+B;l>0;l--){xs[l]=X(k%N);ys[l]=Y(k%N);k=back[k]}
- xs[0]=from[0];ys[0]=from[1];xs[last]=to[0];ys[last]=to[1];
+ for(let l=last,k=last*N+B;l>0;l--){xs[l]=X(k%N);ys[l]=Y(k%N);k=back[k]}
+ xs[0]=from[0];ys[0]=from[1];xs[last]=to[0];ys[last]=to[1]
+ }
  // Rounded and stored LAPS times a second, exact at both ends.
- const n=Math.round(last*dt*LAPS),fine=v=>Float32Array.from({length:n+1},(_,i)=>{const q=min(last-1e-4,i/LAPS/dt),k=floor(q);return last?mix(v[k],v[k+1],q-k):v[0]}),
+ const m=Math.round(last*dt*LAPS),n=m+lead.length+tail.length-2,fine=(v,c)=>Float32Array.from({length:n+1},(_,i)=>{
+  if(i<lead.length-1)return first[c]+lead[i][c];i-=lead.length-1;if(i>m)return to[c]+tail[i-m][c];
+  const q=min(last-1e-4,i/LAPS/dt),k=floor(q);return last?mix(v[k],v[k+1],q-k):v[0]
+ }),
  blur=(v,g)=>{const r=Math.ceil(g*2.5),out=new Float32Array(v.length);for(let i=0;i<v.length;i++){let q=0,z=0;for(let j=-r;j<=r;j++){const e=exp(-j*j/(2*g*g));z+=e;q+=e*v[max(0,min(v.length-1,i+j))]}out[i]=q/z}return out},
  exact=(v,a,b)=>{const m=blur(v,dt*LAPS*1.15),p=a-m[0],q=b-m[n],r=min(n/2,LAPS*.5)||1;return m.map((x,i)=>x+p*smooth(r,0,i)+q*smooth(n-r,n,i))};
- const x=exact(fine(xs),from[0],to[0]),y=exact(fine(ys),from[1],to[1]),speed=new Float32Array(n+1),way=new Float32Array(n+1),walk=new Float32Array(n+1),step=new Float32Array(n+1);
+ const x=exact(fine(xs,0),first[0],goal[0]),y=exact(fine(ys,1),first[1],goal[1]),speed=new Float32Array(n+1),way=new Float32Array(n+1),walk=new Float32Array(n+1),step=new Float32Array(n+1),left=new Float32Array(n+1);
  let dir=null;
  for(let i=0;i<=n;i++){
   const a=max(0,i-1),b=min(n,i+1),u=unitAt(y[i]),dx=(x[b]-x[a])/u,dy=(y[b]-y[a])*DEEPER/u,l=Math.hypot(dx,dy);speed[i]=b>a?l*LAPS/(b-a):0;step[i]=i?step[i-1]+speed[i]/LAPS:0;
-  if(speed[i]>.2*cruise){const d=atan2(dy,dx);if(dir===null){dir=facing(d);way.fill(dir,0,i)}else dir+=atan2(sin(d-dir),cos(d-dir))}way[i]=dir??0
+  if(speed[i]>.2*cruise){const d=atan2(dy,dx);if(dir===null){dir=toward(look,d);way.fill(dir,0,i)}else dir+=atan2(sin(d-dir),cos(d-dir))}way[i]=dir??look;
+  // On the curves the way she faces is known, however small they are.
+  const c=i<lead.length-1?lead[i]:i>m+lead.length-1?tail[i-m-lead.length+1]:null;if(c){walk[i]=1;const d=toward(dir??look,c[2]);if(dir===null)way.fill(d,0,i);way[i]=dir=d}
  }
  // She sits down again only for a real pause.
- for(let i=0,rest=0;i<=n;i++){if(speed[i]>.12*cruise){if(rest<LAPS*1.5&&rest<i)for(let k=i-rest;k<i;k++)walk[k]=1;walk[i]=1;rest=0}else rest++}
+ for(let i=0,rest=0;i<=n;i++){if(walk[i]||speed[i]>.12*cruise){if(rest<LAPS*1.5&&rest<i)for(let k=i-rest;k<i;k++)walk[k]=1;walk[i]=1;rest=0}else rest++}
  for(let i=n;i>=0&&!walk[i];i--)walk[i]=1;
+ // left: 1 from the moment she really leaves. From then on she no longer turns back when she pauses.
+ const soft=blur(walk,2.4);for(let i=1;i<=n;i++)left[i]=max(begin+i/LAPS<calm?0:left[i-1],soft[i]);
  // The angle is blurred, not the direction: even turning right round takes her a moment.
- return {start,end:start+n/LAPS,cruise,x,y,yaw:blur(way,3),speed:blur(speed,2),walk:blur(walk,2.4),step,n}
+ return {start:begin,end:begin+n/LAPS,cruise,x,y,yaw:blur(way,4),speed:blur(speed,2),walk:soft,left,step,n}
 }
-function along(g,u){const q=max(0,min(g.n,(u-g.start)*LAPS)),i=min(max(0,g.n-1),floor(q)),j=min(g.n,i+1),v=a=>mix(a[i],a[j],q-i);return {x:v(g.x),y:v(g.y),yaw:v(g.yaw),speed:v(g.speed),walk:v(g.walk),step:v(g.step),lift:0}}
+function along(g,u){const q=max(0,min(g.n,(u-g.start)*LAPS)),i=min(max(0,g.n-1),floor(q)),j=min(g.n,i+1),v=a=>mix(a[i],a[j],q-i);return {x:v(g.x),y:v(g.y),yaw:v(g.yaw),speed:v(g.speed),walk:v(g.walk),left:v(g.left),step:v(g.step),lift:0}}
 const walkAt=(g,u,run,stride)=>{const q=along(g,u);q.p=gait(q.step/stride,run,sat(q.speed/(.6*g.cruise)));return q};
-const parked=(x,y)=>({start:0,end:0,cruise:1,x:[x],y:[y],yaw:[PI],speed:[0],walk:[1],step:[0],n:0});
+const parked=(x,y)=>({start:0,end:0,cruise:1,x:[x],y:[y],yaw:[PI],speed:[0],walk:[1],left:[1],step:[0],n:0});
 
 // CLICK. The ball jumps to the spot. The one on the right is startled and runs off behind the sofa,
 // down the hall on the left. Her friend sits up and stares after her, then brings the ball back.
@@ -354,14 +384,19 @@ function scare(w,g,time){
  const HL=[home.left.x,home.left.y],HR=[home.right.x,home.right.y],[hx,hy]=L.ball,exit=[-330,618],P=was.left,R=was.right,gone=R.x<-120;
  // The ball stays where it falls, unless that is too close to the two at the back: then it bounces
  // off to the nearest place where somebody can fetch it without touching them.
- rivals(w,t0);const {A,B}=w.gang,sitters=[body({x:A[0],y:A[1],yaw:0}),body({x:B[0],y:B[1],yaw:PI})],stand=(x,y,side)=>x+side*(REACH-.02)*unitAt(y);
- const serve=(x,y)=>{
-  if(sitters.some(b=>apart(x,y,b)<.42))return 0;const first=x>hx?1:-1;
-  for(const side of [first,-first]){const X=stand(x,y,side);if(X<W-60&&sofaGap(L,X,y)>.76&&(y>SOFA_NEAR||X>L.sofa.edge+80)&&sitters.every(b=>apart(X,y,b)>ROOM+.04&&apart(x+side*.45*unitAt(y),y,b)>.5))return side}return 0
+ // She walks straight up to it: head is the way she faces there, as near as possible to the way she comes.
+ rivals(w,t0);const {A,B}=w.gang,sitters=[body({x:A[0],y:A[1],yaw:0}),body({x:B[0],y:B[1],yaw:PI})],stand=(x,y,head)=>[x-GRAB*cos(head)*unitAt(y),y-GRAB*sin(head)*unitAt(y)/DEEPER];
+ const serve=(x,y,limit)=>{
+  if(sitters.some(b=>apart(x,y,b)<.42))return null;let best=null,v=limit;const come=atan2((y-P.y)*DEEPER,x-P.x);
+  for(let i=0;i<24;i++){
+   const head=come+i*TAU/24,[X,Y]=stand(x,y,head),cost=abs(atan2(sin(head-come),cos(head-come)))+1.5*max(0,-sin(head)-.35);if(cost>=v)continue;
+   if(X<W-60&&Y<NEAR&&Y>626&&sofaGap(L,X,Y)>.76&&sofaGap(L,mix(X,x,.6),mix(Y,y,.6))>.45&&(Y>SOFA_NEAR||X>L.sofa.edge+80)&&sitters.every(b=>apart(X,Y,b)>ROOM+.04)){best=head;v=cost}
+  }return best
  };
- let rest={x:gx,y:gy},side=serve(gx,gy);
- for(let r=1;!side&&r<44;r++)for(let i=0;i<24&&!side;i++){const a=PI/2+(i&1?1:-1)*Math.ceil(i/2)*PI/12,[x,y]=L.spot(gx+cos(a)*r*14,gy+sin(a)*r*14/DEEPER*1.4);side=serve(x,y);if(side)rest={x,y}}
- side=side||1;
+ let rest={x:gx,y:gy},head=serve(gx,gy,1.2);
+ // Rather a longer bounce than a place where she would have to turn right round to reach it.
+ for(const [limit,most] of [[1.2,30],[9,44]])for(let r=1;head===null&&r<most;r++)for(let i=0;i<24&&head===null;i++){const a=PI/2+(i&1?1:-1)*Math.ceil(i/2)*PI/12,[x,y]=L.spot(gx+cos(a)*r*14,gy+sin(a)*r*14/DEEPER*1.4);head=serve(x,y,limit);if(head!==null)rest={x,y}}
+ head=head??0;
  // Above the floor the ball hits the wall or the sofa first and then drops.
  const from=was.ball,y=max(628,min(NEAR,low)),to={x:g.x,y,h:max(0,(y-low)/unitAt(y))};
  const far=Math.hypot(to.x-from.x,(to.y-from.y))/k,T1=max(.50,min(.85,.42+far*.07)),slip=Math.hypot(rest.x-to.x,(rest.y-to.y)*DEEPER)/unitAt(rest.y),T2=slip<.02&&!to.h?0:.55+min(.5,slip*.15);
@@ -372,17 +407,51 @@ function scare(w,g,time){
  plan.jump=gone?0:.46;plan.flee=gone?parked(...exit):atOnce(guide(w,{from:[R.x,R.y],to:exit,start:plan.jump*.75,cruise:4.4,dt:.1,hold:0,berth:.55,busy:u=>[...chase(u),[still,ROOM]]}));
  // The curious one: watch, walk to the ball, push it home, walk home.
  const off=Math.hypot((rest.x-hx)/k,(rest.y-hy)*DEEPER/k),fled=u=>u<plan.flee.end?[[body(along(plan.flee,u)),ROOM]]:[],GAZE=5.4,here=[P.x,P.y],moving=Math.hypot(P.x-HL[0],P.y-HL[1])>9;
- plan.fetch=off>.7;plan.side=side;plan.end=1e9;plan.push=1e9;plan.comeAt=1e9;plan.backAt=1e9;let end;
+ plan.fetch=off>.7;plan.look=1.7;plan.end=1e9;plan.push=1e9;plan.drop=1e9;plan.comeAt=1e9;plan.backAt=1e9;let end;
  // The later ways are worked out in the next frames, a bit in each, so that the picture never
  // stalls. by: the moment, after the click, when each must be ready.
  plan.todo=[];const later=(by,f)=>plan.todo.push({by,run:f()});
  if(plan.fetch){
-  const spot=[stand(rest.x,rest.y,side),rest.y],yarn=[[rest.x,rest.y,rest.x,rest.y],.40,.2];plan.rollT=max(.7,min(1.7,off/4.5));
-  later(.25,function*(){plan.go=yield* guide(w,{from:here,to:spot,start:ALERT,cruise:moving?2.6:1.9,dt:.2,calm:GAZE,hold:2,busy:u=>[...chase(u),...fled(u),yarn]});plan.push=plan.go.end+.75;plan.comeAt=plan.push+.35});
-  later(1.2,function*(){plan.come=yield* guide(w,{from:spot,to:HL,start:plan.comeAt,cruise:1.9,dt:.2,busy:chase});end=plan.come.end})
+  const spot=stand(rest.x,rest.y,head),yarn=[[rest.x,rest.y,rest.x,rest.y],.40,.2];
+  later(.25,function*(){
+   // As soon as she knows where the ball is, she turns that way.
+   plan.look=mix(1.7,toward(1.7,atan2((rest.y-P.y)*DEEPER,rest.x-P.x)),.45);
+   plan.go=yield* guide(w,{from:here,to:spot,start:ALERT,cruise:moving?2.6:1.9,dt:.2,calm:GAZE,hold:2,look:plan.look,busy:u=>[...chase(u),...fled(u),yarn]});
+   // She lowers the head, takes the ball in the mouth and carries it home.
+   plan.head=facingAt(plan.go,head);plan.push=plan.go.end+.30;plan.comeAt=plan.push+.25
+  });
+  later(1.2,function*(){
+   // Each curve goes to the side, and is as wide, as the sofa and the edge of the picture allow.
+   const curve=(a,b,[x,y],ends)=>{
+    const other=b>a?b-TAU:b+TAU;let c;
+    for(const size of [.30,.22,.14,.06])for(const to of abs(other-a)<4.2?[b,other]:[b]){
+     c=bend(a,to,size,unitAt(y));const o=ends?c[c.length-1]:[0,0];
+     if(c.every(([X,Y,yaw])=>{const l=body({x:x-o[0]+X,y:y-o[1]+Y,yaw});return y-o[1]+Y<NEAR-6&&[0,.5,1].every(k=>sofaGap(L,mix(l[0],l[2],k),mix(l[1],l[3],k))>.42)}))return c
+    }return c
+   };
+   // The way home runs from the end of one curve to the beginning of the other, so it takes a few rounds.
+   let home=atan2((HL[1]-spot[1])*DEEPER,HL[0]-spot[0]),lead,tail,score=1e9;
+   const few=abs(toward(plan.head,home)-plan.head)+abs(toward(home,0)-home)+.8,turns=g=>{let v=abs(facingAt(g,0)-g.yaw[g.n]);for(let i=1;i<=g.n;i++)v+=abs(g.yaw[i]-g.yaw[i-1]);return v};
+   const spin=bend(plan.head,toward(plan.head,home),.05,unitAt(spot[1]));
+   for(let i=0;i<4;i++){
+    lead=curve(plan.head,toward(plan.head,home),spot);tail=curve(home,toward(home,0),HL,true);
+    const [x,y]=lead[lead.length-1],[X,Y]=tail[tail.length-1];home=atan2((HL[1]-Y-spot[1]-y)*DEEPER,HL[0]-X-spot[0]-x)
+   }
+   // The curves need room too: she waits a little until nobody runs by, or else turns on the spot.
+   const near=(x,y,at,room)=>chase(floor(at*5)/5).some(([b])=>apart(x,y,b)<room),none=[[0,0]],soon=plan.comeAt;let late=soon;
+   const free=at=>lead.every(([x,y],i)=>!near(spot[0]+x,spot[1]+y,at+i/LAPS,.92));
+   while(late<soon+5&&!free(late)&&!near(...spot,late,.92))late+=.2;
+   const safe=g=>{for(let i=0;i<=g.n;i+=2){const at=g.start+i/LAPS,l=body({x:g.x[i],y:g.y[i],yaw:g.yaw[i]});if([0,.5,1].some(k=>near(mix(l[0],l[2],k),mix(l[1],l[3],k),at,.50)))return false}return true};
+   for(const [at,a,b] of [...(free(late)?[[late,lead,tail],[late,lead,none]]:[]),[soon,spin,tail],[soon,spin,none]]){
+    // The first way without a detour is good enough, else the one with the fewest turns.
+    const way=yield* guide(w,{from:spot,to:HL,start:at,cruise:1.9,dt:.2,look:plan.head,lead:a,tail:b,busy:chase}),v=turns(way)+(safe(way)?0:50);
+    if(v<score){score=v;plan.come=way;plan.comeAt=at}if(v<few)break
+   }
+   plan.drop=plan.come.end+.15;end=plan.come.end
+  })
  }else{
   plan.push=GAZE+.3;plan.rollT=.6;end=GAZE+.9;
-  if(Math.hypot(P.x-HL[0],(P.y-HL[1])*DEEPER)/k>=.15)later(.25,function*(){plan.come=yield* guide(w,{from:here,to:HL,start:ALERT,cruise:moving?2.6:1.9,dt:.2,calm:GAZE,busy:u=>[...chase(u),...fled(u)]});plan.comeAt=ALERT;end=max(end,plan.come.end)})
+  if(Math.hypot(P.x-HL[0],(P.y-HL[1])*DEEPER)/k>=.15)later(.25,function*(){plan.come=yield* guide(w,{from:here,to:HL,start:ALERT,cruise:moving?2.6:1.9,dt:.2,calm:GAZE,look:1.7,busy:u=>[...chase(u),...fled(u)]});plan.comeAt=ALERT;end=max(end,plan.come.end)})
  }
  // The runaway comes back when the hall is quiet again.
  later(1.4,function*(){
@@ -399,11 +468,18 @@ function ballOf(L,q,u,time,w){
  if(u<T1){const v=u/T1;b={x:mix(from.x,to.x,v),y:mix(from.y,to.y,v),h:mix(from.h,to.h,v)+q.arc*4*v*(1-v)}}
  else if(u<T1+T2){const v=(u-T1)/T2;b={x:mix(to.x,rest.x,v),y:mix(to.y,rest.y,v),h:to.h*(1-v*v)+(q.to.h?0:.30*4*v*(1-v))}}
  else{const v=u-T1-T2;b={x:rest.x,y:rest.y,h:v<.40?.24*4*(v/.4)*(1-v/.4):v<.64?.08*4*((v-.4)/.24)*(1-(v-.4)/.24):0}}
- const e=q.push;if(u>e){const now=playing(w,time,true).ball,v=1-(1-sat((u-e)/q.rollT))**2;b={x:mix(rest.x,now.x,v),y:mix(rest.y,now.y,v),h:0}}
+ const e=q.fetch?1e9:q.push;if(u>e){const now=playing(w,time,true).ball,v=1-(1-sat((u-e)/q.rollT))**2;b={x:mix(rest.x,now.x,v),y:mix(rest.y,now.y,v),h:0}}
  b.roll=(b.x-L.ball[0])/(unitAt(L.ball[1])*YARN);return b
 }
 // Turns the head to a place on the floor.
 function lookAt(s,x,y,limit=1.25){const yaw=atan2((y-s.y)*DEEPER,x-s.x),d=atan2(sin(yaw-s.yaw),cos(yaw-s.yaw));s.p=tuned(s.p,q=>{q[HEAD+3]=max(-limit,min(limit,d))});return s}
+// Nose down to the ball on the floor.
+const taking=p=>tuned(p,q=>{q[SPINE+9]-=.03;q[SPINE+12]+=.04;q[SPINE+13]-=.17;q[SPINE+16]+=.08;q[SPINE+17]-=.31;q[HEAD]+=.10;q[HEAD+1]-=.45;q[HEAD+4]-=.42;q[JAW]=.25});
+// Where a ball held in the mouth is, as a place on the floor and a height.
+function mouthOf(s,name){
+ const look=LOOKS[name],size=unitAt(s.y)*look.size;curves(s.p,look.fat,look.head,look.bushy);
+ const [x,y,z]=onScreen({x:s.x,y:s.y,z:0,size,yaw:s.yaw},skull(.215,-.085,0));return {x,y:s.y,h:(s.y-y)/unitAt(s.y)-YARN,z:depthAt(s.y)+z+.10*size}
+}
 function playtime(w,time){
  const {L}=w,q=w.scare;
  if(!q||time<q.t0||time>=q.end)return playing(w,time);
@@ -421,28 +497,34 @@ function playtime(w,time){
   }else{
    const T=q.back.end,f=walkAt(q.back,u,.30,1.05);f.p=tuned(f.p,p=>{p[EARS]=.15});
    // Back at her place she turns to the ball, always showing the face, and lies down.
-   const e=smooth(T-.1,T+1.0,u);R=e?{x:mix(f.x,idle.right.x,e),y:mix(f.y,idle.right.y,e),yaw:mix(f.yaw,facingAt(PI,q.back),e),lift:0,p:blend(f.p,idle.right.p,e)}:f
+   const e=smooth(T-.1,T+1.0,u);R=e?{x:mix(f.x,idle.right.x,e),y:mix(f.y,idle.right.y,e),yaw:mix(f.yaw,facingAt(q.back,PI),e),lift:0,p:blend(f.p,idle.right.p,e)}:f
   }
  }
  // Curious friend.
  let P;{
   const s=q.was.left,g=smooth(.25,1.0,u),tilt=.42*sin(max(0,u-1.2)*1.7)*smooth(1.2,1.9,u);
-  const yaw=mix(mod(s.yaw+PI/2,TAU)-PI/2,2.12,g),sit={x:s.x,y:s.y,yaw,lift:0,p:blend(s.p,alive(tuned(CURIOUS,p=>{p[HEAD+5]=tilt;p[HEAD+1]+=.03*sin(u*2.3)}),a,9,1.2),g)};
+  const turn=q.go?smooth(q.flee.end+.4,q.flee.end+1.5,u):0,yaw=mix(mix(toward(1.7,s.yaw),1.7,g),q.look,turn),sit={x:s.x,y:s.y,yaw,lift:0,p:blend(s.p,alive(tuned(CURIOUS,p=>{p[HEAD+5]=tilt;p[HEAD+1]+=.03*sin(u*2.3)}),a,9,1.2),g)};
   const eyes=u<.7?[ball.x,ball.y]:R.x>-100?[R.x,R.y]:[-200,640];lookAt(sit,...eyes);
   // Never so far that her face is lost: the look goes to the left, half towards us.
-  sit.p[HEAD+3]=mix(sit.p[HEAD+3],min(sit.p[HEAD+3],-.14),g);if(u>.7)sit.p[HEAD+3]=mix(sit.p[HEAD+3],max(sit.p[HEAD+3],-.40),g);P=sit;
+  sit.p[HEAD+3]=mix(sit.p[HEAD+3],min(sit.p[HEAD+3],-.14),g);if(u>.7)sit.p[HEAD+3]=mix(sit.p[HEAD+3],max(sit.p[HEAD+3],-.40),g);
+  if(turn){const v=sit.p[HEAD+3];lookAt(sit,ball.x,ball.y,.8);sit.p[HEAD+3]=mix(v,sit.p[HEAD+3],turn)}P=sit;
   const settle=(f,at,yaw=0)=>{const e=smooth(at-.1,at+.8,u);return e?turned(f,{...idle.left,yaw},e):f};
   if(q.go&&u<q.comeAt){
-   const f=walkAt(q.go,u,.25,1.05),face=q.side>0?PI:0,T=q.go.end;P.x=f.x;P.y=f.y;
-   P=turned(P,f,f.walk*smooth(q.go.start,q.go.start+.4,u));
-   const e=smooth(T-.2,T+.45,u),hit=bump(-.12,0,.12,.34,u-q.push),lift=bump(-.45,-.16,-.12,0,u-q.push);
-   const crouch=tuned(POUNCE,p=>{const o=LEGS+4;p[o+5]+=.18*lift+.05*hit;p[o+8]+=.17*hit-.06*lift;p[o+9]+=.20*lift+.05*hit});
-   P=turned(P,{x:f.x,y:f.y,yaw:facingAt(face,q.go),lift:0,p:face?mirrored(crouch):crouch},e)
+   const f=walkAt(q.go,u,.25,1.05),T=q.go.end;P.x=f.x;P.y=f.y;
+   const from=P.yaw,on=smooth(q.go.start,q.go.start+.5,u);P=turned(P,f,f.walk*on);P.yaw=mix(from,f.yaw,f.left*on);
+   P=turned(P,{x:f.x,y:f.y,yaw:q.head,lift:0,p:taking(f.p)},smooth(T-.45,T+.22,u))
   }else if(q.come&&u>=q.comeAt){
-   const f=walkAt(q.come,u,.25,1.05),start=q.fetch?{x:f.x,y:f.y,yaw:q.side>0?PI:0,lift:0,p:q.side>0?mirrored(POUNCE):POUNCE}:{...P,x:f.x,y:f.y};
-   P=settle(turned(start,f,f.walk*smooth(0,.35,u-q.comeAt)),q.come.end,facingAt(0,q.come))
+   const f=walkAt(q.come,u,.25,1.05),v=u-q.comeAt;
+   if(q.fetch){P=turned({x:f.x,y:f.y,yaw:q.head,lift:0,p:blend(taking(f.p),f.p,smooth(0,.45,v))},f,smooth(0,.3,v))}
+   else P=turned({...P,x:f.x,y:f.y},f,f.walk*smooth(0,.35,v));
+   P=settle(P,q.come.end,facingAt(q.come,0))
   }else if(!q.come)P=settle(P,5.5)
  }
+ // In her mouth the ball goes where the head goes; at home it drops back between the two.
+ if(q.fetch&&u>q.push-.05&&u<q.drop+.4){
+  const b=mouthOf(P,'pink'),k=smooth(q.push-.05,q.push+.10,u),e=smooth(q.drop,q.drop+.35,u),n=playing(w,time,true).ball;
+  ball.x=mix(mix(ball.x,b.x,k),n.x,e);ball.y=mix(mix(ball.y,b.y,k),n.y,e);ball.h=mix(mix(ball.h,b.h,k),0,e*e);ball.z=k>.5&&e<.5?b.z:undefined;ball.roll=0
+ }else if(q.fetch&&u>=q.drop){const n=playing(w,time,true).ball;ball.x=n.x;ball.y=n.y;ball.h=0}
  return {ball,left:P,right:R}
 }
 // THE WHITE ONE. She sways her head at the lights; twice a minute she turns to us and meows.
@@ -466,7 +548,7 @@ function pose(w,time,now,feed,a){
  drawCat(w,'white',w.queen=resting(w,time));
  drawCat(w,'black',S.black);drawCat(w,'calico',S.calico);drawCat(w,'pink',G.left);drawCat(w,'plain',G.right);
  const b=G.ball,k=unitAt(b.y),r=YARN*k*1.06,y=b.y-(b.h+YARN)*k,over=L.onSofa(b.x,y);
- w.dot={x:b.x,y,r};w.surface(w.models.yarn,b.x,y,r,0,0,-b.roll,0,over?ON_SOFA+300:depthAt(b.y)+90,1.25,TILT);
+ w.dot={x:b.x,y,r};w.surface(w.models.yarn,b.x,y,r,0,0,-b.roll,0,b.z??(over?ON_SOFA+300:depthAt(b.y)+90),1.25,TILT);
  if(!over)w.cast(b.x,b.y+2,r*1.5,r*.55,.75*(1-min(.7,b.h)))
 }
 
