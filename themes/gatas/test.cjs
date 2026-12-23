@@ -1,0 +1,45 @@
+// The cats must behave: turns to slap, a chase, a meow, and a click that moves the ball and scares one of them.
+module.exports=({w,W,snap,assert})=>{
+ const clear=()=>{w.gestures=[];w.scare=null;w.feedPoint=null};clear();
+ // Only positions and poses matter here, so nothing is drawn.
+ const draw=w.surface;w.surface=()=>{};
+ const state=()=>({black:w.cast2.black,calico:w.cast2.calico,pink:w.game.left,plain:w.game.right,ball:w.dot}),copy=()=>Object.fromEntries(Object.entries(state()).map(([k,v])=>[k,{x:v.x,y:v.y,yaw:v.yaw,lift:v.lift||0,p:v.p&&Float32Array.from(v.p)}]));
+ // Nobody jumps from one place or pose to another between two frames.
+ const follow=(from,to,label,each)=>{
+  let last=null;
+  for(let t=from;t<to;t+=1/24){
+   w.pose(t);const now=copy();
+   if(last)for(const k in now){
+    const a=last[k],b=now[k];if(a.x<-200&&b.x<-200)continue;
+    const l=Math.hypot(a.x-b.x,a.y-b.y),at=label+', '+k+' em '+t.toFixed(2)+' s';
+    assert(l<(k==='ball'?120:75),at+': saltou '+l.toFixed(0)+' px');
+    if(b.p){let v=0;for(let i=0;i<b.p.length;i++){if(i>=106&&i<=113)continue;v=Math.max(v,Math.abs(a.p[i]-b.p[i]))}assert(v<.36,at+': pose saltou '+v.toFixed(2));
+     const d=Math.abs(Math.atan2(Math.sin(a.yaw-b.yaw),Math.cos(a.yaw-b.yaw)));assert(d<.75,at+': girou '+d.toFixed(2))}
+    for(const v of [b.x,b.y,b.lift])assert(Number.isFinite(v),at+': posição inválida')
+   }
+   last=now;if(each)each(t,now)
+  }
+ };
+ follow(0,121,'sem clique');
+ // Every 15 s: both far from home during the chase, back in place before the next slap.
+ w.pose(0);const home=copy();
+ for(let n=0;n<8;n++){
+  w.pose(n*15+4.25);assert(w.cast2.hit,'sem tapa na rodada '+n);
+  const angry=n%2?w.cast2.black:w.cast2.calico,guilty=n%2?w.cast2.calico:w.cast2.black;
+  w.pose(n*15+5);const mad=n%2?w.cast2.black:w.cast2.calico;assert(mad.p[111]>.8&&mad.p[110]>.3,'quem apanhou não ficou brava na rodada '+n);
+  let far=0;for(let u=5.3;u<11;u+=.1){w.pose(n*15+u);far=Math.max(far,Math.abs(w.cast2.black.x-home.black.x))}assert(far>250,'sem perseguição na rodada '+n);
+  w.pose(n*15+13);for(const k of ['black','calico'])assert(Math.hypot(w.cast2[k].x-home[k].x,w.cast2[k].y-home[k].y)<2,k+' não voltou ao lugar')
+ }
+ let cries=0,open=false;for(let t=0;t<120;t+=.1){w.pose(t);const o=w.queen.p[110]>.6;if(o&&!open){cries++;assert(w.queen.p[107]>1.4,'miou sem olhar para nós')}open=o}assert(cries>=4,'a branca quase não mia: '+cries);
+ // Clicks on the floor, on the wall and on the sofa, and clicks that interrupt an earlier one.
+ for(const [t0,u,y,more] of [[3,.55,1000],[20,.9,700],[33,.7,300],[50,.1,900],[61,.35,660],[118,.8,1030],[70,.6,960,[[71,.9,800],[74,.5,980],[78,.95,1000],[84.5,.45,900]]]]){
+  const all=[[t0,u,y],...(more||[]).map(m=>m)];clear();
+  all.forEach(([t,u,y],i)=>{
+   const next=all[i+1]?all[i+1][0]:t+30;w.pose(t-1/24);w.gesture(W*u,y,t);let near=1e9,left=1e9;
+   follow(t,next,'clique '+[t,u,y],(q,now)=>{if(q<t+2.2)near=Math.min(near,Math.hypot(now.ball.x-W*u,now.ball.y-y));if(q<t+8)left=Math.min(left,now.plain.x)});
+   assert(near<45,'a bola não chegou ao clique '+[t,u,y]+': '+near.toFixed(0));if(!all[i+1]||next-t>5)assert(left<-100,'a da direita não saiu de cena: '+left.toFixed(0))
+  });
+  assert(w.scare===null,'a brincadeira não recomeçou depois do clique em '+t0)
+ }
+ clear();w.surface=draw
+};

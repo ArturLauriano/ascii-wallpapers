@@ -1,4 +1,4 @@
 {
-  "order": ["estadio", "xeque", "canion", "abissal"],
+  "order": ["gatas", "estadio", "xeque", "canion", "abissal"],
   "start": { "xeque": "xeque-ascii" }
 }
