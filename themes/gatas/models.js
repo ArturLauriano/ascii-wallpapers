@@ -2,12 +2,12 @@
 // solid head with jaw and ears. The mesh only stores places along those curves. motion.js gives
 // the curves of the moment, so the same cat can sit, crouch, lie down or run.
 // Joints: 10 spine, 11 to 14 legs (front near, front far, hind near, hind far), 15 tail,
-// 16 head, 17 jaw, 18 and 19 ears (her right and left), 20 collar tag, 21 collar.
+// 16 head, 17 jaw, 18 and 19 ears (her right and left), 20 collar.
 const RINGS=[20,11,11,11,11,16],SIDES=[18,9,9,9,9,8];
 const speck=(i,j,k)=>{const v=sin(i*127.1+j*311.7+k*74.7)*43758.5453;return v-floor(v)};
 // coat(part, along, dorsal, side, grain) gives the colour; fluff is how shaggy the outline is.
 // collar: [colour, half width]. clipped: how much is left of her left ear.
-function cat({coat,fluff=.10,collar,tag,clipped=1,ruff=0,inner=[196,120,110]}){
+function cat({coat,fluff=.10,collar,clipped=1,ruff=0,inner=[196,120,110]}){
  const m=new Shape('cat');
  RINGS.forEach((n,c)=>{
   const k=SIDES[c];
@@ -24,8 +24,7 @@ function cat({coat,fluff=.10,collar,tag,clipped=1,ruff=0,inner=[196,120,110]}){
   m.patch(cut<1?10:5,12,(u,v)=>ear(u,v,0),(p,u,v)=>coat('ear',u,0,s,.5),18+(s<0));
   m.patch(4,4,(k,v)=>{const u=k*min(1,cut*1.05),q=1-u;return [.014+u*-.030+.012*q,.108+u*.135,s*(.090+u*.032)+(v-.5)*.098*q]},inner,18+(s<0),s>0)
  }
- if(collar){const [col,w]=collar;m.patch(24,6,(u,v)=>[u*TAU,w*cos(v*TAU),.026*sin(v*TAU)+fluff*.13],col,21)}
- if(tag)m.ball([0,0,0],[.046,.050,.046],tag,7,10,20);
+ if(collar){const [col,w]=collar;m.patch(24,6,(u,v)=>[u*TAU,w*cos(v*TAU),.020*sin(v*TAU)+fluff*.13],col,20)}
  return m.done()
 }
 function yarn(){
@@ -56,10 +55,10 @@ function calicoCoat(part,u,d,s,g,c){
  return shadeOf(v>.55?orange:v>-.55?[164,102,56]:dark,g,.5)
 }
 const models=()=>({
- white:cat({coat:whiteCoat,fluff:.26,collar:[[255,84,110],.046],ruff:.022}),
- black:cat({coat:blackCoat(.2),collar:[[44,110,255],.044],tag:[90,170,255]}),
- calico:cat({coat:calicoCoat,fluff:.24,collar:[[120,150,205],.034],tag:[150,185,240],ruff:.020}),
- pink:cat({coat:blackCoat(.7),collar:[[255,140,120],.044],clipped:.48}),
+ white:cat({coat:whiteCoat,fluff:.26,collar:[[255,36,134],.028],ruff:.022}),
+ black:cat({coat:blackCoat(.2),collar:[[34,96,255],.028]}),
+ calico:cat({coat:calicoCoat,fluff:.24,collar:[[255,104,150],.028],ruff:.020}),
+ pink:cat({coat:blackCoat(.7),collar:[[214,132,140],.028],clipped:.48}),
  plain:cat({coat:blackCoat(.45)}),
  yarn:yarn()
 });

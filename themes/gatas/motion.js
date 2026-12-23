@@ -82,8 +82,9 @@ function gait(phase,run,go){
  p[HEAD]=.50+stretch;p[HEAD+1]=h+.21-.09*run+.02*flex;p[HEAD+4]=-.04;p[EYES]=1;p[PUFF]=1;return p
 }
 
+const TILT=.24;
 // THE DEFORMATION. Curves of the cat being drawn, sampled once per frame: place, two axes, radius.
-const TRACK=RINGS.map(n=>new Float32Array((n+1)*10)),SKULL={m:new Float32Array(9),x:0,y:0,z:0,jaw:0,ears:0,k:1,band:15*10};
+const TRACK=RINGS.map(n=>new Float32Array((n+1)*10)),SKULL={m:new Float32Array(9),x:0,y:0,z:0,jaw:0,ears:0,k:1,band:15*10,turn:0};
 const COUNT=[5,4,4,4,4,5],START=[SPINE,LEGS,LEGS+16,LEGS+32,LEGS+48,TAIL];
 function curves(p,fat,head,bushy){
  for(let c=0;c<6;c++){
@@ -111,11 +112,12 @@ const puppet=q=>{
   const T=TRACK[j-10],o=Math.round(q.x)*10,y=q.y,z=q.z,r=T[o+9],a=y*T[o+3]+z*T[o+6],b=y*T[o+4]+z*T[o+7],c=y*T[o+5]+z*T[o+8];
   q.x=T[o]+a*r;q.y=max(.004,T[o+1]+b*r);q.z=T[o+2]+c*r;q.a=a;q.b=b;q.c=c;return
  }
- if(j>19){
-  // The collar goes around the neck, a little above the fur, and the tag hangs under the chin.
-  const T=TRACK[0],o=SKULL.band,t=j===21?q.x:PI,c=cos(t),s=sin(t),a=c*T[o+3]+s*T[o+6],b=c*T[o+4]+s*T[o+7],d=c*T[o+5]+s*T[o+8];
-  if(j===20){const r=T[o+9]+.075;q.x+=T[o]+a*r;q.y=max(.045,T[o+1]+b*r-.02)+q.y;q.z+=T[o+2]+d*r;return}
-  const r=T[o+9]+q.z,w=q.y;q.x=T[o]+a*r+w*(T[o+4]*T[o+8]-T[o+5]*T[o+7]);q.y=T[o+1]+b*r+w*(T[o+5]*T[o+6]-T[o+3]*T[o+8]);q.z=T[o+2]+d*r+w*(T[o+3]*T[o+7]-T[o+4]*T[o+6]);q.a=a;q.b=b;q.c=d;return
+ if(j===20){
+  // The collar goes around the neck, a little above the fur.
+  const T=TRACK[0],o=SKULL.band,t=q.x,c=cos(t),s=sin(t),a=c*T[o+3]+s*T[o+6],b=c*T[o+4]+s*T[o+7],d=c*T[o+5]+s*T[o+8];
+  const r=T[o+9]+q.z,w=q.y;q.x=T[o]+a*r+w*(T[o+4]*T[o+8]-T[o+5]*T[o+7]);q.y=T[o+1]+b*r+w*(T[o+5]*T[o+6]-T[o+3]*T[o+8]);q.z=T[o+2]+d*r+w*(T[o+3]*T[o+7]-T[o+4]*T[o+6]);
+  // One flat light all around: a band this thin needs its plain colour.
+  const V=.3*cos(TILT)+.8*sin(TILT),D=.8*cos(TILT)-.3*sin(TILT),C=cos(SKULL.turn),S=sin(SKULL.turn);q.a=.5*C+D*S;q.b=V;q.c=D*C-.5*S;return
  }
  let {x,y,z,a,b,c}=q;const {m}=SKULL;
  if(j===17&&SKULL.jaw>.01)[x,y]=jawed(x,y);
@@ -125,7 +127,6 @@ const puppet=q=>{
  }
  const p=skull(x,y,z);q.x=p[0];q.y=p[1];q.z=p[2];q.a=m[0]*a+m[3]*b+m[6]*c;q.b=m[1]*a+m[4]*b+m[7]*c;q.c=m[2]*a+m[5]*b+m[8]*c
 };
-const TILT=.24;
 // Same projection as Wallpaper.surface, for the letters of the face.
 function onScreen(cam,[x,y,z]){
  const ca=cos(cam.yaw),sa=sin(cam.yaw),ce=cos(TILT),se=sin(TILT),X=x*ca-z*sa,D=x*sa+z*ca,Y=y*ce-D*se,Z=y*se+D*ce,k=cam.size/(1-Z*cam.size/3790);
@@ -133,10 +134,10 @@ function onScreen(cam,[x,y,z]){
 }
 const GREEN=[124,240,84];
 const LOOKS={
- white:{whiskers:true,fat:1.04,head:1.42,bushy:1.15,eye:GREEN,size:1.12,light:.90,nose:[240,120,120]},
- black:{fat:.96,head:1.18,bushy:1,eye:GREEN,size:1,light:1.25,nose:[30,24,30]},
- calico:{fat:1.08,head:1.18,bushy:1.9,eye:GREEN,size:1.03,light:1.02,nose:[236,120,110]},
- pink:{fat:1,head:1.16,bushy:1,eye:GREEN,size:1,light:1.3,nose:[30,24,30]},
+ white:{tag:true,whiskers:true,fat:1.04,head:1.42,bushy:1.15,eye:GREEN,size:1.12,light:.90,nose:[240,120,120]},
+ black:{tag:true,fat:.96,head:1.18,bushy:1,eye:GREEN,size:1,light:1.25,nose:[30,24,30]},
+ calico:{tag:true,fat:1.08,head:1.18,bushy:1.9,eye:GREEN,size:1.03,light:1.02,nose:[236,120,110]},
+ pink:{tag:true,fat:1,head:1.16,bushy:1,eye:GREEN,size:1,light:1.3,nose:[30,24,30]},
  plain:{fat:1.02,head:1.16,bushy:1,eye:GREEN,size:1,light:1.3,nose:[30,24,30]}
 };
 // s: {x, y on the floor, yaw, p, lift, z}
@@ -144,6 +145,7 @@ function drawCat(w,name,s){
  const look=LOOKS[name],size=unitAt(s.y)*look.size,z=s.z??depthAt(s.y),lift=s.lift||0;
  if(s.x<-size*1.4||s.x>w.W+size*1.4)return;
  curves(s.p,look.fat,look.head,look.bushy);
+ SKULL.turn=s.yaw;
  const cam={x:s.x,y:s.y-lift*size,z,size,yaw:s.yaw};
  w.surface(w.models[name],cam.x,cam.y,size,s.yaw,0,0,0,z,look.light,TILT);
  if(s.z===undefined){const c=cos(s.yaw);w.cast(s.x-.05*size*c,s.y+.02*size,size*(.40+.34*abs(c)),size*.15,.80*(1-min(.6,lift)));}
@@ -153,6 +155,11 @@ function drawCat(w,name,s){
 function faceOf(w,cam,look,p){
  const dir=(x,y,z)=>{const {m}=SKULL,X=m[0]*x+m[3]*y+m[6]*z,Y=m[1]*x+m[4]*y+m[7]*z,Z=m[2]*x+m[5]*y+m[8]*z,D=X*sin(cam.yaw)+Z*cos(cam.yaw);return Y*sin(TILT)+D*cos(TILT)};
  const k=cam.size*SKULL.k,open=p[EYES],marks=w.marks;
+ if(look.tag){
+  // The little ball hangs from the collar, under the chin.
+  const T=TRACK[0],o=SKULL.band,r=T[o+9]+.065,near=(T[o+6]*sin(cam.yaw)+T[o+8]*cos(cam.yaw))*.55,hang=i=>(near*T[o+6+i]-sqrt(1-near*near)*T[o+3+i])*r;
+  const [x,y,z]=onScreen(cam,[T[o]+hang(0),max(.05,T[o+1]+hang(1)-.02),T[o+2]+hang(2)]);marks.push({kind:4,x,y,z,wide:cam.size>230})
+ }
  for(const s of [1,-1]){
   const f=dir(.72,.16,s*.62);if(f<.16)continue;
   const [x,y,z]=onScreen(cam,skull(.122,.022,s*.082));marks.push({kind:0,x,y,z,rx:k*.043*mix(.55,1,sat(f*1.2)),ry:k*.047*open,open,col:look.eye,mad:p[EARS]>.75&&open<1})
@@ -391,7 +398,7 @@ function ambient(w,a){
  for(const k of live){
   const q=k*4,d=z[k];
   // Collars and tags keep their own full colour.
-  if(raw[q+3]===3){const m=min(raw[q],raw[q+1],raw[q+2])*.55;for(let i=0;i<3;i++)raw[q+i]=clamp8((raw[q+i]-m)*1.55);shade[k]=max(raw[q],raw[q+1],raw[q+2]);continue}
+  if(raw[q+3]===3){for(let i=0;i<3;i++)raw[q+i]=clamp8(raw[q+i]*1.3);shade[k]=max(raw[q],raw[q+1],raw[q+2]);continue}
   const up=d-z[k-C],l=d-z[k-1],r=d-z[k+1],far=z[k-C]===0?1:0;
   const bright=raw[q]+raw[q+1]+raw[q+2]>330;
   // On light fur, folds behind a nearer part fall into shade.
@@ -414,6 +421,15 @@ function particles(w,put,a){
  const around=[-C-1,-C,-C+1,-1,1,C-1,C,C+1];
  for(const k of live)for(const o of around){const n=k+o;if(z0(zed,n)||zed[k]-zed[n]>150&&zed[n]>1)cells[n*4+3]=32}
  for(const m of w.marks){
+  if(m.kind===4){
+   // White, with a black outline, always on whole letters so that it stays round.
+   const x=m.wide?(floor(m.x/cw)+.5)*cw:Math.round(m.x/cw)*cw,y=Math.round(m.y/ch)*ch,x0=m.wide?0:cw/2;
+   for(let j=-1.5;j<2;j++)for(let i=-3;i<=3;i++){
+    const X=m.wide?i*cw:(i-.5)*cw,Y=j*ch,inside=abs(Y)<ch&&abs(X)<=x0+(m.wide?cw:0)+.1;if(!inside&&(abs(X)>x0+(m.wide?2:1)*cw+.1||abs(Y)>ch&&abs(X)>x0+(m.wide?cw:0)+.1))continue;
+    const k=cell(x+X,y+Y);if(k<0||zed[k]>m.z+40)continue;const q=k*4;cells[q]=255;cells[q+1]=252;cells[q+2]=246;cells[q+3]=inside?64:32
+   }
+   continue
+  }
   if(m.kind===3){
    // Whiskers: thin strokes that stand out where they leave the face.
    const X=m.x1-m.x,Y=m.y1-m.y,n=Math.ceil(max(abs(X)/cw,abs(Y)/ch)),lean=abs(Y)<abs(X)*.30?45:abs(X)<abs(Y)*.35?124:X*Y>0?92:47;
@@ -441,7 +457,7 @@ const z0=(z,n)=>z[n]===0;
 const routes=()=>({});
 const THEME={
  layout,models,routes,pose,ambient,particles,
- meshes:{cat:{deform:puppet,solid:true,codes:{20:3,21:3}},yarn:{solid:true}},
+ meshes:{cat:{deform:puppet,solid:true,codes:{20:3}},yarn:{solid:true}},
  frontZ:2600,
  light:{shafts:0,caustics:0,horizon:0,sway:0,shimmer:0,glitter:0},
  dust:{density:0}
