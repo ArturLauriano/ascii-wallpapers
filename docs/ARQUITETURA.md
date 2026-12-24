@@ -19,6 +19,7 @@
 | `themes/<id>/motion.js` | Rotas, deformações, coreografia, partículas e o objeto `THEME` |
 | `themes/<id>/maps/` | Cenário já pintado, três PNGs por largura |
 | `themes/<id>/theme.json` | Nome, título, descrição e opções |
+| `themes/<id>/social.json` | Câmera do vídeo de Instagram, lida por `tools/social.py` |
 | `themes/<id>/test.cjs` | Teste próprio do tema, opcional |
 
 ## Compilação

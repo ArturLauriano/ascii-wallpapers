@@ -20,7 +20,19 @@ npm run still -- <id> 2560 still 0 20 40  # PNGs em study/<id>/
 npm run still -- <id> 3840 bench          # tempo por quadro
 npm test -- <id>
 npm run gallery                           # galeria ao vivo em dist/site/
+npm run social -- <id> --sheet            # quadros do vídeo de Instagram, um por segundo
+npm run social -- <id>                    # vídeo de Instagram e capa em dist/<id>/
 ```
+
+## Gerar o vídeo para postar
+
+Para entregar o vídeo de Instagram de um tema que já existe, não mude nada no código:
+
+1. Confira `node`, `python3`, `g++` e `ffmpeg`. Em Debian ou Ubuntu, `apt-get install -y g++ ffmpeg`.
+2. Rode `npm install` e `npm run social -- <id>`. Os ids são as pastas de `themes/`: `abissal`, `canion`, `estadio`, `gatas`, `xeque` e os temas novos.
+3. Entregue `dist/<id>/<NOME>-instagram.mp4` e a capa `dist/<id>/<NOME>-instagram-capa.jpg`. O comando imprime o caminho.
+
+Não faça commit dos vídeos.
 
 ## Regras
 
@@ -44,3 +56,4 @@ npm run gallery                           # galeria ao vivo em dist/site/
 4. O ZIP do Lively foi copiado de `dist/<id>/` para `downloads/`.
 5. A tabela de temas e o link de download do `README.md` foram atualizados.
 6. A posição do tema em `gallery/themes.json` foi conferida. Sem entrada ali, ele aparece no topo da galeria.
+7. `themes/<id>/social.json` tem um percurso de câmera próprio do tema, não o copiado do `_modelo`, que termina com o wallpaper inteiro na tela, e você olhou os quadros de `npm run social -- <id> --sheet`. Veja "Vídeo para Instagram" em `docs/CRIAR-TEMA.md`.

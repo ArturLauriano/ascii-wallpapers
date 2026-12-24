@@ -5,6 +5,14 @@ const {at,themes,info,api,maps,widths,base}=require('./lib/load.cjs');
 const changed=(x,y)=>{let n=0;for(let i=3;i<x.length;i+=4)if(x[i]!==y[i])n++;return n};
 for(const id of process.argv[2]?[process.argv[2]]:themes()){
  const t=info(id),{Wallpaper,JOURNEY,Route}=api(id);
+ // The video for Instagram has to end on the whole wallpaper (zoom 0), for at least two seconds.
+ const social=at('themes',id,'social.json');
+ if(fs.existsSync(social)){
+  const {duration,cover=5,camera:c}=JSON.parse(fs.readFileSync(social,'utf8')),end=c[c.length-1];
+  assert(c[0][0]===0&&end[0]===duration&&cover<duration,id+': em social.json, a câmera vai de 0 até duration');
+  assert(c.every((k,i)=>k.length===4&&(!i||k[0]>c[i-1][0])),id+': em social.json, os instantes da câmera precisam crescer');
+  const rest=c[c.length-2];assert(end[3]===0&&rest[3]===0&&end[0]-rest[0]>=2,id+': em social.json, o vídeo precisa terminar com 2 s ou mais do wallpaper inteiro (zoom 0)')
+ }
  for(const W of widths(id)){
   const w=new Wallpaper(W,maps(id,W)),snap=time=>Buffer.from(w.frame(time));
   const first=snap(0),seam=changed(first,snap(JOURNEY)),step=changed(first,snap(1/24));
