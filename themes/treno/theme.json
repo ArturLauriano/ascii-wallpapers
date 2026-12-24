@@ -1,8 +1,8 @@
 {
   "name": "TRENO-DE-NATAL",
-  "title": "Trenó de Natal",
-  "description": "Noite de Natal em ASCII: o trenó passa voando sobre uma vila com neve, puxado por renas a galope, e o duende vai jogando presentes de paraquedas. Lá embaixo passam bonecos de neve e crianças brincando.",
-  "hint": "Clique e o trenó para em cima de uma casa: o Papai Noel pula, entra pela chaminé e volta. Se clicar numa casa mais à frente, ele vai nela.",
+  "title": "Christmas Sleigh",
+  "description": "Christmas night in ASCII: the sleigh flies over a snowy village, pulled by galloping reindeer, while the elf drops presents by parachute. Snowmen and children playing pass by below.",
+  "hint": "Click and the sleigh stops above a house: Santa jumps, goes down the chimney and comes back. Click a house further ahead and he goes to that one.",
   "author": "Abissal",
   "interactive": true,
   "thumbAt": 38.1,

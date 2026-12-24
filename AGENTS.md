@@ -1,6 +1,8 @@
 # Instruções para agentes de código
 
-Repositório de papéis de parede animados em ASCII. O motor fica em `core/` e cada papel de parede é uma pasta em `themes/`. Responda e documente em português do Brasil. Comentários de código e identificadores ficam em inglês.
+Repositório de papéis de parede animados em ASCII. O motor fica em `core/` e cada papel de parede é uma pasta em `themes/`. Converse em português do Brasil. Comentários de código e identificadores ficam em inglês.
+
+**O que o público vê é em inglês:** `README.md`, a galeria, os controles da página, `title`, `description` e `hint` de cada `theme.json`, textos desenhados na cena, e título e descrição dos pull requests. Este arquivo e os guias em `docs/` continuam em português.
 
 ## Leia antes de editar
 
@@ -12,7 +14,7 @@ Repositório de papéis de parede animados em ASCII. O motor fica em `core/` e c
 
 ```sh
 npm install
-npm run new -- <id> "<NOME>" "<Título>"   # copia themes/_modelo
+npm run new -- <id> "<NOME>" "<Title>"    # copia themes/_modelo; título em inglês
 npm run build -- <id>                     # pinta os mapas e gera dist/<id>/
 npm run build -- <id> --thumb             # também refaz miniatura e prévia
 npm run pack -- <id>                      # só reempacota, sem repintar

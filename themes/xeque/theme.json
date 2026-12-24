@@ -1,8 +1,8 @@
 {
   "name": "XEQUE",
-  "title": "Xeque · Último Lance",
-  "description": "Fantasia sombria em ASCII: um cavaleiro exausto encara um dragão de obsidiana sobre um tabuleiro de xadrez suspenso nas nuvens, entre um exército de marfim e outro de lava.",
-  "hint": "Clique no cavaleiro ou no dragão para começar o duelo e em uma peça para ela encarar você.",
+  "title": "Check · Last Move",
+  "description": "Dark fantasy in ASCII: an exhausted knight faces an obsidian dragon on a chessboard hanging in the clouds, between an army of ivory and an army of lava.",
+  "hint": "Click the knight or the dragon to start the duel, or a piece to make it stare at you.",
   "author": "Abissal",
   "interactive": true,
   "thumbAt": 7.6,

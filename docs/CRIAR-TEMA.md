@@ -1,11 +1,11 @@
 # Criar um tema
 
 ```sh
-npm run new -- castelo "CASTELO" "Castelo · Noite"
+npm run new -- castelo "CASTELO" "Castle · Night"
 npm run build -- castelo
 ```
 
-O tema nasce funcionando, com a cena do `_modelo`. Troque uma parte por vez e olhe os PNGs a cada passo.
+O tema nasce funcionando, com a cena do `_modelo`. Escreva `title`, `description` e `hint` do `theme.json` em inglês: eles aparecem na galeria e no Lively. Troque uma parte por vez e olhe os PNGs a cada passo.
 
 ## Ordem sugerida
 

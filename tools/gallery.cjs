@@ -19,12 +19,12 @@ for(const id of ids){
 const card=(id,i)=>{
  const t=info(id),first=start[id]||id;
  const versions=[id,...ids.filter(v=>own(v).extends===id)].sort((a,b)=>type(b).w-type(a).w);
- const pick=versions.length<2?'':'<fieldset class="pick"><legend>Tamanho da letra</legend>'+versions.map(v=>{
-  const {w,h}=type(v);return `<button data-id="${v}" data-zip="${zip(v)}" aria-pressed="${v===first}">Letra ${w} × ${h}</button>`}).join('')+'</fieldset>';
+ const pick=versions.length<2?'':'<fieldset class="pick"><legend>Letter size</legend>'+versions.map(v=>{
+  const {w,h}=type(v);return `<button data-id="${v}" data-zip="${zip(v)}" aria-pressed="${v===first}">${w} × ${h} letters</button>`}).join('')+'</fieldset>';
  return `<section class="theme" id="${id}" data-now="${first}" aria-labelledby="${id}-t">
-<div class="stage"><div class="screen"><img src="${first}/preview.jpg" alt="${safe(t.description)}"${i?' loading="lazy"':''}><div class="tap"></div></div><button class="leave">Sair</button></div>
+<div class="stage"><div class="screen"><img src="${first}/preview.jpg" alt="${safe(t.description)}"${i?' loading="lazy"':''}><div class="tap"></div></div><button class="leave">Exit</button></div>
 <div class="about"><div class="words"><h2 id="${id}-t">${safe(t.title)}</h2>${t.hint?`<p class="hint">${safe(t.hint)}</p>`:''}<p>${safe(t.description)}</p>${pick}</div>
-<div class="do"><button class="full">Tela cheia</button><button class="play">Rodar</button><a class="get" href="${zip(first)}" download>Baixar para o Lively</a></div></div>
+<div class="do"><button class="full">Full screen</button><button class="play">Play</button><a class="get" href="${zip(first)}" download>Download for Lively</a></div></div>
 </section>`};
 fs.writeFileSync(at('dist/site/index.html'),read('gallery/index.html').replace('{{themes}}',()=>main.map(card).join('\n')));
 fs.writeFileSync(at('dist/site/.nojekyll'),'');

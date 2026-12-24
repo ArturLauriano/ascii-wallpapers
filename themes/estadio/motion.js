@@ -419,7 +419,7 @@ function prepare(w){
  const lamps=[];for(let b=0;b<L.bays;b++)for(let i=0;i<9;i++)for(let r=0;r<2;r++){const x=W*(b+.5+(i-4)*.05)/L.bays,y=L.eave(x)-16+r*ch;lamps.push([x,y,b,i])}
  return {fans,sky,grass,boards,lamps,cloud,puff,wind}
 }
-const SLOGAN='   *   ESTADIO   *   ABISSAL   *   CANION   *   XEQUE   *   ASCII F.C.';
+const SLOGAN='   *   STADIUM   *   ABYSSAL   *   CANYON   *   CHECK   *   ASCII F.C.';
 function ambient(w,a){
  const S=w.bowl||(w.bowl=prepare(w)),{raw,shade,L,W}=w,lap=w.tick/JOURNEY,{sunX,sunY}=L;
  const set=(k,r,g,b)=>{const q=k*4;raw[q]=clamp8(r);raw[q+1]=clamp8(g);raw[q+2]=clamp8(b);shade[k]=max(raw[q],raw[q+1],raw[q+2])};

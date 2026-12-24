@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="Papéis de parede animados desenhados só com letras, rodando ao vivo no navegador.">
+<meta name="description" content="Animated wallpapers drawn entirely with letters, running live in your browser.">
 <meta property="og:title" content="ASCII Wallpapers">
-<meta property="og:description" content="Papéis de parede animados desenhados só com letras, rodando ao vivo no navegador.">
+<meta property="og:description" content="Animated wallpapers drawn entirely with letters, running live in your browser.">
 <title>ASCII Wallpapers</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23070809'/%3E%3Cpath d='M3 13 7 3h2l4 10M5 9h6' stroke='%23f0b45a' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <style>
@@ -54,17 +54,17 @@ footer{border-top:1px solid var(--line);padding:28px var(--gap) 48px;color:var(-
 <body>
 <header>
 <h1>ASCII Wallpapers</h1>
-<fieldset class="pick" id="sizes"><legend>Formato da tela</legend>
-<button data-ratio="16/9" data-wide="1.7778" aria-pressed="true">Full HD</button><button data-ratio="64/27" data-wide="2.3704" aria-pressed="false">Ultrawide</button><button data-ratio="32/9" data-wide="3.5556" aria-pressed="false">Dois monitores</button>
+<fieldset class="pick" id="sizes"><legend>Screen format</legend>
+<button data-ratio="16/9" data-wide="1.7778" aria-pressed="true">Full HD</button><button data-ratio="64/27" data-wide="2.3704" aria-pressed="false">Ultrawide</button><button data-ratio="32/9" data-wide="3.5556" aria-pressed="false">Dual monitor</button>
 </fieldset>
 </header>
 <main>
 {{themes}}
 </main>
 <footer>
-<p>Tudo é desenhado no seu navegador, letra por letra. Só o tema na tela fica rodando, para poupar o computador.</p>
-<p>Para usar no Windows, baixe o ZIP e arraste para o <a href="https://www.rocksdanister.com/lively/">Lively Wallpaper</a>, sem descompactar.</p>
-<p><a href="https://github.com/ArturLauriano/ascii-wallpapers">Código no GitHub</a>, licença MIT.</p>
+<p>Everything is drawn in your browser, letter by letter. Only the theme on screen keeps running, to go easy on your computer.</p>
+<p>To use one on Windows, download the ZIP and drag it into <a href="https://www.rocksdanister.com/lively/">Lively Wallpaper</a> without unzipping it.</p>
+<p><a href="https://github.com/ArturLauriano/ascii-wallpapers">Source code on GitHub</a>, MIT license.</p>
 </footer>
 <script>
 {
@@ -73,7 +73,7 @@ const seen=new Map(),stopped=new Set(calm?all:[]);
 let live=null,opened=null;
 const part=(t,s)=>t.querySelector(s);
 
-function label(t){part(t,'.play').textContent=t===live?'Pausar':'Rodar'}
+function label(t){part(t,'.play').textContent=t===live?'Pause':'Play'}
 function stop(){
  if(!live)return;
  const t=live;live=null;
@@ -83,7 +83,7 @@ function start(t){
  if(live===t)return;
  stop();live=t;label(t);
  const frame=document.createElement('iframe'),screen=part(t,'.screen');
- frame.src=t.dataset.now+'/';frame.title=part(t,'h2').textContent+', animação';frame.tabIndex=-1;
+ frame.src=t.dataset.now+'/';frame.title=part(t,'h2').textContent+', animation';frame.tabIndex=-1;
  screen.prepend(frame);
  // The poster stays until the engine has drawn its first frame.
  (function wait(){

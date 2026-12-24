@@ -1,8 +1,8 @@
 {
   "name": "ESTADIO",
-  "title": "Estádio · Fim de Tarde",
-  "description": "Partida de futebol em ASCII: dois times correm, disputam a bola com marcação e carrinhos, trocam passes, cruzam e cabeceiam num estádio lotado entre morros verdes, com rojões subindo da torcida.",
-  "hint": "Todo clique solta rojões. No gramado, também lança a bola ali; na arquibancada, puxa a ola.",
+  "title": "Stadium · Late Afternoon",
+  "description": "A football match in ASCII: two teams run, mark, tackle, pass, cross and head the ball in a packed stadium among green hills, with fireworks rising from the crowd.",
+  "hint": "Every click sets off fireworks. On the pitch it also sends the ball there; in the stands it starts a wave.",
   "author": "Abissal",
   "interactive": true,
   "thumbAt": 7.7,
