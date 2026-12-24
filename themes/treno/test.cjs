@@ -5,7 +5,10 @@ module.exports=({w,W,snap,assert})=>{
  // Only positions matter in most of the test, so the brush gets a canvas without pixels.
  const size=[w.width,w.height],blind=()=>{w.width=w.height=0},sight=()=>{[w.width,w.height]=size};
  const hyp=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
- blind();let last=null,visits=0,was=false,gifts=0,held=false,ran=0;const far=[0,0,0,0,0,0];
+ blind();
+ // The present in the elf's hands only changes when he has thrown it, also where the film starts again.
+ let kept=null;for(let f=0;f<=5760;f++){w.pose(f/24);if(w.held&&kept)assert(w.held===kept,'o presente do duende trocou de repente em '+(f/24).toFixed(2)+' s');kept=w.held}
+ let last=null,visits=0,was=false,gifts=0,held=false,ran=0;const far=[0,0,0,0,0,0];
  for(let f=0;f<=2880;f++){
   const t=f/24;w.pose(t);const S=w.santa,now={santa:[S.x,S.y],hull:w.hull.slice(),nose:w.nose.slice(),s:S.s,moved:w.moved.slice(),gift:w.gift,pose:S.p.slice()},at=' em '+t.toFixed(2)+' s';
   for(const v of [...now.santa,...now.nose])assert(Number.isFinite(v),'posição inválida'+at);

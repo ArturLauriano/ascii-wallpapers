@@ -207,7 +207,7 @@ function drawKid(k,x,y,p,mirror,hold,hop=0,turn=0){
  const arm=(sx,u,f,l)=>{const [ex,ey]=reach(sx,-46,u,25),[hx,hy]=reach(ex,ey,f,23);limb(sx,-46,13,ex,ey,11,coat,0,l);limb(ex,ey,11,hx,hy,10,coat,0,l);limb(...reach(hx,hy,f,5),10.5,...reach(hx,hy,f,8),10,wrap,0,l);return reach(hx,hy,f,12)};
  frame(x,y-up-hop,1,0,mirror);leg(-5,p[6],p[7],.68);leg(6,p[4],p[5],1);
  frame(x,y-up-hop,1,p[8],mirror);arm(8,p[2],p[3],.7);limb(0,-6,24,0,-42,20,coat);limb(-20,8,6,22,8,6,[255,250,246]);
- stamp(face,3,-84,turn,1.02);limb(-16,-58,8,18,-57,8,wrap);limb(-16,-56,7,-30,-38+4*sin(PEN.w.beat*9),6.5,wrap);
+ stamp(face,3,-84,turn,1.02);limb(-16,-58,8,18,-57,8,wrap);limb(-16,-56,7,-30,-38+4*PEN.w.wag,6.5,wrap);
  const hand=spot(...arm(-6,p[0],p[1],1));if(hold){frame(...hand);limb(0,-4,12,0,-4,12,WOOL)}
  return hand
 }
@@ -260,7 +260,7 @@ const joy=(w,x,time)=>{let v=0;for(const q of w.tosses)if(q.phase===3&&abs(q.X-x
 function pose(w,time,now,feed,a){
  if(!w.strips)build(w);
  PEN.w=w;PEN.clip=1e9;PEN.light=1;w.noise.set(w.still);
- const {L}=w,t=trip(time),{u,v}=t,T=mod(time,JOURNEY)*TAU/JOURNEY,phase=mod(t.d/90+mod(time,JOURNEY)*.35,JOURNEY);w.trip=t;w.beat=mod(time,DURATION);
+ const {L}=w,t=trip(time),{u,v}=t,T=mod(time,JOURNEY)*TAU/JOURNEY,phase=mod(t.d/90+mod(time,JOURNEY)*.35,JOURNEY);w.trip=t;w.wag=sin(172*T);
  scroll(w,time,t);w.fx=[];w.eyes=[];w.prints=[];PEN.z=1000;
  // The sleigh floats: slow heave, a little roll, nose up when it leaves.
  const heave=8*sin(60*T)+4*sin(37*T),roll=.022*sin(60*T-1.1)-.045*pulse(37,38.2,39.5,41,u)+.03*pulse(22,23.2,24.2,25.4,u),sx=L.sleigh.x+6*sin(22*T),sy=L.sleigh.y+heave;
@@ -278,8 +278,8 @@ function pose(w,time,now,feed,a){
  frame(sx,sy,1,roll);stamp('pile',-150,-104);
  // The elf answers clicks at once, whatever he was doing.
  let e=keyed(u,ELF_KEYS);for(const q of w.tosses){const k=time-q.at;if(k<.9){const s=pulse(0,WINDUP*.7,WINDUP,WINDUP+.10,k),g=pulse(WINDUP,WINDUP+.10,.55,.9,k);e=e.map((o,i)=>mix(mix(o,WIND[i],s),TOSS[i],g))}}
- const cheer=e[0]>1.6&&e[2]<-1?7*abs(sin(u*8)):0,busy=u>GIVE&&u<20.4,own=GIFTS[t.n%3],next=GIFTS[(t.n+1)%3];
- const hand=drawElf(elfAt[0],elfAt[1]-cheer-2*abs(sin(phase*PI))*v,e,.25+.75*v,flap,busy?null:u<GIVE?own:next);
+ const cheer=e[0]>1.6&&e[2]<-1?7*abs(sin(u*8)):0,busy=u>GIVE&&u<20.4,own=GIFTS[t.n],next=GIFTS[1-t.n],kept=busy?null:u<GIVE?own:next;w.held=kept;
+ const hand=drawElf(elfAt[0],elfAt[1]-cheer-2*abs(sin(phase*PI))*v,e,.25+.75*v,flap,kept);
  tosses(w,time,t,hand);
  const has=u>=CATCH&&u<HID?own:null,draw=()=>{PEN.clip=S.clip;S.hands=drawSanta(S.x,S.y,S.s,S.p,(S.air?.9:v)*(S.front?.8:1),flap*.92,has);PEN.clip=1e9};
  if(!S.front)draw();
