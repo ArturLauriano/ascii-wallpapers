@@ -10,6 +10,18 @@ Cada cena combina modelos 3D, convertidos em caracteres a cada quadro, com um ce
 
 Cada ZIP serve para todos os tamanhos de tela da lista abaixo.
 
+### Trenó de Natal
+
+![Trenó de Natal](themes/treno/preview.jpg)
+
+O trenó do Papai Noel passa voando sobre uma vila com neve, puxado por renas a galope, com a do nariz vermelho na frente. O cenário corre em sete camadas, e o que está perto passa mais rápido. A cada 8 segundos, o duende fica de pé e joga um presente por cima das renas: ele abre um paraquedas, desce e fica na neve. Lá embaixo passam bonecos de neve, uma criança fazendo anjo, duas em guerra de bola de neve e outras acenando.
+
+- Clique em **qualquer lugar** e o trenó para em cima da próxima casa. O duende joga um presente para o Papai Noel, que pula, entra pela chaminé, volta e segue viagem. Se a chaminé tinha fumaça, ela apaga antes de ele chegar.
+- Clique em **uma casa mais à frente** e ele vai nela.
+- Clique **de novo durante a visita** e o duende joga um presente naquele ponto.
+
+**[Baixar para o Lively (ZIP, 1 MB)](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/TRENO-DE-NATAL-Lively.zip)** · [Código do tema](themes/treno)
+
 ### Gatas Christmas
 
 ![Gatas Christmas](themes/gatas/preview.jpg)
@@ -161,6 +173,18 @@ Um tema novo entra sozinho, no topo. Para mudar a ordem ou a versão inicial, ed
 npm run gallery
 python3 -m http.server -d dist/site
 ```
+
+## Vídeo para Instagram
+
+Cada tema gera um vídeo vertical de 19 a 25 segundos: a câmera começa bem perto das letras, passeia pela cena e termina com o wallpaper inteiro na tela. Requer Linux, macOS ou WSL com Node.js, Python 3, g++ e FFmpeg.
+
+```sh
+npm install
+npm run social -- gatas    # um tema, cerca de 1 minuto
+npm run social -- all      # todos
+```
+
+Saem dois arquivos em `dist/gatas/`: `GATAS-CHRISTMAS-instagram.mp4` (1080 × 1350, sem som) e `GATAS-CHRISTMAS-instagram-capa.jpg`. O percurso da câmera fica em `themes/gatas/social.json`, explicado em [`docs/CRIAR-TEMA.md`](docs/CRIAR-TEMA.md#vídeo-para-instagram).
 
 ## Vídeo em loop
 

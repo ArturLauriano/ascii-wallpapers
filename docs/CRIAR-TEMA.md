@@ -53,6 +53,41 @@ new Route(W, [[.12, 300], [.60, 180], [.88, 520], [.40, 760]], lift, ease, turns
 
 Os pontos são `[x/W, y, z]` e a curva fecha sozinha. `route.at(time, atraso)` devolve `x, y, z, yaw, climb, bank`. O atraso, de 0 a 1, muda o ponto de partida e serve para fazer um grupo seguir o líder. Use de 8 a 15 pontos, passando por alturas diferentes. `turns` é o número inteiro de voltas em 120 s.
 
+## Vídeo para Instagram
+
+Cada tema também vira um vídeo vertical de 19 a 25 segundos. Uma câmera passeia pela cena de 1920 px: abre de perto, com as letras grandes, visita os personagens e **termina com o wallpaper inteiro na tela**, de ponta a ponta, sobre fundo preto. O percurso fica em `themes/<id>/social.json`:
+
+```json
+{
+  "start": 2.7,
+  "duration": 20,
+  "cover": 12.8,
+  "clicks": [[4.3, 600, 950]],
+  "camera": [[0, 1375, 520, 2.6], [3.4, 1230, 540, 1], [15.2, 960, 540, 0], [20, 960, 540, 0]]
+}
+```
+
+- `start`: instante da cena, em segundos, em que o vídeo começa.
+- `camera`: `[instante do vídeo, x, y, zoom]`. `x` e `y` são o centro, em pixels da cena de 1920 × 1080. Zoom `1` mostra a altura toda e 864 px de largura. Zoom `0` mostra o wallpaper inteiro.
+- `clicks`: opcional, `[instante do vídeo, x, y]`, para mostrar a interação do tema.
+- `cover`: instante usado como capa.
+
+As duas últimas posições da câmera têm zoom `0`, com pelo menos 2 segundos entre elas (o ideal são 4). `npm test` confere.
+
+```sh
+npm run social -- castelo --sheet   # um quadro por segundo, para acertar a câmera
+npm run social -- castelo           # MP4 de 1080 x 1350 e capa, em dist/castelo/
+npm run social -- castelo --reels   # versão de 1080 x 1920
+```
+
+O que funciona:
+
+- **Comece pelo rosto ou pelo olho do personagem**, com zoom entre 2,5 e 3. As letras aparecem e a curiosidade segura quem está passando.
+- **Mostre a cena inteira até os 4 segundos**, com o melhor acontecimento do tema nesse trecho.
+- **Guarde um bom acontecimento para o final**, com o wallpaper inteiro à vista: o fogo do dragão, os rojões. Se ele não cair na hora certa, use `clicks` para provocá-lo.
+- **Dois ou três destinos bastam.** Fique de 1 a 2 segundos em cada um.
+- **Confira onde os personagens estão em cada segundo.** Eles andam, a câmera não os segue sozinha.
+
 ## Lições do Abissal
 
 - **Detalhe com menos de 12 px some.** Cada letra tem 6 × 8 px. Engrosse patas, antenas e garras além do natural.

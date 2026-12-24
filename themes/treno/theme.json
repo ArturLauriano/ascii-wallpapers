@@ -1,0 +1,13 @@
+{
+  "name": "TRENO-DE-NATAL",
+  "title": "Trenó de Natal",
+  "description": "Noite de Natal em ASCII: o trenó passa voando sobre uma vila com neve, puxado por renas a galope, e o duende vai jogando presentes de paraquedas. Lá embaixo passam bonecos de neve e crianças brincando.",
+  "hint": "Clique e o trenó para em cima de uma casa: o Papai Noel pula, entra pela chaminé e volta. Se clicar numa casa mais à frente, ele vai nela.",
+  "author": "Abissal",
+  "interactive": true,
+  "thumbAt": 38.1,
+  "click": [
+    1500,
+    700
+  ]
+}
