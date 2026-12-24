@@ -1,7 +1,7 @@
 {
   "extends": "xeque",
   "name": "XEQUE-ASCII-GRANDE",
-  "title": "Xeque · Último Lance (ASCII grande)",
+  "title": "Check · Last Move (large ASCII)",
   "type": {
     "w": 8,
     "h": 12,

@@ -1,8 +1,8 @@
 {
   "name": "CANION",
-  "title": "Cânion · Entardecer",
-  "description": "Entardecer em ASCII: uma águia cruza o vale, alces pastam na margem, um cavaleiro observa do penhasco, o rio corre e as nuvens passam devagar entre o cânion e as montanhas.",
-  "hint": "Clique no céu para chamar a águia, no rio para um salmão saltar e no campo para os alces olharem.",
+  "title": "Canyon · Sunset",
+  "description": "An ASCII sunset: an eagle crosses the valley, elk graze by the river, a rider watches from the cliff, the water flows and clouds drift slowly between the canyon and the mountains.",
+  "hint": "Click the sky to call the eagle, the river to make a salmon leap, or the field to make the elk look up.",
   "author": "Abissal",
   "interactive": true,
   "thumbAt": 44,

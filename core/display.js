@@ -74,7 +74,7 @@ async function startWallpaper(assets,encodedFont){
  let overscan=1,wall=null,time=0,last=0,paused=false,detail=0,fps=24,task=0,timer,next=0;
  const cached={};const params=new URLSearchParams(location.search);
  const fixed=params.has('still')?Math.max(0,Number(params.get('still'))||0):null;
- if(fixed!==null){time=fixed;paused=true;$('#play').textContent='Continuar';$('#play').setAttribute('aria-pressed','true')}
+ if(fixed!==null){time=fixed;paused=true;$('#play').textContent='Resume';$('#play').setAttribute('aria-pressed','true')}
  const small=TYPE.w<6,cellGrid=TYPE.w!==6?[[TYPE.w,TYPE.h],[6,8],TYPE.w>6?[10,15]:[8,10]]:[[6,8],[8,10],[5,6]],middle=TYPE.w===6?2562:2560;
  function readMap(data){
   return new Promise((resolve,reject)=>{
@@ -109,11 +109,11 @@ async function startWallpaper(assets,encodedFont){
  }
  function toggle(){
   paused=!paused;last=0;
-  $('#play').textContent=paused?'Continuar':'Pausar';$('#play').setAttribute('aria-pressed',String(paused))
+  $('#play').textContent=paused?'Resume':'Pause';$('#play').setAttribute('aria-pressed',String(paused))
  }
  function changeQuality(){
   detail=(detail+1)%3;
-  $('#detail').textContent=(TYPE.w>6?['Padrão','Letras finas','Letras maiores']:['Padrão','Letras grandes',small?'Letras maiores':'Letras finas'])[detail];
+  $('#detail').textContent=(TYPE.w>6?['Default','Fine letters','Larger letters']:['Default','Large letters',small?'Larger letters':'Fine letters'])[detail];
   resize()
  }
  function changeRate(){

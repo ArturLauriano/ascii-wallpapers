@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
@@ -19,9 +19,9 @@ p{text-align:center;margin:11px 0 0;font-size:12px;color:#9fbfba;line-height:1.4
 @media(max-width:800px){aside{width:92vw}}
 </style>
 <canvas tabindex="0" aria-label="{{description}}" aria-busy="true"></canvas>
-<aside hidden aria-label="Ajustar o papel de parede">
-<div><button id="play" title="Espaço">Pausar</button><button id="detail" title="Tamanho dos caracteres (D)">Padrão</button><button id="fps" title="Quadros por segundo">24 fps</button><button id="full" title="F">Tela cheia</button><button id="close" title="H">Ocultar</button></div>
-<p>{{hint}} H mostra os controles.</p>
+<aside hidden aria-label="Wallpaper settings">
+<div><button id="play" title="Space">Pause</button><button id="detail" title="Letter size (D)">Default</button><button id="fps" title="Frames per second">24 fps</button><button id="full" title="F">Full screen</button><button id="close" title="H">Hide</button></div>
+<p>{{hint}} Press H to show the controls.</p>
 </aside>
 <div id="status" hidden></div>
 <script>
@@ -29,7 +29,7 @@ p{text-align:center;margin:11px 0 0;font-size:12px;color:#9fbfba;line-height:1.4
 /* WALL_SOURCES */
 startWallpaper(/* WALL_MAPS */,/* WALL_FONT */).catch(err=>{
  console.error(err);
- let out=document.getElementById('status');out.textContent='O papel de parede não carregou. Abra o arquivo HTML completo no Chrome ou no Edge.';out.hidden=false
+ let out=document.getElementById('status');out.textContent='The wallpaper did not load. Open the complete HTML file in Chrome or Edge.';out.hidden=false
 });
 })();
 </script>

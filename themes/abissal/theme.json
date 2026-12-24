@@ -1,8 +1,8 @@
 {
   "name": "ABISSAL-II",
-  "title": "Abissal II · Recife",
-  "description": "Recife em ASCII com tubarão-martelo, raia, tartaruga, cavalos-marinhos, lula, lagosta, caranguejo e cardumes entre corais e um naufrágio.",
-  "hint": "Clique para alimentar os peixes.",
+  "title": "Abyssal II · Reef",
+  "description": "An ASCII reef with a hammerhead shark, a ray, a turtle, seahorses, a squid, a lobster, a crab and schools of fish among corals and a shipwreck.",
+  "hint": "Click to feed the fish.",
   "author": "Abissal",
   "interactive": true,
   "thumbAt": 100,

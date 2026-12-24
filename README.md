@@ -1,199 +1,200 @@
 # ASCII Wallpapers
 
-Coleção pública dos papéis de parede animados que faço para mim, todos desenhados só com letras (ASCII).
+A public collection of the animated wallpapers I make for myself, all drawn with nothing but letters (ASCII).
 
-Cada cena combina modelos 3D, convertidos em caracteres a cada quadro, com um cenário pintado por código. O resultado é um único arquivo HTML, sem internet nem bibliotecas, que roda como papel de parede no [Lively Wallpaper](https://www.rocksdanister.com/lively/) (Windows) ou direto no navegador.
+Each scene combines 3D models, converted to characters on every frame, with a backdrop painted by code. The result is a single HTML file, with no internet access or libraries, that runs as a wallpaper in [Lively Wallpaper](https://www.rocksdanister.com/lively/) (Windows) or straight in the browser.
 
-**[Ver os temas rodando ao vivo](https://arturlauriano.github.io/ascii-wallpapers/)**, direto no navegador.
+**[See the themes running live](https://arturlauriano.github.io/ascii-wallpapers/)** in your browser.
 
-## Temas
+## Themes
 
-Cada ZIP serve para todos os tamanhos de tela da lista abaixo.
+Each ZIP works on all the screen sizes [listed below](#resolutions).
 
-### Trenó de Natal
+### Christmas Sleigh
 
-![Trenó de Natal](themes/treno/preview.jpg)
+![Christmas Sleigh](themes/treno/preview.jpg)
 
-O trenó do Papai Noel passa voando sobre uma vila com neve, puxado por renas a galope, com a do nariz vermelho na frente. O cenário corre em sete camadas, e o que está perto passa mais rápido. A cada 8 segundos, o duende fica de pé e joga um presente por cima das renas: ele abre um paraquedas, desce e fica na neve. Lá embaixo passam bonecos de neve, uma criança fazendo anjo, duas em guerra de bola de neve e outras acenando.
+Santa's sleigh flies over a snowy village, pulled by galloping reindeer with the red-nosed one in front. The scenery scrolls in seven layers, and whatever is closer goes by faster. Every 8 seconds the elf stands up and throws a present over the reindeer: it opens a parachute, floats down and lands in the snow. Down below you pass snowmen, a child making a snow angel, two having a snowball fight and others waving.
 
-- Clique em **qualquer lugar** e o trenó para em cima da próxima casa. O duende joga um presente para o Papai Noel, que pula, entra pela chaminé, volta e segue viagem. Se a chaminé tinha fumaça, ela apaga antes de ele chegar.
-- Clique em **uma casa mais à frente** e ele vai nela.
-- Clique **de novo durante a visita** e o duende joga um presente naquele ponto.
+- Click **anywhere** and the sleigh stops above the next house. The elf throws a present to Santa, who jumps, goes down the chimney, comes back and carries on. If the chimney was smoking, it goes out before he gets there.
+- Click **a house further ahead** and he goes to that one.
+- Click **again during the visit** and the elf throws a present to that spot.
 
-**[Baixar para o Lively (ZIP, 1 MB)](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/TRENO-DE-NATAL-Lively.zip)** · [Código do tema](themes/treno)
+**[Download for Lively (ZIP, 1 MB)](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/TRENO-DE-NATAL-Lively.zip)** · [Theme code](themes/treno)
 
 ### Gatas Christmas
 
 ![Gatas Christmas](themes/gatas/preview.jpg)
 
-Uma sala na noite de Natal, com a árvore piscando e cinco gatas. A branquinha, no sofá, balança a cabeça olhando as luzes e de vez em quando vira para você e mia. No fundo, a pretinha e a tricolor se cheiram, e a cada 15 segundos uma dá um tapa na cabeça da outra: quem apanhou fica brava e corre atrás. Elas se revezam. Na frente, duas pretinhas brincam com uma bolinha de lã.
+A living room on Christmas night, with a twinkling tree and five cats (*gatas* is Portuguese for female cats). The white one, on the sofa, sways her head as she watches the lights, and now and then turns to you and meows. At the back, a black cat and a calico sniff each other, and every 15 seconds one slaps the other on the head: the one who got hit is furious and gives chase. They take turns. In front, two black cats play with a ball of yarn.
 
-- Clique em **qualquer lugar** e a bolinha pula para lá. A pretinha da direita leva um susto e foge por trás do sofá, para o corredor da esquerda. A amiga fica olhando, curiosa, depois busca a bolinha, e a fujona volta para brincar.
+- Click **anywhere** and the ball jumps there. The black cat on the right gets scared and runs behind the sofa, into the hallway on the left. Her friend watches, curious, then fetches the ball, and the runaway comes back to play.
 
-**[Baixar para o Lively (ZIP, 1 MB)](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/GATAS-CHRISTMAS-Lively.zip)** · [Código do tema](themes/gatas)
+**[Download for Lively (ZIP, 1 MB)](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/GATAS-CHRISTMAS-Lively.zip)** · [Theme code](themes/gatas)
 
-### Estádio · Fim de Tarde
+### Stadium · Late Afternoon
 
-![Estádio · Fim de Tarde](themes/estadio/preview.jpg)
+![Stadium · Late Afternoon](themes/estadio/preview.jpg)
 
-Uma partida de futebol num estádio lotado entre morros verdes. Quem tem a bola procura espaço, toca, cruza e cabeceia. O outro time pressiona, marca homem a homem e rouba a bola no bote, no corte ou no carrinho, e aí os papéis se invertem. Um árbitro acompanha. A torcida é feita de bonequinhos de letras que levantam os braços (`\o/`) e, a cada 15 segundos, soltam rojões e um sinalizador.
+A football match in a packed stadium among green hills. The team with the ball looks for space, passes, crosses and heads it. The other team presses, marks man to man and wins the ball back with a tackle, an interception or a slide, and then the roles are reversed. A referee follows the play. The crowd is made of little letter people who raise their arms (`\o/`) and, every 15 seconds, set off fireworks and a flare.
 
-- Clique em **qualquer lugar** e a torcida solta uma nova leva de rojões. No céu, o primeiro estoura onde você clicou.
-- Clique no **gramado** e a bola é lançada ali. Os dois times reagem e seguem jogando a partir da nova posição.
-- Clique na **arquibancada** e também começa uma ola a partir daquele ponto.
+- Click **anywhere** and the crowd sets off another round of fireworks. In the sky, the first one bursts where you clicked.
+- Click **the pitch** and the ball is sent there. Both teams react and play on from the new position.
+- Click **the stands** and a wave also starts from that point.
 
-**[Baixar para o Lively (ZIP, 1 MB)](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/ESTADIO-Lively.zip)** · [Código do tema](themes/estadio)
+**[Download for Lively (ZIP, 1 MB)](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/ESTADIO-Lively.zip)** · [Theme code](themes/estadio)
 
-### Xeque · Último Lance
+### Check · Last Move
 
-![Xeque · Último Lance](themes/xeque-ascii/preview.jpg)
+![Check · Last Move](themes/xeque-ascii/preview.jpg)
 
-Fantasia sombria sobre um tabuleiro de xadrez suspenso nas nuvens. Um cavaleiro exausto encara um dragão de obsidiana, entre um exército de marfim e outro de lava. As peças trocam caretas de desdém, e a cada 15 segundos o cavaleiro ergue a espada e o dragão responde com fogo.
+Dark fantasy on a chessboard hanging in the clouds. An exhausted knight faces an obsidian dragon, between an army of ivory and an army of lava. The pieces sneer at each other, and every 15 seconds the knight raises his sword and the dragon answers with fire.
 
-- Clique no **cavaleiro** ou no **dragão** e o duelo começa na hora. A contagem dos 15 segundos recomeça a partir do clique.
-- Clique em uma **peça** e ela encara você.
+- Click the **knight** or the **dragon** and the duel starts right away. The 15-second countdown restarts from your click.
+- Click a **piece** and it stares at you.
 
-O tema vem em três versões, com a mesma cena e tamanhos de letra diferentes:
+The theme comes in three versions, with the same scene and different letter sizes:
 
-| Versão | Letra | Para quem quer | |
+| Version | Letter | Best if you want | |
 | --- | --- | --- | --- |
-| ASCII | 6 × 8 px | Letras visíveis, como nos outros temas | **[Baixar ZIP](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/XEQUE-ASCII-Lively.zip)** |
-| ASCII grande | 8 × 12 px | O máximo de cara de terminal, com menos detalhe | **[Baixar ZIP](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/XEQUE-ASCII-GRANDE-Lively.zip)** |
-| Detalhada | 4 × 6 px | Mais detalhe e cores cheias, quase uma pintura | **[Baixar ZIP](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/XEQUE-Lively.zip)** |
+| ASCII | 6 × 8 px | Visible letters, like the other themes | **[Download ZIP](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/XEQUE-ASCII-Lively.zip)** |
+| Large ASCII | 8 × 12 px | The strongest terminal look, with less detail | **[Download ZIP](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/XEQUE-ASCII-GRANDE-Lively.zip)** |
+| Detailed | 4 × 6 px | More detail and full colors, almost a painting | **[Download ZIP](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/XEQUE-Lively.zip)** |
 
-| Detalhada | ASCII grande |
+| Detailed | Large ASCII |
 | --- | --- |
-| ![Versão detalhada](themes/xeque/preview.jpg) | ![Versão ASCII grande](themes/xeque-ascii-grande/preview.jpg) |
+| ![Detailed version](themes/xeque/preview.jpg) | ![Large ASCII version](themes/xeque-ascii-grande/preview.jpg) |
 
-A detalhada é a mais pesada. Se o computador não acompanhar, ela passa sozinha de 24 para 15 quadros por segundo.
+The detailed version is the heaviest. If your computer cannot keep up, it drops from 24 to 15 frames per second on its own.
 
-[Código do tema](themes/xeque)
+[Theme code](themes/xeque)
 
-### Cânion · Entardecer
+### Canyon · Sunset
 
-![Cânion · Entardecer](themes/canion/preview.jpg)
+![Canyon · Sunset](themes/canion/preview.jpg)
 
-Um vale ao pôr do sol. A águia cruza o céu, quatro alces pastam cada um no seu ritmo, o rio corre, as nuvens passam devagar, o vento balança as árvores e um cavaleiro observa tudo do alto do penhasco.
+A valley at sunset. The eagle crosses the sky, four elk graze at their own pace, the river flows, the clouds drift by, the wind sways the trees and a rider watches it all from the top of the cliff.
 
-- Clique no **céu** e a águia voa até lá.
-- Clique no **rio** e um salmão salta, cada vez para um lado.
-- Clique no **campo** ou nas árvores dele e os alces levantam a cabeça. No cânion o clique não faz nada.
+- Click the **sky** and the eagle flies there.
+- Click the **river** and a salmon leaps, to a different side each time.
+- Click the **field** or its trees and the elk look up. Clicking the canyon itself does nothing.
 
-**[Baixar para o Lively (ZIP, 2 MB)](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/CANION-Lively.zip)** · [Código do tema](themes/canion)
+**[Download for Lively (ZIP, 2 MB)](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/CANION-Lively.zip)** · [Theme code](themes/canion)
 
-### Abissal II · Recife
+### Abyssal II · Reef
 
-![Abissal II · Recife](themes/abissal/preview.jpg)
+![Abyssal II · Reef](themes/abissal/preview.jpg)
 
-Tubarão-martelo, raia, tartaruga, cavalos-marinhos, lula, lagosta, caranguejo e cardumes em volta de um naufrágio. Clique para alimentar os peixes.
+A hammerhead shark, a ray, a turtle, seahorses, a squid, a lobster, a crab and schools of fish around a shipwreck. Click to feed the fish.
 
-**[Baixar para o Lively (ZIP, 2 MB)](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/ABISSAL-II-Lively.zip)** · [Código do tema](themes/abissal)
+**[Download for Lively (ZIP, 2 MB)](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/ABISSAL-II-Lively.zip)** · [Theme code](themes/abissal)
 
-## Resoluções
+## Resolutions
 
-O mesmo HTML escolhe a composição pela proporção da tela.
+The same HTML file picks the composition from the proportions of your screen.
 
-| Tela | Desenhado em |
+| Screen | Drawn at |
 | --- | --- |
 | 1920 × 1080, Full HD | 1920 px |
-| 2560 × 1080, ultrawide (também serve 3440 × 1440, ampliado) | 2562 px (2560 px quando a letra não tem 6 px) |
-| 3840 × 1080, dois monitores Full HD lado a lado | 3840 px |
+| 2560 × 1080, ultrawide (also fits 3440 × 1440, scaled up) | 2562 px (2560 px when the letters are not 6 px wide) |
+| 3840 × 1080, two Full HD monitors side by side | 3840 px |
 
-## Como o projeto é organizado
+## Install on Windows
 
-O motor é um só, e cada papel de parede é uma pasta. Um tema novo não mexe no motor.
+1. Download the ZIP of the theme you want from [Themes](#themes).
+2. Open Lively and drag the ZIP into the library, without unzipping it.
+3. Choose the monitor. For two screens, use the option that stretches the wallpaper across all of them (Span).
+4. To click on the scene, enable the mouse in Lively's input options.
+
+In the browser: `H` shows the controls, `F` goes full screen, `D` changes the letter size and `Space` pauses.
+
+## How the project is organized
+
+There is a single engine, and each wallpaper is a folder. A new theme does not touch the engine. Folder names are in Portuguese.
 
 ```text
-core/               motor: malhas 3D, luz, rotas, escolha das letras e página
+core/               engine: 3D meshes, light, routes, letter selection and page
 themes/
-  xeque/            cavaleiro, dragão e xadrez
-  xeque-ascii/      a mesma cena com letras de 6 × 8 (só configuração e mapas)
-  xeque-ascii-grande/  idem, com letras de 8 × 12
-  gatas/            sala na noite de Natal
-  estadio/          partida de futebol
-  canion/           vale ao entardecer
-  abissal/          recife
-  _modelo/          molde de exemplo, copiado para começar outro tema
-    layout.js       posição das grandes massas em cada largura
-    scene.js        cenário, pintado em três planos de profundidade
-    models.js       modelos 3D dos personagens
-    motion.js       percursos, movimento e partículas
-    theme.json      nome, título e descrição
-    maps/           cenário já pintado
-tools/              pintar, empacotar, gerar imagens e vídeos, testar
-downloads/          ZIPs prontos para o Lively
-docs/               arquitetura e guia de criação de temas
+  treno/            Christmas sleigh
+  gatas/            living room on Christmas night
+  estadio/          football match
+  xeque/            knight, dragon and chess
+  xeque-ascii/      the same scene with 6 × 8 letters (settings and maps only)
+  xeque-ascii-grande/  same, with 8 × 12 letters
+  canion/           valley at sunset
+  abissal/          reef
+  _modelo/          example template, copied to start another theme
+    layout.js       position of the large masses at each width
+    scene.js        backdrop, painted in three depth planes
+    models.js       3D models of the characters
+    motion.js       routes, movement and particles
+    theme.json      name, title and description
+    maps/           backdrop, already painted
+tools/              paint, pack, render images and videos, test
+downloads/          ZIPs ready for Lively
+docs/               architecture and theme creation guide (in Portuguese)
 ```
 
-Do código à tela:
+From code to screen:
 
-1. `scene.js` pinta o cenário uma única vez, na compilação.
-2. A cada quadro, `motion.js` posiciona os modelos 3D.
-3. O motor ilumina tudo e troca cada bloco de pixels (6 × 8, ou o tamanho que o tema pedir) por uma letra: o brilho escolhe o caractere, e os contornos viram `/ \ | _`.
-4. A placa de vídeo desenha as letras na tela.
+1. `scene.js` paints the backdrop only once, at build time.
+2. On every frame, `motion.js` positions the 3D models.
+3. The engine lights everything and replaces each block of pixels (6 × 8, or the size the theme asks for) with a letter: brightness picks the character, and outlines become `/ \ | _`.
+4. The graphics card draws the letters on the screen.
 
-## Compilar
+## Build
 
-Só é necessário para mudar o código. Requer Node.js 20 ou mais novo. Funciona no Windows, no Linux e no macOS.
+Only needed to change the code. Requires Node.js 20 or newer. Works on Windows, Linux and macOS.
 
 ```sh
 npm install
 npm run build -- canion
 ```
 
-Os arquivos saem em `dist/canion/`: o HTML e o ZIP do Lively.
+The files are written to `dist/canion/`: the HTML and the Lively ZIP.
 
-## Instalar no Windows
-
-1. Baixe o ZIP do tema que você quer, em [Temas](#temas).
-2. Abra o Lively e arraste o ZIP para a biblioteca, sem descompactar.
-3. Escolha o monitor. Para duas telas, use a opção de estender o papel de parede por todas elas (Span).
-4. Para clicar na cena, habilite o mouse nas opções de entrada do Lively.
-
-No navegador: `H` mostra os controles, `F` abre em tela cheia, `D` muda o tamanho das letras e `Espaço` pausa.
-
-## Criar um tema
+## Create a theme
 
 ```sh
-npm run new -- castelo "CASTELO" "Castelo · Noite"
-npm run build -- castelo
-npm run still -- castelo 2560 still 0 20 40
-npm test -- castelo
+npm run new -- castle "CASTLE" "Castle · Night"
+npm run build -- castle
+npm run still -- castle 2560 still 0 20 40
+npm test -- castle
 ```
 
-O comando `new` copia o molde de `themes/_modelo`, uma cena simples com uma nave e um planeta, só para você ter algo funcionando desde o começo. O passo a passo está em [`docs/CRIAR-TEMA.md`](docs/CRIAR-TEMA.md), e o funcionamento do motor, em [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md). Agentes de código devem começar por [`AGENTS.md`](AGENTS.md).
+The `new` command copies the template in `themes/_modelo`, a simple scene with a spaceship and a planet, so you have something working from the start. The step-by-step guide is in [`docs/CRIAR-TEMA.md`](docs/CRIAR-TEMA.md), and [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) explains how the engine works. Coding agents should start with [`AGENTS.md`](AGENTS.md). These three are in Portuguese.
 
-## Galeria ao vivo
+## Live gallery
 
-A cada push na `main`, o GitHub Actions monta a galeria e publica no GitHub Pages. Na primeira vez, escolha **GitHub Actions** em Settings, Pages, Source.
+On every push to `main`, GitHub Actions builds the gallery and publishes it to GitHub Pages. The first time, choose **GitHub Actions** in Settings, Pages, Source.
 
-Um tema novo entra sozinho, no topo. Para mudar a ordem ou a versão inicial, edite `gallery/themes.json`. Para gerar em `dist/site/` e ver no seu computador:
+A new theme is added automatically, at the top. To change the order or the version shown first, edit `gallery/themes.json`. To build it in `dist/site/` and view it on your computer:
 
 ```sh
 npm run gallery
 python3 -m http.server -d dist/site
 ```
 
-## Vídeo para Instagram
+## Instagram video
 
-Cada tema gera um vídeo vertical de 19 a 25 segundos: a câmera começa bem perto das letras, passeia pela cena e termina com o wallpaper inteiro na tela. Requer Linux, macOS ou WSL com Node.js, Python 3, g++ e FFmpeg.
+Each theme generates a vertical video of 19 to 25 seconds: the camera starts very close to the letters, wanders through the scene and ends with the whole wallpaper on screen. Requires Linux, macOS or WSL with Node.js, Python 3, g++ and FFmpeg.
 
 ```sh
 npm install
-npm run social -- gatas    # um tema, cerca de 1 minuto
-npm run social -- all      # todos
+npm run social -- gatas    # one theme, about 1 minute
+npm run social -- all      # all of them
 ```
 
-Saem dois arquivos em `dist/gatas/`: `GATAS-CHRISTMAS-instagram.mp4` (1080 × 1350, sem som) e `GATAS-CHRISTMAS-instagram-capa.jpg`. O percurso da câmera fica em `themes/gatas/social.json`, explicado em [`docs/CRIAR-TEMA.md`](docs/CRIAR-TEMA.md#vídeo-para-instagram).
+Two files are written to `dist/gatas/`: `GATAS-CHRISTMAS-instagram.mp4` (1080 × 1350, no sound) and the cover, `GATAS-CHRISTMAS-instagram-capa.jpg`. The camera path is in `themes/gatas/social.json`, explained in [`docs/CRIAR-TEMA.md`](docs/CRIAR-TEMA.md#vídeo-para-instagram) (in Portuguese).
 
-## Vídeo em loop
+## Looping video
 
-Opcional, para quem prefere MP4. Requer Linux, macOS ou WSL com Python 3, g++ e FFmpeg.
+Optional, for those who prefer MP4. Requires Linux, macOS or WSL with Python 3, g++ and FFmpeg.
 
 ```sh
 python3 tools/video.py abissal 3840
 ```
 
-## Licença
+## License
 
-[MIT](LICENSE). Pode usar, modificar e distribuir, mantendo o aviso de autoria. As letras vêm da fonte DejaVu Sans Mono Bold, já convertida em `core/font.bin`, que segue a [licença da própria fonte](https://dejavu-fonts.github.io/License.html).
+[MIT](LICENSE). You may use, modify and distribute it, as long as you keep the copyright notice. The letters come from the DejaVu Sans Mono Bold font, already converted in `core/font.bin`, which follows [the font's own license](https://dejavu-fonts.github.io/License.html).
