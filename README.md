@@ -14,9 +14,11 @@ Cada ZIP serve para todos os tamanhos de tela da lista abaixo.
 
 ![Trenó de Natal](themes/treno/preview.jpg)
 
-O trenó do Papai Noel voa sobre uma vila com neve, puxado por renas que galopam, com a do nariz vermelho na frente. O cenário passa em camadas, e o que está longe anda mais devagar. Uma vez por minuto, o duende joga um presente, o trenó para em cima de uma casa sem fumaça e o Papai Noel pula, entra pela chaminé, volta e segue viagem. Na neve passam bonecos, uma criança fazendo anjo, duas em guerra de bola de neve e outras acenando.
+O trenó do Papai Noel passa voando sobre uma vila com neve, puxado por renas a galope, com a do nariz vermelho na frente. O cenário corre em sete camadas, e o que está perto passa mais rápido. A cada 8 segundos, o duende fica de pé e joga um presente por cima das renas: ele abre um paraquedas, desce e fica na neve. Lá embaixo passam bonecos de neve, uma criança fazendo anjo, duas em guerra de bola de neve e outras acenando.
 
-- Clique em **qualquer lugar** e o duende joga um presente até lá. Ele abre um paraquedas, desce e fica na neve. Se cair perto da guerra de bola de neve, as crianças comemoram.
+- Clique em **qualquer lugar** e o trenó para em cima da próxima casa. O duende joga um presente para o Papai Noel, que pula, entra pela chaminé, volta e segue viagem. Se a chaminé tinha fumaça, ela apaga antes de ele chegar.
+- Clique em **uma casa mais à frente** e ele vai nela.
+- Clique **de novo durante a visita** e o duende joga um presente naquele ponto.
 
 **[Baixar para o Lively (ZIP, 1 MB)](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/TRENO-DE-NATAL-Lively.zip)** · [Código do tema](themes/treno)
 

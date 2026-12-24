@@ -18,25 +18,25 @@ const SHEET={
 // top, half width), windows [x, y, half width, half height, round], door [x, colour]. Origin at the
 // middle of the threshold, y up.
 const HOUSES=[
- {n:0,half:118,wall:150,roof:122,side:62,chim:[-62,348,34],win:[[-68,66,27,30],[66,66,27,30],[0,186,24,26]],door:[0,[150,26,30]],garland:1},
+ {n:0,half:118,wall:150,roof:122,side:62,chim:[-62,348,37],win:[[-68,66,27,30],[66,66,27,30],[0,186,24,26]],door:[0,[150,26,30]],garland:1},
  {n:1,half:150,wall:138,roof:0,slab:112,side:0,chim:[46,350,42],win:[[-98,66,25,30],[98,66,25,30],[-72,184,20,22],[72,184,20,22]],door:[0,[26,104,58]],dormer:[-72,72],garland:1},
- {n:2,half:104,wall:132,roof:128,side:74,chim:[-56,336,31],win:[[-60,62,24,28],[2,172,23,23,1]],door:[34,[34,88,150]],garland:1},
+ {n:2,half:104,wall:132,roof:128,side:74,chim:[-56,336,36],win:[[-60,62,24,28],[2,172,23,23,1]],door:[34,[34,88,150]],garland:1},
  {n:3,half:132,wall:148,roof:128,side:44,chim:[56,350,42],win:[[-82,66,28,32],[82,66,28,32],[0,190,34,28]],door:[0,[160,28,32]],garland:1},
- {n:4,half:144,wall:128,roof:0,slab:120,side:0,chim:[-84,336,32],win:[[-30,62,26,30],[86,62,30,30],[20,178,22,22]],door:[-92,[150,80,30]],dormer:[20],garland:1}
+ {n:4,half:144,wall:128,roof:0,slab:120,side:0,chim:[-84,336,36],win:[[-30,62,26,30],[86,62,30,30],[20,178,22,22]],door:[-92,[150,80,30]],dormer:[20],garland:1}
 ];
 HOUSES.forEach((h,i)=>SHEET['house'+i]=[1,i*384,0,384,480,174,466,1]);
-// The world, in pixels. LOOP: how far the houses travel in one film. A layer whose speed is r covers
-// r*LOOP, which must be a multiple of its own length. Every length is a multiple of 120, so that
-// letters of 5, 6 and 8 pixels all fit.
-const LOOP=12960,NEARER=1.25,STREET=928,SNOW=984;
+// The world, in pixels. SPEED: how fast the houses pass, per second. LOOP: how far they go in one film.
+// A layer that covers "go" in a film must fit a whole number of times in it. Every length is a
+// multiple of 120, so that letters of 5, 6 and 8 pixels all fit.
+const SPEED=360,LOOP=SPEED*120,NEARER=4/3,STREET=930,SNOW=988,BIG=1.25;
 const LAYERS=[
- {name:'clouds',len:3840,wind:1},{name:'hills',len:1920,go:1920},{name:'wood',len:3840,go:3840},{name:'pines',len:6480,go:6480},{name:'street',len:LOOP,go:LOOP},{name:'near',len:LOOP*NEARER,go:LOOP*NEARER}
+ {name:'clouds',len:3840,go:3840},{name:'hills',len:1920,go:7680},{name:'wood',len:3840,go:15360},{name:'pines',len:6480,go:25920},{name:'street',len:14400,go:LOOP},{name:'near',len:19200,go:LOOP*NEARER},{name:'close',len:17280,go:103680}
 ];
-// The sleigh stops twice per film; halfway through each stop the ground has travelled this far.
-const HALF=60,SPEED=144,STOP=3384;
+// The team is drawn at this scale. Santa keeps it when he leaves the sleigh: houses are the big ones.
+const TEAM=.56;
 function layout(W){
  const pick=(a,b,c)=>W<2200?a:W<3000?b:c;
- const sleigh={x:pick(318,420,700),y:468},deer=pick(3,4,6),first=478,gap=pick(362,376,380);
- // Where the chimney waits for Santa, and where the children play during a stop.
- return {sleigh,deer,first,gap,chimney:sleigh.x+pick(316,322,330),play:pick(1330,1760,2560),moon:[pick(1374,1870,2543),104]}
+ const sleigh={x:pick(330,440,760),y:346},deer=pick(4,5,8),first=478*TEAM,gap=368*TEAM;
+ // chimney: where a house waits under the sleigh. drop: where the elf aims.
+ return {sleigh,deer,first,gap,chimney:sleigh.x+206,drop:pick([1230,1530],[1480,2020],[1800,2700]),moon:[pick(1610,2130,3120),112]}
 }
