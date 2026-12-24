@@ -55,7 +55,7 @@ Os pontos são `[x/W, y, z]` e a curva fecha sozinha. `route.at(time, atraso)` d
 
 ## Vídeo para Instagram
 
-Cada tema também vira um vídeo vertical de cerca de 19 segundos. Uma câmera passeia pela cena de 1920 px: abre de perto, com as letras grandes, visita os personagens e **termina com o wallpaper inteiro na tela**, de ponta a ponta, sobre fundo preto. O percurso fica em `themes/<id>/social.json`:
+Cada tema também vira um vídeo vertical de 19 a 25 segundos. Uma câmera passeia pela cena de 1920 px: abre de perto, com as letras grandes, visita os personagens e **termina com o wallpaper inteiro na tela**, de ponta a ponta, sobre fundo preto. O percurso fica em `themes/<id>/social.json`:
 
 ```json
 {

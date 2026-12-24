@@ -176,7 +176,7 @@ python3 -m http.server -d dist/site
 
 ## Vídeo para Instagram
 
-Cada tema gera um vídeo vertical de cerca de 19 segundos: a câmera começa bem perto das letras, passeia pela cena e termina com o wallpaper inteiro na tela. Requer Linux, macOS ou WSL com Node.js, Python 3, g++ e FFmpeg.
+Cada tema gera um vídeo vertical de 19 a 25 segundos: a câmera começa bem perto das letras, passeia pela cena e termina com o wallpaper inteiro na tela. Requer Linux, macOS ou WSL com Node.js, Python 3, g++ e FFmpeg.
 
 ```sh
 npm install
