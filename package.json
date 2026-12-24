@@ -12,6 +12,7 @@
     "pack": "node tools/pack.cjs",
     "gallery": "node tools/gallery.cjs",
     "still": "node tools/render.cjs",
+    "social": "python3 tools/social.py",
     "test": "node tools/test.cjs"
   },
   "dependencies": {

@@ -174,6 +174,18 @@ npm run gallery
 python3 -m http.server -d dist/site
 ```
 
+## Vídeo para Instagram
+
+Cada tema gera um vídeo vertical de cerca de 19 segundos: a câmera começa bem perto das letras, passeia pela cena e termina com o wallpaper inteiro na tela. Requer Linux, macOS ou WSL com Node.js, Python 3, g++ e FFmpeg.
+
+```sh
+npm install
+npm run social -- gatas    # um tema, cerca de 1 minuto
+npm run social -- all      # todos
+```
+
+Saem dois arquivos em `dist/gatas/`: `GATAS-CHRISTMAS-instagram.mp4` (1080 × 1350, sem som) e `GATAS-CHRISTMAS-instagram-capa.jpg`. O percurso da câmera fica em `themes/gatas/social.json`, explicado em [`docs/CRIAR-TEMA.md`](docs/CRIAR-TEMA.md#vídeo-para-instagram).
+
 ## Vídeo em loop
 
 Opcional, para quem prefere MP4. Requer Linux, macOS ou WSL com Python 3, g++ e FFmpeg.
