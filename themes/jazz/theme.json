@@ -1,0 +1,13 @@
+{
+  "name": "JAZZ-CLUB",
+  "title": "Jazz Club · Seaside",
+  "description": "Dusk at a seaside jazz club in ASCII: piano, drums, sax, double bass and guitar swing together while the audience nods along and slow waves roll in behind the glass.",
+  "hint": "Click anywhere and the audience starts to clap. Some of them stand up.",
+  "author": "Abissal",
+  "interactive": true,
+  "thumbAt": 9.0833,
+  "click": [
+    1650,
+    960
+  ]
+}

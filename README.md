@@ -10,6 +10,16 @@ Each scene combines 3D models, converted to characters on every frame, with a ba
 
 Each ZIP works on all the screen sizes [listed below](#resolutions).
 
+### Jazz Club · Seaside
+
+![Jazz Club · Seaside](themes/jazz/preview.jpg)
+
+A quintet plays at dusk in a round room by the sea. Everyone follows the same clock, a swing at 120 beats per minute over a 12-bar blues. The drummer keeps time on the hi-hat with the snare on two and four, plays a short fill in bar 6 and a long one in bar 12, and lands on the cymbals. The saxophonist dances from side to side, the bassist walks one note per beat, the guitarist strums, and the pianist's hands run along the keys. Most of the audience nods along, some have a drink, and slow waves roll in behind the glass.
+
+- Click **anywhere** and the audience starts to clap, from your click outwards, and some of them stand up. After a while they sit down again. Click again to keep it going.
+
+**[Download for Lively (ZIP, 1 MB)](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/JAZZ-CLUB-Lively.zip)** · [Theme code](themes/jazz)
+
 ### Christmas Sleigh
 
 ![Christmas Sleigh](themes/treno/preview.jpg)
@@ -115,6 +125,7 @@ There is a single engine, and each wallpaper is a folder. A new theme does not t
 ```text
 core/               engine: 3D meshes, light, routes, letter selection and page
 themes/
+  jazz/             jazz quintet by the sea
   treno/            Christmas sleigh
   gatas/            living room on Christmas night
   estadio/          football match
