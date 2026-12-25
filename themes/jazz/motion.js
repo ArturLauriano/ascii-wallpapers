@@ -452,9 +452,9 @@ function seaside(w){
  }
  return cells
 }
-// A plane far away crosses the sky once per film loop, climbing a little from left to right. Its trail
+// A plane far away crosses the sky once per film loop, from left to right and always at the same height. Its trail
 // stays where it was left, spreads and fades. Only sky cells take it, so it passes behind everything.
-const FLIGHT={from:3,to:92};
+const FLIGHT={from:3,to:71,y:260};
 const PLANE=[
  '.|\\.       ',
  '.8\\...... ',
@@ -465,11 +465,11 @@ const PLANE=[
 function flight(w){
  const {W,L,cw,ch,raw,shade,cols:C}=w,t=mod(w.tick,JOURNEY),T=.36*W,k=(t-FLIGHT.from)/(FLIGHT.to-FLIGHT.from);w.plane=null;
  if(k<0||k>1)return;
- const x=mix(L.left-50,W+T,k),line=X=>mix(300,204,(X-L.left)/(W-L.left)),sky=w.sky||(w.sky=w.sea.filter(s=>!s.water&&s.y<HORIZON-20)),tail=x-26;
- w.plane={x,y:line(x),trail:[]};
+ const x=mix(L.left-50,W+T,k),sky=w.sky||(w.sky=w.sea.filter(s=>!s.water&&s.y<HORIZON-20)),tail=x-26;
+ w.plane={x,y:FLIGHT.y,trail:[]};
  for(const s of sky){
   const d=tail-s.x;if(d<0||d>T)continue;const q=s.k*4;if(raw[q+3]!==6)continue;
-  const age=d/T,wide=5+13*age,dy=s.y-line(s.x)-7*age*sin(s.x*.017+2)*age;if(abs(dy)>1.8*wide)continue;
+  const age=d/T,wide=5+13*age,dy=s.y-FLIGHT.y-7*age*sin(s.x*.017+2)*age;if(abs(dy)>1.8*wide)continue;
   const e=pow(1-age,1.2)*exp(-((dy/wide)**2))*(.82+.18*s.n);
   if(e<.04)continue;
   raw[q]=clamp8(mix(raw[q],255,e));raw[q+1]=clamp8(mix(raw[q+1],216,e));raw[q+2]=clamp8(mix(raw[q+2],196,e));shade[s.k]=max(raw[q],raw[q+1],raw[q+2]);
