@@ -16,5 +16,14 @@ module.exports=({w,W,snap,assert})=>{
  assert(at(8)<.01&&at(9)<.01&&at(20)<.01&&at(21)<.01&&at(2.7)>.99&&at(14.7)>.99,'jazz: o saxofonista não está onde devia nas viradas');
  // The plane crosses the sky from left to right and is gone, trail included, when the film starts over.
  const plane=t=>{snap(t);return w.plane&&w.plane.x};
- assert(plane(10)<plane(30)&&plane(30)<plane(60)&&plane(0)===null&&plane(119)===null,'jazz: o avião não cruza o céu da esquerda para a direita')
+ assert(plane(10)<plane(30)&&plane(30)<plane(60)&&plane(0)===null&&plane(119)===null,'jazz: o avião não cruza o céu da esquerda para a direita');
+ // The foot on the hi-hat is up just before beat two and down on it.
+ const foot=t=>{snap(t);return w.hatFoot};
+ assert(foot(3.29)>.5&&foot(3.5)<.01,'jazz: o pé do chimbal não fecha no tempo dois');
+ // Whoever drinks has the rim of the glass on the lips.
+ let sips=0;for(let t=0;t<30;t+=.5){snap(t);for(const [rim,lips,u] of w.sips){sips++;assert(Math.hypot(rim[0]-lips[0],rim[1]-lips[1])<.03*u,'jazz: a taça não chega à boca')}}
+ assert(sips>0,'jazz: ninguém bebe vinho');
+ // The window posts stand in front of the plane.
+ snap(20);const at260=x=>Math.floor(260/w.ch)*w.cols+Math.floor(x/w.cw);
+ assert(w.L.posts.every(x=>!w.plane.clear(at260(x))),'jazz: o avião passa na frente das colunas da janela')
 };

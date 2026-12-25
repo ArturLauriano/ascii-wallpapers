@@ -48,7 +48,10 @@ function drums(w,c,B){
  INK.z=7000;
  const neck=g(lean*.75,.715+dy),sh=s=>g(s*.112+lean*.7,.672+dy+s*(r.y-l.y)*.04),jeans=[74,100,160],[pd]=since(SCORE.K,c),toe=.020*(1-exp(-pd*6)),shirt=stripes([232,224,214],[44,64,120],S.y,.030*u);
  limb(g(0,.30),g(0,.04),.012*u,.012*u,CHROME);for(const s of [-1,1])limb(g(0,.10),g(s*.10,.01),.008*u,.008*u,CHROME);blob(g(0,.300),.120*u,.032*u,0,[150,44,44]);
- for(const s of [-1,1]){const knee=[s*.262,.335+(s>0?toe*.6:.010*pulse(B/2))],foot=[s*.222,.045];limb(g(s*.050,.335),g(...knee),.052*u,.046*u,jeans);limb(g(...knee),g(...foot),.042*u,.030*u,jeans);limb(g(foot[0],.030),g(foot[0]+s*.020,.012),.022*u,.018*u,[230,226,220])}
+ // One foot works the bass drum pedal, hidden behind the drum. The other one closes the hi-hat on two
+ // and four and lets it open in between, for three bars out of four; then it rests on the pedal.
+ const shut=mod(c-1,2),ajar=mod(c-1,16)<12?smooth(.75,1.35,shut)*(1-smooth(1.75,2,shut)):0,step=.046*ajar,ankle=[-.388,.088+step];
+ for(const [hip,knee,foot] of [[.050,[.258,.335+.6*toe],[.060,.070]],[-.050,[-.292,.338+step*.75],ankle]]){limb(g(hip,.335),g(...knee),.052*u,.046*u,jeans);limb(g(...knee),g(...foot),.042*u,.030*u,jeans)}
  fill(soft([[-.085,.31],[-.100+lean*.4,.48],[-.135+lean*.7,.648+dy],[-.060+lean*.75,.716+dy],[.060+lean*.75,.716+dy],[.135+lean*.7,.648+dy],[.100+lean*.4,.48],[.085,.31]].map(p=>g(...p)),4),shirt,.8);
  limb(neck,g(lean,.77+dy),.030*u,.028*u,SKIN.fair.map(v=>v*.8));
  const nod=lean*.9+.05*sin(PI*B);
@@ -63,6 +66,7 @@ function drums(w,c,B){
  };
  const legs=(x,y,wide)=>{for(const s of [-1,0,1])limb(g(x,y),g(x+s*wide,.012+.012*!s),.0065*u,.0055*u,CHROME)};
  limb(g(KIT.hat[0],KIT.hat[1]+.05),g(KIT.hat[0],.10),.006*u,.007*u,CHROME);legs(KIT.hat[0],.12,.075);
+ limb(g(-.432,.018+step*.5),g(-.352,.018+step*.5),.010*u,.010*u,CHROME);limb(g(ankle[0],ankle[1]-.026),g(-.394,.036+step*1.15),.024*u,.027*u,[236,232,226]);
  limb(g(-.310,.775),g(-.300,.10),.006*u,.007*u,CHROME);legs(-.300,.12,.06);
  limb(g(.425,.760),g(.475,.10),.006*u,.007*u,CHROME);legs(.475,.12,.06);
  for(const s of [-1,0,1])limb(g(.390+s*.10,.32),g(.390+s*.115,.01),.007*u,.007*u,CHROME);
@@ -79,7 +83,7 @@ function drums(w,c,B){
  const cymbal=(at,rx,ry,tilt,over)=>{
   const [d,v]=since(SCORE.all[at],c),q=exp(-d*(at==='hat'?6:.75))*v,a=tilt+q*(at==='hat'?.04:.30)*sin(d*(at==='hat'?20:7.5)),[x,y]=KIT[at];
   if(over)blob(g(x,y-.026),rx*u,ry*u,a,BRASS,.8);
-  blob(g(x,y-.008*q),rx*u,ry*u,a,[255,200+40*q,96+110*q,1],.8);blob(g(x,y+.010),.022*u,.012*u,a,BRASS,.8);
+  blob(g(x,y-.008*q+(over?.014*ajar:0)),rx*u,ry*u,a,[255,200+40*q,96+110*q,1],.8);blob(g(x,y+.010),.022*u,.012*u,a,BRASS,.8);
  };
  // Two and four: the pedal closes the hi-hat.
  cymbal('hat',.098,.015,0,true);cymbal('crashL',.135,.020,.16);cymbal('crashR',.150,.022,-.14);
@@ -90,7 +94,7 @@ function drums(w,c,B){
   hand[1]=max(hand[1],.46);const H=g(...hand);arm(sh(s),H,u,s<0?1:-1,[214,206,204],SKIN.fair,1,.165,.150);
   const d=[t.x-hand[0],t.y-hand[1]],m=Math.hypot(...d)||1;limb(g(hand[0]-d[0]/m*.035,hand[1]-d[1]/m*.035),g(t.x,t.y+.006),.0085*u,.0072*u,[255,240,200]);blob(H,.023*u,.022*u,0,SKIN.fair)
  }
- w.sticks=[g(r.x,r.y+.006),g(l.x,l.y+.006)];
+ w.hatFoot=ajar;w.sticks=[g(r.x,r.y+.006),g(l.x,l.y+.006)];
  w.bang={k:crash,at:[g(...KIT.crashR),c>20&&c<30?null:g(...KIT.crashL)]}
 }
 
@@ -349,12 +353,12 @@ function chairFront(s){
  for(const [a,b] of [[[-.170,.458],[-.138,.385]],[[-.138,.385],[-.060,.332]],[[-.060,.332],[.144,.298]]])limb(g(...a),g(...b),.012*u,.012*u,VELVET.map(v=>v*1.4))
 }
 const WINE=[214,18,52,.5],GLASS=[196,196,214,.7];
-// A wine glass: thin bowl, and the wine filling most of it.
-function wineGlass(q){
+// A wine glass: thin bowl, and the wine filling most of it. While someone drinks, it runs to the near rim.
+function wineGlass(q,pour=0){
  const l=(a,b,r)=>limb(q(...a),q(...b),r,r,GLASS);
  l([-.022,0],[.022,0],1.6);l([0,0],[0,.040],1.4);
  fill(soft([[-.031,.098],[-.036,.066],[-.018,.040],[.018,.040],[.036,.066],[.031,.098]].map(p=>q(...p)),3),[72,60,76,.6],.7);
- fill(soft([[-.034,.080],[-.034,.062],[-.017,.042],[.017,.042],[.034,.062],[.034,.080]].map(p=>q(...p)),3),WINE,.5);l([-.031,.099],[.031,.099],1.4)
+ fill(soft([[-.034,.080+.020*pour],[-.034,.062],[-.017,.042],[.017,.042],[.034,.062-.004*pour],[.034,.080-.016*pour]].map(p=>q(...p)),3),WINE,.5);l([-.031,.099],[.031,.099],1.4)
 }
 // Green glass, dark wine up to the shoulder, cork, and a label that says what is inside.
 function bottle(g,x,y,k=1){
@@ -387,13 +391,14 @@ const warm=side=>side?setLight(side*.62,.52,.42,.38,.92,[196,122,74]):setLight(-
 function guest(w,s,i,B,show){
  const o=GUESTS[s.who],u=roomUnit(s.y),g=frame(s.x,s.y,u,s.side),{clap,up,beat}=show,e=hash(i,5),late=.05+.08*e;
  // Most follow the beat with the head, some every other beat, one or two only sway.
- const nod=o.nod===1?pulse(B-late,1.3):o.nod?pulse((B-late)/2,2.2):0,drift=o.nod?.3:1,sway=sin(PI*(B-late)/2)*drift;
+ // Whoever drinks keeps the head still meanwhile.
+ const sip=o.sip?window01(.02,.09,.16,.24,mod((B+i*37)/60,1))*(1-clap):0,nod=(o.nod===1?pulse(B-late,1.3):o.nod?pulse((B-late)/2,2.2):0)*(1-sip),drift=o.nod?.3:1,sway=sin(PI*(B-late)/2)*drift;
  const lean=.13*sin(PI*up),hx=mix(-.030,.105,up),hy=mix(.305,.515,up)+.006*sin(TAU*beat)*clap,sx=hx-.018+lean+.012*sway+.010*nod,sy=hy+.285-.006*nod;
  const sk=SKIN[o.skin],back=o.cloth.map(v=>v*.72);
  INK.z=s.y*10+2;
  // Hands: on the lap, around a glass, or clapping in front of the chest.
- const open=.5-.5*cos(TAU*beat),sip=o.sip?window01(.02,.09,.16,.24,mod((B+i*37)/60,1))*(1-clap):0,cx=sx+.185,cy=sy+.010+.030*up;
- const restN=[hx+.150,mix(.400,hy-.02,up)],restF=[hx+.190,mix(.385,hy-.02,up)],N=[mix(mix(restN[0],sx+.092,sip),cx-.012-.030*open,clap),mix(mix(restN[1],sy+.070,sip),cy-.050*open,clap)],F=[mix(restF[0],cx+.012+.026*open,clap),mix(restF[1],cy+.012+.050*open,clap)];
+ const open=.5-.5*cos(TAU*beat),cx=sx+.185,cy=sy+.010+.030*up;
+ const restN=[hx+.150,mix(.400,hy-.02,up)],restF=[hx+.190,mix(.385,hy-.02,up)],N=[mix(restN[0],cx-.012-.030*open,clap),mix(restN[1],cy-.050*open,clap)],F=[mix(restF[0],cx+.012+.026*open,clap),mix(restF[1],cy+.012+.050*open,clap)];
  leg(g(hx+.010,hy),g(mix(.255,.150,up),.045),u,-1*s.side,o.legs.map(v=>v*.7),.250,.250);
  limb(g(mix(.255,.150,up),.024),g(mix(.300,.200,up),.012),.020*u,.014*u,SHOE);
  arm(g(sx+.030,sy-.030),g(...F),u,s.side,back,sk.map(v=>v*.85),o.sleeve,.165,.150);
@@ -404,8 +409,15 @@ function guest(w,s,i,B,show){
  const hd=g.sub(sx+.020+.016*nod,sy+.136-.012*nod,-.05+.24*nod+.06*sway-.10*clap-.22*sip,1.14);
  limb(g(sx-.008,sy+.004),hd(-.012,-.050),.029*u,.027*u,sk.map(v=>v*.85));headSide(hd,{...o,swing:.030*sin(PI*(B-late-.3)/2),smile:clap>.3||o.nod===1&&e>.5});
  INK.z=s.y*10+8;
- const H=g(...N);arm(g(sx-.014,sy-.034),H,u,s.side,o.cloth.map(v=>v*1.1),sk,o.sleeve,.165,.150,1.06);
- if(o.sip&&clap<.5){const q=g.sub(N[0]+.016,N[1]-.006,-1.0*sip);wineGlass(q)}
+ // The glass travels from the lap to the lips: at the end its near rim rests on the mouth, tilted, and
+ // the hand holds the stem wherever the head goes.
+ let H=g(...N),glass=null;
+ if(o.sip&&clap<.5){
+  const tilt=-.42*smooth(.55,1,sip),rim=frame(0,0,u,s.side,tilt)(-.031,.099),lips=hd(.056,-.043),lap=g(N[0]+.016,N[1]-.006),at=[mix(lap[0],lips[0]-rim[0],sip),mix(lap[1],lips[1]-rim[1],sip)];
+  glass=frame(at[0],at[1],u,s.side,tilt);if(sip>.99)w.sips.push([glass(-.031,.099),hd(.050,-.038),u]);if(clap<=0||sip>0)H=glass(-.014,.012)
+ }
+ arm(g(sx-.014,sy-.034),H,u,s.side,o.cloth.map(v=>v*1.1),sk,o.sleeve,.165,.150,1.06);
+ if(glass)wineGlass(glass,smooth(.7,1,sip));
  if(clap>.3){blob(g(...F),.024*u,.028*u,0,sk);blob(H,.026*u,.029*u,0,sk.map(v=>v*1.12));if(clap>.8&&open<.12)w.claps.push([...g(cx+.01,cy+.02),u])}
 }
 // APPLAUSE. A click starts it: it spreads from the click across the room, some guests rise, and after
@@ -426,7 +438,7 @@ function applause(w,now){
 function pose(w,time,now){
  // time folds at 40 s, which is no whole number of choruses, so the band counts on the long clock.
  const {L}=w,beat=mod(now*TEMPO+OPENING,JOURNEY*TEMPO),c=mod(beat,CHORUS);
- INK.w=w;w.claps=[];w.marks=[];w.notes=[];
+ INK.w=w;w.claps=[];w.marks=[];w.notes=[];w.sips=[];
  if(!w.still){
   // Whatever never moves is painted once.
   w.lampAt=[];w.labels=[];warm(0);piano(w);microphone(w);L.tables.forEach(t=>tableSet(w,t));
@@ -463,10 +475,11 @@ const PLANE=[
  '  .//7.     '
 ];
 function flight(w){
- const {W,L,cw,ch,raw,shade,cols:C}=w,t=mod(w.tick,JOURNEY),T=.36*W,k=(t-FLIGHT.from)/(FLIGHT.to-FLIGHT.from);w.plane=null;
+ const {W,L,cw,ch,raw,shade,cols:C,rows:R}=w,t=mod(w.tick,JOURNEY),T=.36*W,k=(t-FLIGHT.from)/(FLIGHT.to-FLIGHT.from);w.plane=null;
  if(k<0||k>1)return;
- const x=mix(L.left-50,W+T,k),sky=w.sky||(w.sky=w.sea.filter(s=>!s.water&&s.y<HORIZON-20)),tail=x-26;
- w.plane={x,y:FLIGHT.y,trail:[]};
+ const x=mix(L.left-50,W+T,k),sky=w.sky||(w.sky=w.sea.filter(s=>!s.water&&s.y<HORIZON-20)),open=w.openSky||(w.openSky=sky.reduce((o,s)=>(o[s.k]=1,o),new Uint8Array(C*R))),tail=x-26;
+ // The window posts and the roof are no sky, so the plane is hidden while it is behind them.
+ w.plane={x,y:FLIGHT.y,trail:[],clear:k=>open[k]&&raw[k*4+3]===6};
  for(const s of sky){
   const d=tail-s.x;if(d<0||d>T)continue;const q=s.k*4;if(raw[q+3]!==6)continue;
   const age=d/T,wide=5+13*age,dy=s.y-FLIGHT.y-7*age*sin(s.x*.017+2)*age;if(abs(dy)>1.8*wide)continue;
@@ -501,14 +514,14 @@ function particles(w,put,a){
  // Water has its own letters, so the swell is drawn by the type itself.
  for(const s of sea){if(!s.water)continue;const v=crests[s.k];if(v<-8||raw[s.k*4+3]<5)continue;cells[s.k*4+3]=v>1?(s.n>.5?42:111):v>.50?(s.n>.3?126:115):v>.12?(s.n>.5?126:61):v>-.30?(s.n>.5?61:45):s.n>.5?45:58}
  if(w.plane){
-  const {x,y,trail}=w.plane,I=Math.round(x/cw)-5,J=Math.round(y/ch-.5)-2,blink=mod(w.tick,1)<.16;
+  const {x,y,trail,clear}=w.plane,I=Math.round(x/cw)-5,J=Math.round(y/ch-.5)-2,blink=mod(w.tick,1)<.16;
   for(let i=0;i<trail.length;i+=2)cells[trail[i]*4+3]=trail[i+1];
   PLANE.forEach((row,j)=>{for(let i=0;i<row.length;i++){
-   const X=I+i,Y=J+j,q=4*(Y*C+X);if(row[i]===' '||X<0||X>=C||Y<0||Y>=R||raw[q+3]!==6||y+j*ch>HORIZON)continue;
+   const X=I+i,Y=J+j,q=4*(Y*C+X);if(row[i]===' '||X<0||X>=C||!clear(Y*C+X))continue;
    if(row[i]==='.'){for(let c=0;c<3;c++)cells[q+c]*=.35;continue}
    const c=j===2?[255,238,222]:j<2?[236,226,232]:[206,190,206];cells[q]=c[0];cells[q+1]=c[1];cells[q+2]=c[2];cells[q+3]=row.charCodeAt(i)
   }});
-  const q=4*((J+3)*C+I+6);if(blink&&I+6>=0&&I+6<C&&raw[q+3]===6){cells[q]=255;cells[q+1]=60;cells[q+2]=48;cells[q+3]=42}
+  const q=4*((J+3)*C+I+6);if(blink&&I+6>=0&&I+6<C&&clear(q/4)){cells[q]=255;cells[q+1]=60;cells[q+2]=48;cells[q+3]=42}
  }
  for(const [x,y,z] of w.labels)for(let i=0;i<4;i++){const I=floor((x+i*cw)/cw),J=floor(y/ch);if(I<0||I>=C||J<0||J>=R)continue;const k=J*C+I;if(w.depth[4*C*J+2*I]>z+.05)continue;const q=k*4;cells[q]=255;cells[q+1]=236;cells[q+2]=200;cells[q+3]='WINE'.charCodeAt(i)}
  // Eyes are single letters, unless something passes in front of them.
