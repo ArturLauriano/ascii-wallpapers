@@ -31,7 +31,7 @@ npm run social -- <id>                    # vídeo de Instagram e capa em dist/<
 Para entregar o vídeo de Instagram de um tema que já existe, não mude nada no código:
 
 1. Confira `node`, `python3`, `g++` e `ffmpeg`. Em Debian ou Ubuntu, `apt-get install -y g++ ffmpeg`.
-2. Rode `npm install` e `npm run social -- <id>`. Os ids são as pastas de `themes/`: `abissal`, `canion`, `estadio`, `gatas`, `treno`, `xeque` e os temas novos.
+2. Rode `npm install` e `npm run social -- <id>`. Os ids são as pastas de `themes/`: `abissal`, `canion`, `estadio`, `gatas`, `jazz`, `treno`, `xeque` e os temas novos.
 3. Entregue `dist/<id>/<NOME>-instagram.mp4` e a capa `dist/<id>/<NOME>-instagram-capa.jpg`. O comando imprime o caminho.
 
 Não faça commit dos vídeos.
