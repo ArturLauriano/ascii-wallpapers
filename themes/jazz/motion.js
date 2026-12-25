@@ -227,8 +227,10 @@ function pianist(w,c,B){
  // Black keys keep their places; the pressed ones light up under the fingers.
  INK.z=7340;for(let i=0;i<14;i++)if(i%7!==2&&i%7!==6)limb(g(KEYS[0]+.020+i*.0235,.444),g(KEYS[0]+.020+i*.0235,.424),.0046*u,.0046*u,[34,24,30]);
  // Right hand plays the tune, left hand answers with chords off the beat.
- const spot=(k,hand)=>hand?.405+.120*(hash(k,3)-.35):.275+.045*(hash(floor(k/2),7)-.5),go=(hand,k,f)=>mix(spot(k-1,hand),spot(k,hand),smooth(0,.45,f));
+ // The tune repeats with the film loop (360 notes, 240 chords), so the hands do not jump where the beat starts over.
+ const spot=(k,hand)=>hand?.405+.120*(hash(mod(k,360),3)-.35):.275+.045*(hash(floor(mod(k,240)/2),7)-.5),go=(hand,k,f)=>mix(spot(k-1,hand),spot(k,hand),smooth(0,.45,f));
  const kl=floor(B-.667),fl=B-.667-kl,xr=go(1,n,f),xl=go(0,kl,fl),yr=.462+.030*sin(PI*sat((f-.05)/.95)),yl=.462+.050*pow(sin(PI*sat((fl-.12)/.88)),1.3);
+ w.keys=[g(xr,yr),g(xl,yl)];
  for(const [x,on] of [[xr,f<.4],[xl,fl<.35]])if(on)for(let i=0;i<3;i++)limb(g(x+i*.018,.438),g(x+i*.018,.410),.0075*u,.0075*u,[255,190,96]);
  const hand=(x,y,hit)=>{blob(g(x-.006,y+.010),.025*u,.018*u,.2,SK);for(let i=0;i<4;i++){const k=hit&&i%2===0?1:.45+.4*hash(i,n);limb(g(x+.002+i*.010,y+.008),g(x+.012+i*.012,y-.020-.006*k),.0072*u,.0066*u,SK.map(v=>v*1.1))}};
  INK.z=7400;
