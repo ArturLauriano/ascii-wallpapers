@@ -125,9 +125,12 @@ function saxman(w,c,B,joy){
   const k=smooth(.08,.92,f);return [mix(at(n-.5),at(n+1.5),k)+wide,.022+mix(.026,.050,1-still)*sin(PI*sat((f-.08)/.84)),1]
  };
  for(const s of [-1,1]){
-  const q=foot(s),a=g(q[0],q[1]),knee=mix(-here.v,-s,still),turn=mix(here.v*.034,s*.030,still);
-  leg(g(hx+s*.046,hy),g(q[0],q[1]+.025),u,knee,cream.map(v=>v*.80),.246,.240,1.06);
-  limb(g(q[0]-turn*.3,q[1]-.002),g(q[0]+turn,q[1]-.014),.022*u,.016*u,[196,96,48,.5]);if(q[1]<.03)w.cast(a[0],S.y+3,46,9,.6)
+  const q=foot(s),knee=mix(-here.v,-s,still),turn=mix(here.v*.034,s*.030,still);
+  leg(g(hx+s*.046,hy),g(q[0],q[1]+.034),u,knee,cream.map(v=>v*.80),.244,.236,1.06);
+  // White shoes under a dark sock, on a shadow that shrinks as the foot lifts: they have to stand out from the rug.
+  const toe=Math.max(-1,Math.min(1,turn/.015)),up=sat((q[1]-.022)/.05);w.cast(g(q[0]+toe*.020,0)[0],S.y+3,58*(1-.35*up),13,.95-.45*up);
+  limb(g(q[0],q[1]+.030),g(q[0],q[1]+.012),.021*u,.021*u,[26,22,34,.2]);
+  limb(g(q[0]-toe*.012,q[1]-.003),g(q[0]+toe*(.030+Math.abs(turn)),q[1]-.012),.0215*u,.0175*u,[255,250,240,.5])
  }
  // Cream suit, open over a dark shirt, with a red handkerchief. The hem swings a little late.
  const late=.018*sin(PI*B/2-1.1)-.030*here.v,P=(x,y)=>{const k=sat((y-.42)/.40);return g(mix(hx,sx,k)+x+(1-k)*late,mix(hy,sy,(y-.505)/.305))};
