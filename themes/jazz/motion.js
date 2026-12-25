@@ -7,7 +7,7 @@ const window01=(a,b,c,d,x)=>smooth(a,b,x)*(1-smooth(c,d,x));
 const pulse=(b,sharp=1.6)=>pow(.5+.5*cos(TAU*b),sharp);
 
 // DRUMS. Places of the kit in units from the middle of the drum set, seen from the audience.
-const KIT={hat:[-.405,.560],snare:[.240,.485],tom1:[-.120,.535],tom2:[.070,.535],floor:[.385,.420],crashL:[-.300,.880],crashR:[.420,.850]};
+const KIT={hat:[-.410,.515],snare:[.245,.440],tom1:[-.118,.470],tom2:[.070,.470],floor:[.390,.385],crashL:[-.310,.775],crashR:[.425,.760]};
 // Right hand: swing on the hi-hat. Left hand: snare on two and four, with a few soft notes in between.
 // Bar 6 ends in a short fill, bar 12 is a long one around the kit, and both land on the cymbals.
 const SCORE=(()=>{
@@ -39,19 +39,20 @@ function stick(list,c){
  const h=gap<1.2?pow(sin(PI*min(1,d/gap)),.75):d<.5?.55*sin(PI*d):gap-d>.6?.55:mix(.55,1.15,sin(PI*min(1,(.6-(gap-d))/.6)*.5))*(gap-d<.22?pow((gap-d)/.22,.8):1);
  return {x:mix(A[0],B[0],k),y:mix(A[1],B[1],k)+top*h,h:h*top,from:p.at,to:n.at}
 }
-const DRUMMER={skin:'fair',hair:'brown',cut:'waves',beard:true};
+const DRUMMER={skin:'fair',hair:'auburn',cut:'waves',hat:'cap',felt:[70,96,150]};
 function drums(w,c,B){
  const S=w.L.drums,g=frame(S.x,S.y,S.u),u=S.u,r=stick(SCORE.R,c),l=stick(SCORE.L,c);
  const big=window01(43.6,44.2,47.8,48,c),fillx=(r.x+l.x)/2,crash=min(...['crashL','crashR'].map(at=>since(SCORE.all[at],c)[0])),bang=exp(-crash*1.1);
- const work=max(big,window01(21.7,22.1,23.8,24,c)),bob=pulse(B),lean=.10*fillx*mix(.25,1.5,work)+.012*sin(PI*B),dy=.035-.014*bob+.022*bang;
- // The drummer sits behind the kit.
+ const work=max(big,window01(21.7,22.1,23.8,24,c)),bob=pulse(B),lean=.10*fillx*mix(.25,1.5,work)+.012*sin(PI*B),dy=-.014*bob+.022*bang;
+ // The drummer sits low behind the kit, on a round stool, with one knee on each side of the bass drum.
  INK.z=7000;
- const hip=g(0,.36),neck=g(.0+lean*.75,.845+dy),sh=s=>g(s*.112+lean*.7,.800+dy+s*(r.y-l.y)*.04),cloth=[92,88,118];
- fill(soft([[-.085,.36],[-.105+lean*.4,.58],[-.135+lean*.7,.775+dy],[-.060+lean*.75,.845+dy],[.060+lean*.75,.845+dy],[.135+lean*.7,.775+dy],[.105+lean*.4,.58],[.085,.36]].map(p=>g(...p)),4),cloth,.8);
- fill([g(-.030+lean*.75,.850+dy),g(.030+lean*.75,.850+dy),g(lean*.72,.760+dy)],SKIN.fair,.3);
- limb(neck,g(lean,.90+dy),.030*u,.028*u,SKIN.fair.map(v=>v*.8));
+ const neck=g(lean*.75,.715+dy),sh=s=>g(s*.112+lean*.7,.672+dy+s*(r.y-l.y)*.04),jeans=[74,100,160],[pd]=since(SCORE.K,c),toe=.020*(1-exp(-pd*6)),shirt=stripes([232,224,214],[44,64,120],S.y,.030*u);
+ limb(g(0,.30),g(0,.04),.012*u,.012*u,CHROME);for(const s of [-1,1])limb(g(0,.10),g(s*.10,.01),.008*u,.008*u,CHROME);blob(g(0,.300),.120*u,.032*u,0,[150,44,44]);
+ for(const s of [-1,1]){const knee=[s*.262,.335+(s>0?toe*.6:.010*pulse(B/2))],foot=[s*.222,.045];limb(g(s*.050,.335),g(...knee),.052*u,.046*u,jeans);limb(g(...knee),g(...foot),.042*u,.030*u,jeans);limb(g(foot[0],.030),g(foot[0]+s*.020,.012),.022*u,.018*u,[230,226,220])}
+ fill(soft([[-.085,.31],[-.100+lean*.4,.48],[-.135+lean*.7,.648+dy],[-.060+lean*.75,.716+dy],[.060+lean*.75,.716+dy],[.135+lean*.7,.648+dy],[.100+lean*.4,.48],[.085,.31]].map(p=>g(...p)),4),shirt,.8);
+ limb(neck,g(lean,.77+dy),.030*u,.028*u,SKIN.fair.map(v=>v*.8));
  const nod=lean*.9+.05*sin(PI*B);
- headFront(g.sub(lean*1.02,.962+dy-.012*bob,nod,HEAD),{...DRUMMER,look:sat(work)*Math.sign(fillx)+(work<.1?-.8:0),smile:bang>.25||work>.5,brow:bang*.010});
+ headFront(g.sub(lean*1.02,.828+dy-.012*bob,nod,HEAD),{...DRUMMER,shades:sin(PI*B/4+lean*6),look:sat(work)*Math.sign(fillx)+(work<.1?-.8:0),smile:bang>.25||work>.5,brow:bang*.010});
  // The kit.
  INK.z=7060;
  const drum=(at,rx,h,ry,col)=>{
@@ -62,17 +63,17 @@ function drums(w,c,B){
  };
  const legs=(x,y,wide)=>{for(const s of [-1,0,1])limb(g(x,y),g(x+s*wide,.012+.012*!s),.0065*u,.0055*u,CHROME)};
  limb(g(KIT.hat[0],KIT.hat[1]+.05),g(KIT.hat[0],.10),.006*u,.007*u,CHROME);legs(KIT.hat[0],.12,.075);
- limb(g(-.300,.880),g(-.245,.10),.006*u,.007*u,CHROME);legs(-.245,.12,.06);
- limb(g(.420,.850),g(.470,.10),.006*u,.007*u,CHROME);legs(.470,.12,.06);
- for(const s of [-1,0,1])limb(g(.385+s*.10,.36),g(.385+s*.115,.01),.007*u,.007*u,CHROME);
- limb(g(.235,.42),g(.235,.10),.007*u,.007*u,CHROME);legs(.235,.12,.08);
+ limb(g(-.310,.775),g(-.300,.10),.006*u,.007*u,CHROME);legs(-.300,.12,.06);
+ limb(g(.425,.760),g(.475,.10),.006*u,.007*u,CHROME);legs(.475,.12,.06);
+ for(const s of [-1,0,1])limb(g(.390+s*.10,.32),g(.390+s*.115,.01),.007*u,.007*u,CHROME);
+ limb(g(.245,.38),g(.245,.10),.007*u,.007*u,CHROME);legs(.245,.12,.07);
  const RED=[190,52,40,.5];
  drum('floor',.105,.155,.026,RED);drum('snare',.088,.070,.022,[216,210,214,.6]);
  // Bass drum: the head jumps with the pedal.
- const [kd,kv]=since(SCORE.K,c),kick=exp(-kd*5)*kv,R=.180;
- for(const s of [-1,1])limb(g(s*.16,.12),g(s*.245,.006),.008*u,.007*u,CHROME);
- blob(g(-.02,.190),(R+.018)*u,(R+.018)*u,0,RED,.9);blob(g(-.02,.190),(R+.002)*u,(R+.002)*u,0,CHROME,.5);
- blob(g(-.02,.190),(R-.014)*u*(1+.02*kick),(R-.014)*u*(1+.02*kick),0,[164+80*kick,128+70*kick,96+60*kick],.45);blob(g(-.02,.190),.070*u,.070*u,0,[116+60*kick,74+50*kick,52+40*kick],.2);
+ const [kd,kv]=since(SCORE.K,c),kick=exp(-kd*5)*kv,R=.162;
+ for(const s of [-1,1])limb(g(s*.13,.10),g(s*.205,.006),.008*u,.007*u,CHROME);
+ blob(g(-.02,.172),(R+.018)*u,(R+.018)*u,0,RED,.9);blob(g(-.02,.172),(R+.002)*u,(R+.002)*u,0,CHROME,.5);
+ blob(g(-.02,.172),(R-.014)*u*(1+.02*kick),(R-.014)*u*(1+.02*kick),0,[164+80*kick,128+70*kick,96+60*kick],.45);blob(g(-.02,.172),.070*u,.070*u,0,[116+60*kick,74+50*kick,52+40*kick],.2);
  drum('tom1',.088,.105,.022,RED);drum('tom2',.088,.105,.022,RED);
  // Cymbals swing after each stroke.
  const cymbal=(at,rx,ry,tilt,over)=>{
@@ -86,52 +87,80 @@ function drums(w,c,B){
  INK.z=7100;
  for(const [s,t] of [[-1,r],[1,l]]){
   const far=t.x*s<0?1:0,in0=s<0?mix(.165,-.12,smooth(-.36,.10,t.x)):mix(-.15,.13,smooth(.36,-.10,t.x)),hand=[t.x+in0,t.y+.030-t.h*.45+.02*far];
-  hand[1]=max(hand[1],.52);const H=g(...hand);arm(sh(s),H,u,s<0?1:-1,cloth,SKIN.fair,1,.165,.150);
+  hand[1]=max(hand[1],.46);const H=g(...hand);arm(sh(s),H,u,s<0?1:-1,[214,206,204],SKIN.fair,1,.165,.150);
   const d=[t.x-hand[0],t.y-hand[1]],m=Math.hypot(...d)||1;limb(g(hand[0]-d[0]/m*.035,hand[1]-d[1]/m*.035),g(t.x,t.y+.006),.0085*u,.0072*u,[255,240,200]);blob(H,.023*u,.022*u,0,SKIN.fair)
  }
  w.sticks=[g(r.x,r.y+.006),g(l.x,l.y+.006)];
  w.bang={k:crash,at:[g(...KIT.crashR),c>20&&c<30?null:g(...KIT.crashL)]}
 }
 
-// SAXOPHONE. The horn is a frame that hangs from the mouth; both hands follow its keys.
+// SAXOPHONE. He strolls across the front of the stage: a spell at the microphone, a slow walk to the
+// piano, a spell there, and back. He is never in front of the drums while they play a fill.
 const SAXMAN={skin:'deep',hair:'black',cut:'afro',beard:true,eye:0};
+const STROLL=[[0,0],[4,0],[14,1],[25,1],[35,0],[48,0]];
+function strollAt(b){
+ const c=mod(b,CHORUS);let i=0;while(i<STROLL.length-2&&c>=STROLL[i+1][0])i++;
+ const [t0,a]=STROLL[i],[t1,z]=STROLL[i+1],T=t1-t0,u=c-t0,e=1.2;
+ // Even pace, with soft start and stop.
+ const k=u<e?u*u/(2*e):u>T-e?T-e-(T-u)*(T-u)/(2*e):u-e/2;return {k:mix(a,z,k/(T-e)),v:a===z?0:Math.sign(a-z)*min(1,u/e,(T-u)/e)}
+}
+// Everything that depends on the moment and not on the brush, so that the symbols that leave the
+// bell know where it was when they were born.
+function saxPose(w,B,joy){
+ const S=w.L.sax,u=S.u,c=mod(B,CHORUS),span=w.L.sax.x-w.L.saxEnd,here=strollAt(B),go=abs(here.v),still=1-go;
+ // Phrases of four bars, a breath at the end of each, and a high note held over bars 10 and 11.
+ const p=mod(c,16),rest=window01(14.6,15.0,15.5,15.95,p),high=window01(35.6,36.6,40.6,42,c),low=window01(18,19,20.6,21.6,c);
+ const way=sin(PI*B/2),sway=(.050+.012*joy)*Math.sign(way)*pow(abs(way),.75)*mix(.35,1,still),dip=.020*pulse(B)*(1+.5*low)+.030*low-.012*high,twist=.10*sin(PI*B/2-.5);
+ const x=S.x-span*here.k,g=frame(x,S.y,u),hx=sway,hy=.505-dip,lean=sway*.35-.035*high+.02*low+.030*here.v,sx=hx+lean*1.2-.010*sin(PI*B/2+.6),sy=hy+.305+.012*high;
+ const tilt=twist*.6+sway*.8-.20*high+.05*rest+.05*here.v,hd=g.sub(sx+.004,sy+.130,tilt,HEAD),mouth=hd(.008,-.045),a=.30+.16*sin(PI*B/2-.7)+.42*high-.10*low+.06*pulse(B)-.10*rest;
+ return {g,hx,hy,sx,sy,hd,high,rest,here,still,span,gx:frame(mouth[0],mouth[1]+rest*.020*u,u*1.08,1,a),way}
+}
 function saxman(w,c,B,joy){
- const S=w.L.sax,u=S.u;
- // Phrases of four bars, a breath at the end of each, and a high note held over bars 9 and 10.
- const p=mod(c,16),rest=window01(14.6,15.0,15.5,15.95,p),high=window01(33.5,34.6,38.6,40,c),low=window01(20,21,22.4,23.4,c);
- // He steps from side to side, two beats each way, and bends the knees on every beat.
- const way=sin(PI*B/2),sway=(.050+.012*joy)*Math.sign(way)*pow(abs(way),.75),dip=.020*pulse(B)*(1+.5*low)+.030*low-.012*high,twist=.10*sin(PI*B/2-.5);
- const g=frame(S.x,S.y,u),cream=[214,190,158],shirt=[60,52,62],dark=[84,76,98],D=[160,130,100];
- const hx=sway,hy=.505-dip,lean=sway*.35-.035*high+.02*low,sx=hx+lean*1.2-.010*sin(PI*B/2+.6),sy=hy+.305+.012*high;
- INK.z=7920;
- // The free foot leaves the floor and comes back with a tap.
- const step=s=>{const k=max(0,-s*sin(PI*B/2+.35)),m=pow(k,1.5);return [s*(.088-.030*m),.022+.030*m*(.4+.6*abs(sin(PI*B)))]};
- for(const s of [-1,1]){const f=step(s),a=g(f[0],f[1]);leg(g(hx+s*.046,hy),g(f[0],f[1]+.025),u,s<0?1:-1,dark,.246,.240,1.06);limb(g(f[0]-s*.006,f[1]-.002),g(f[0]+s*.030,f[1]-.014),.022*u,.016*u,SHOE);if(f[1]<.03)w.cast(a[0],S.y+3,46,9,.6)}
- // Jacket, open over a dark shirt. Its hem swings a little late.
- const late=.018*sin(PI*B/2-1.1),P=(x,y)=>{const k=sat((y-.42)/.40);return g(mix(hx,sx,k)+x+(1-k)*late,mix(hy,sy,(y-.505)/.305))};
+ const {g,hx,hy,sx,sy,hd,high,here,still,span,gx}=saxPose(w,B,joy),S=w.L.sax,u=S.u,cream=[220,196,162],shirt=[52,44,54],D=[160,130,100],n=floor(B),f=B-n;
+ INK.z=7920;w.strolls=here.k;
+ // One foot rests on the floor while the other goes ahead, one step per beat. In place it only taps.
+ const foot=s=>{
+  const rests=mod(n,2)===(s<0?0:1),at=b=>-span*(strollAt(b).k-here.k)/u,wide=s*mix(.050,.088,still);
+  if(rests)return [at(n+.5)+wide,.022,0];
+  const k=smooth(.08,.92,f);return [mix(at(n-.5),at(n+1.5),k)+wide,.022+mix(.026,.050,1-still)*sin(PI*sat((f-.08)/.84)),1]
+ };
+ for(const s of [-1,1]){
+  const q=foot(s),a=g(q[0],q[1]),knee=mix(-here.v,-s,still),turn=mix(here.v*.034,s*.030,still);
+  leg(g(hx+s*.046,hy),g(q[0],q[1]+.025),u,knee,cream.map(v=>v*.80),.246,.240,1.06);
+  limb(g(q[0]-turn*.3,q[1]-.002),g(q[0]+turn,q[1]-.014),.022*u,.016*u,[196,96,48,.5]);if(q[1]<.03)w.cast(a[0],S.y+3,46,9,.6)
+ }
+ // Cream suit, open over a dark shirt, with a red handkerchief. The hem swings a little late.
+ const late=.018*sin(PI*B/2-1.1)-.030*here.v,P=(x,y)=>{const k=sat((y-.42)/.40);return g(mix(hx,sx,k)+x+(1-k)*late,mix(hy,sy,(y-.505)/.305))};
  fill(soft([[-.090,.42],[-.092,.56],[-.112,.68],[-.140,.785],[-.060,.838],[.060,.838],[.140,.785],[.112,.68],[.092,.56],[.090,.42]].map(q=>P(...q)),4),cream,.85);
  fill([[-.040,.836],[.040,.836],[.034,.62],[.040,.44],[-.022,.44],[-.024,.62]].map(q=>P(...q)),shirt,.4);
  fill([[-.024,.838],[.024,.838],[.0,.745]].map(q=>P(...q)),SKIN.deep,.3);
  for(const s of [-1,1])fill([[s*.040,.842],[s*.070,.812],[s*.030,.640],[s*.020,.720]].map(q=>P(...q)),D,.3);
+ fill([[.066,.742],[.100,.750],[.092,.708],[.072,.706]].map(q=>P(...q)),[232,44,52],.3);
  limb(P(-.082,.43),P(-.026,.43),.006*u,.006*u,D);limb(P(.040,.43),P(.084,.43),.006*u,.006*u,D);
- const tilt=twist*.6+sway*.8-.20*high+.05*rest,hd=g.sub(sx+.004,sy+.130,tilt,HEAD);
  limb(P(0,.83),hd(0,-.05),.032*u,.030*u,SKIN.deep.map(v=>v*.8));
- headFront(hd,{...SAXMAN,brow:.006+.010*high,look:.5,mouth:true});
+ headFront(hd,{...SAXMAN,shades:sin(PI*B/4+1.6),brow:.006+.010*high,look:mix(here.v*1.1,.5,still),mouth:true});
  // Strap and horn. It rises on the high note.
- const mouth=hd(.008,-.045),a=.30+.16*sin(PI*B/2-.7)+.42*high-.10*low+.06*pulse(B)-.10*rest,gx=frame(mouth[0],mouth[1]+rest*.020*u,u,1,a);
  limb(P(-.045,.835),gx(.040,-.150),.0045*u,.0045*u,[40,30,36]);limb(P(.045,.835),gx(.040,-.150),.0045*u,.0045*u,[40,30,36]);
- const upper=gx(.052,-.150),lower=gx(.034,-.305),press=i=>.5+.5*Math.sign(hash(floor(B*3),i)-.45);
+ const upper=gx(.052,-.150),lower=gx(.034,-.305),press=i=>.5+.5*Math.sign(hash(floor(B*3),i)-.45),U=gx.u;
  arm(g(sx+.122,sy-.022),upper,u,-1,cream,SKIN.deep,2,.168,.152,1.12);
- tubing(gx,[[0,0,.007],[.030,.014,.008],[.056,.004,.010],[.064,-.040,.013]],GOLD,4);
- tubing(gx,[[.064,-.045,.028],[.052,-.160,.034],[.036,-.300,.039],[.030,-.385,.042],[.050,-.436,.045],[.092,-.440,.047],[.122,-.390,.050],[.140,-.300,.060]],[20,10,8],3);
- tubing(gx,[[.064,-.045,.015],[.052,-.160,.020],[.036,-.300,.025],[.030,-.385,.028],[.050,-.436,.031],[.092,-.440,.033],[.122,-.390,.036],[.138,-.310,.044]],GOLD,4);
- blob(gx(.146,-.268),.062*u,.030*u,gx.a+.12,GOLD,.8);blob(gx(.147,-.262),.050*u,.019*u,gx.a+.12,[92,44,20],.4);
- for(let i=0;i<8;i++){const y=-.090-i*.042;blob(gx(.060+.012*(i%2)-(i>3?.008:0)-i*.0018,y),.0105*u,.0105*u,0,press(i)>.5?[255,250,226]:[176,112,40],.4)}
+ // Mouthpiece and cork, neck, dark outline, body.
+ tubing(gx,[[.020,.012,.010],[.056,.006,.011],[.064,-.040,.014]],GOLD,4);limb(gx(-.004,-.002),gx(.018,.011),.0095*U,.0100*U,[30,24,30,.8]);limb(gx(.018,.011),gx(.024,.012),.0125*U,.0125*U,[196,140,90]);
+ tubing(gx,[[.064,-.045,.028],[.052,-.160,.034],[.036,-.300,.039],[.030,-.385,.042],[.050,-.436,.045],[.092,-.440,.047],[.122,-.390,.050],[.142,-.300,.064]],[20,10,8],3);
+ tubing(gx,[[.064,-.045,.015],[.052,-.160,.020],[.036,-.300,.025],[.030,-.385,.029],[.050,-.438,.033],[.094,-.442,.036],[.124,-.390,.040],[.142,-.305,.050]],GOLD,5);
+ // A band where the bow joins the body, a brace to the bell, and light running down the tube.
+ limb(gx(.004,-.372),gx(.060,-.380),.006*U,.006*U,[255,236,170]);limb(gx(.086,-.405),gx(.158,-.372),.006*U,.006*U,[255,236,170]);limb(gx(.054,-.300),gx(.112,-.315),.006*U,.006*U,[214,130,40]);
+ limb(gx(.056,-.070),gx(.026,-.300),.0045*U,.0055*U,[255,246,196]);
+ // Open bell: bright rim, dark throat, an engraved flower.
+ blob(gx(.150,-.262),.072*U,.036*U,gx.a+.12,[255,214,110,1],.8);blob(gx(.151,-.255),.056*U,.023*U,gx.a+.12,[64,28,12],.4);
+ for(const [x,y] of [[.128,-.345],[.142,-.330],[.142,-.358],[.156,-.344]])blob(gx(x,y),.0055*U,.0055*U,0,[150,84,24]);
+ // Rods with pearl keys on the front, and two big pads on the side.
+ limb(gx(.074,-.085),gx(.058,-.345),.0036*U,.0036*U,[196,200,206,.6]);
+ for(let i=0;i<8;i++){const y=-.086-i*.036;blob(gx(.062+.010*(i%2)-(i>3?.008:0)-i*.0018,y),.0110*U,.0110*U,0,press(i)>.5?[255,252,236]:[186,120,48],.4)}
+ for(const y of [-.352,-.392])blob(gx(.012+(y<-.36?.012:0),y),.0170*U,.0150*U,0,[255,226,140,.8],.5);
  // Fingers ride up and down on the keys.
- const fing=(q,o,s)=>{for(let i=0;i<3;i++){const k=press(o+i);limb(q(s*.030,.020-i*.020),q(s*(.004-.006*k),.022-i*.022),.0085*u,.0075*u,SKIN.deep.map(v=>v*(1.05+.15*k)))}};
+ const fing=(q,o,s)=>{for(let i=0;i<3;i++){const k=press(o+i);limb(q(s*.030,.020-i*.020),q(s*(.004-.006*k),.022-i*.022),.0085*u,.0075*u,SKIN.deep.map(v=>v*(1.15+.15*k)))}};
  blob(upper,.026*u,.028*u,0,SKIN.deep);fing((x,y)=>gx(.052+x,-.150+y),0,1);
- arm(g(sx-.122,sy-.022),lower,u,1,cream,SKIN.deep,2,.168,.156,1.12);fing((x,y)=>gx(.036+x,-.305+y),4,-1);
- w.bell=gx(.150,-.250)
+ arm(g(sx-.122,sy-.022),lower,u,1,cream,SKIN.deep,2,.168,.156,1.12);fing((x,y)=>gx(.036+x,-.305+y),4,-1)
 }
 function microphone(w){
  const S=w.L.mic,u=S.u,g=frame(S.x,S.y,u);INK.z=8000;
@@ -143,16 +172,16 @@ function microphone(w){
 // DOUBLE BASS. A walking line: one note per beat, the left hand looks for it along the neck.
 const WALK=[.96,.90,.84,.93,.99,.88,.80,.91,.84,.78,.89,1.0,.95,.87,.79,.90];
 const BASSIST={skin:'deep',hair:'black',cut:'bun',beard:true,eye:0};
+const KNIT=[176,44,72],TWEED=[150,128,104];
 function bassist(w,c,B){
  const S=w.L.bass,u=S.u,n=floor(B),f=B-n,way=sin(PI*B/2),sway=.022*way,dip=.012*pulse(B),pull=exp(-f*4.5);
- const g=frame(S.x,S.y,u),b=g.sub(.075,.045,.085+.030*way,1.02),dark=[78,72,96],px=-.105;
+ const g=frame(S.x,S.y,u),b=g.sub(.075,.045,.085+.030*way,1.02),px=-.105;
  INK.z=7280;
  const hx=px+sway*.6,hy=.500-dip,sx=px+.012+sway*1.5,sy=.805-dip;
- leg(g(hx-.045,hy),g(-.170,.045),u,1,dark);leg(g(hx+.045,hy),g(-.030,.045),u,-1,dark);
+ leg(g(hx-.045,hy),g(-.170,.045),u,1,TWEED);leg(g(hx+.045,hy),g(-.030,.045),u,-1,TWEED);
  for(const x of [-.176,-.024])limb(g(x-.006,.022),g(x+(x<-.1?-.030:.026),.010),.021*u,.016*u,SHOE);
- fill(soft([[hx-.080,hy-.02],[mix(hx,sx,.5)-.090,.65-dip],[sx-.132,sy-.022],[sx-.055,sy+.035],[sx+.055,sy+.035],[sx+.132,sy-.022],[mix(hx,sx,.5)+.090,.65-dip],[hx+.080,hy-.02]].map(p=>g(...p)),4),dark,.85);
- fill([g(sx-.026,sy+.036),g(sx+.026,sy+.036),g(sx,sy-.050)],SKIN.deep,.3);
- const hd=g.sub(sx+.010,sy+.134-.010*pulse(B),.12+.10*way+.05*pulse(B),HEAD);limb(g(sx,sy+.02),hd(0,-.05),.031*u,.028*u,SKIN.deep.map(v=>v*.8));
+ fill(soft([[hx-.080,hy-.02],[mix(hx,sx,.5)-.090,.65-dip],[sx-.132,sy-.022],[sx-.055,sy+.035],[sx+.055,sy+.035],[sx+.132,sy-.022],[mix(hx,sx,.5)+.090,.65-dip],[hx+.080,hy-.02]].map(p=>g(...p)),4),KNIT,.85);
+ const hd=g.sub(sx+.010,sy+.134-.010*pulse(B),.12+.10*way+.05*pulse(B),HEAD);limb(g(sx,sy+.02),hd(0,-.05),.031*u,.028*u,SKIN.deep.map(v=>v*.8));limb(g(sx-.030,sy+.040),g(sx+.030,sy+.040),.020*u,.020*u,KNIT.map(v=>v*1.2));
  headFront(hd,{...BASSIST,look:.7,brow:.004,smile:c>36&&c<42});
  // The bass: body, waist, neck, scroll and strings.
  const O=[[0,.080],[.110,.092],[.180,.165],[.186,.250],[.140,.335],[.112,.395],[.124,.455],[.142,.525],[.112,.600],[.036,.640]];
@@ -166,28 +195,30 @@ function bassist(w,c,B){
  // The plucked string shakes.
  for(const s of [-1,1]){const q=(s<0?pull:0)*.012*sin(f*60);const m=b(s*.009+q,.560);limb(b(s*.012,.350),m,1,1,[255,236,200]);limb(m,b(s*.007,.985),1,1,[230,206,170])}
  const at=mix(WALK[(n+15)%16],WALK[n%16],smooth(-.35,.10,f)),next=mix(at,WALK[(n+1)%16],smooth(.62,1,f)),L=b(.012,next+.004*sin(B*TAU*3)*(1-pull)),R=b(-.030+.040*pull-.022*smooth(.55,.95,f),.520-.022*pull);
- arm(g(sx+.115,sy-.018),L,u,1,dark,SKIN.deep,1,.172,.160);
+ arm(g(sx+.115,sy-.018),L,u,1,KNIT,SKIN.deep,1,.172,.160);
  for(let i=0;i<3;i++)limb(b(.020,next+.022-i*.020),b(-.020,next+.026-i*.020),.0085*u,.0075*u,SKIN.deep.map(v=>v*1.12));
- arm(g(sx-.115,sy-.018),R,u,1,dark,SKIN.deep,1,.172,.156);for(let i=0;i<2;i++)limb(R,b(.012+.030*pull-i*.004,.505-.030*pull-i*.022),.010*u,.008*u,SKIN.deep.map(v=>v*1.12))
+ arm(g(sx-.115,sy-.018),R,u,1,KNIT,SKIN.deep,1,.172,.156);for(let i=0;i<2;i++)limb(R,b(.012+.030*pull-i*.004,.505-.030*pull-i*.022),.010*u,.008*u,SKIN.deep.map(v=>v*1.12))
 }
 
 // GUITAR. Four strokes to the bar and a new chord every two beats.
 const CHORDS=[.330,.400,.300,.365,.430,.345];
-const GUITARIST={skin:'olive',hair:'black',cut:'waves',beard:true};
+const GUITARIST={skin:'olive',hair:'black',cut:'waves',beard:true,hat:'fedora',felt:[150,112,78],band:[60,30,30]};
 function guitarist(w,c,B){
- const S=w.L.guitar,u=S.u,g=frame(S.x,S.y,u),f=B-floor(B),way=sin(PI*B/2+.8),bob=pulse(B),dark=[80,74,100],wood=[120,62,34];
+ const S=w.L.guitar,u=S.u,g=frame(S.x,S.y,u),f=B-floor(B),way=sin(PI*B/2+.8),bob=pulse(B),dark=[86,80,108],WHITE=[220,212,208],wood=[120,62,34];
  INK.z=7620;
  for(const [x,y] of [[-.125,.0],[.125,.0],[-.075,.045],[.085,.045]])limb(g(x*.82,.300),g(x,y),.012*u,.010*u,wood);limb(g(-.115,.16),g(.115,.16),.007*u,.007*u,wood);fill([g(-.125,.325),g(.125,.325),g(.118,.285),g(-.118,.285)],[150,80,44],.4);
  const lx=.022*way,sx=-.010+lx,sy=.645-.008*bob,tap=.026*(1-bob);
  // One foot keeps time.
  INK.z=7630;
  leg(g(.045,.350),g(.165,.045),u,-1,dark,.235,.250);limb(g(.165,.022),g(.196,.010),.021*u,.015*u,SHOE);
- fill(soft([[-.090,.315],[-.092+lx*.5,.48],[sx-.132,sy-.022],[sx-.055,sy+.034],[sx+.055,sy+.034],[sx+.132,sy-.022],[.092+lx*.5,.48],[.090,.315]].map(p=>g(...p)),4),dark,.85);
- fill([g(sx-.028,sy+.036),g(sx+.028,sy+.036),g(sx-.004,sy-.060)],SKIN.olive,.3);
+ fill(soft([[-.090,.315],[-.092+lx*.5,.48],[sx-.132,sy-.022],[sx-.055,sy+.034],[sx+.055,sy+.034],[sx+.132,sy-.022],[.092+lx*.5,.48],[.090,.315]].map(p=>g(...p)),4),WHITE,.85);
+ fill([g(sx-.028,sy+.036),g(sx+.028,sy+.036),g(sx-.004,sy-.040)],SKIN.olive,.3);
+ for(const s of [-1,1])fill([[sx+s*.040,sy+.034],[sx+s*.092,sy+.006],[.094*s+lx*.5,.48],[.090*s,.32],[.012*s,.32],[sx+s*.012,sy-.105]].map(p=>g(...p)),[66,112,86],.5);
+ fill([g(sx-.004,sy-.030),g(sx+.016,sy-.056),g(sx,sy-.150),g(sx-.018,sy-.056)],[200,60,50],.3);
  leg(g(-.045,.350),g(-.120,.045),u,1,dark,.235,.250);limb(g(-.120,.024),g(-.158,.010+tap),.021*u,.015*u,SHOE);
  const hd=g.sub(sx-.012,sy+.130-.010*bob,-.12+.07*way-.06*bob,HEAD);limb(g(sx,sy+.02),hd(0,-.05),.031*u,.028*u,SKIN.olive.map(v=>v*.8));headFront(hd,{...GUITARIST,look:-.9,smile:c>8&&c<16,eye:c>30&&c<44?0:1});
  const q=g.sub(-.015+lx*.7,.435,-.24+.035*way,1.16),n=floor(B/2),at=mix(CHORDS[(n+5)%6],CHORDS[n%6],smooth(0,.22,B/2-n)),L=q(at,.012),down=f<.5,str=mix(.050,-.052,smooth(.0,.22,f))*1+smooth(.5,.95,f)*.102;
- arm(g(sx+.115,sy-.020),q(at,-.026),u,1,dark,SKIN.olive,1,.172,.160);
+ arm(g(sx+.115,sy-.020),q(at,-.026),u,1,WHITE,SKIN.olive,1,.172,.160);
  const O=[[-.150,0],[-.136,.080],[-.075,.112],[-.015,.086],[.040,.080],[.092,.076],[.112,.036],[.104,-.020],[.098,-.066],[.040,-.090],[-.015,-.094],[-.075,-.118],[-.138,-.084]];
  fill(soft(O.map(p=>q(...p)),4),[104,42,16],.7);const o=q(-.030,0);
  fill(soft(O.map(([x,y])=>q((x+.02)*.88-.02,y*.86)),4),(x,y)=>{const k=sat(1-Math.hypot(x-o[0],y-o[1])/(.135*u));return [mix(176,255,k),mix(72,182,k),mix(22,64,k),.5]},.6);
@@ -195,11 +226,11 @@ function guitarist(w,c,B){
  limb(q(.070,.004),q(.455,.012),.015*u,.0125*u,[170,96,54]);limb(q(.455,.012),q(.525,.020),.020*u,.022*u,[120,72,50,.5]);for(let i=0;i<3;i++)for(const s of [-1,1])limb(q(.468+i*.022,.016+s*.018),q(.470+i*.022,.016+s*.034),.005*u,.006*u,CHROME);
  limb(q(-.090,.002),q(-.082,.030),.006*u,.006*u,BRASS);limb(q(-.090,.002),q(-.085,-.026),.006*u,.006*u,BRASS);limb(q(-.080,.004),q(.460,.014),1,1,[255,240,210]);
  for(let i=0;i<3;i++)limb(q(at-.018+i*.019,-.022),q(at-.012+i*.019,.014+.004*(i%2)),.0085*u,.0075*u,SKIN.olive.map(v=>v*1.1));
- const R=q(.010,str+.006);arm(g(sx-.115,sy-.020),R,u,1,dark,SKIN.olive,1,.170,.158);limb(R,q(.030,str-.018),.010*u,.008*u,SKIN.olive.map(v=>v*1.1))
+ const R=q(.010,str+.006);arm(g(sx-.115,sy-.020),R,u,1,WHITE,SKIN.olive,1,.170,.158);limb(R,q(.030,str-.018),.010*u,.008*u,SKIN.olive.map(v=>v*1.1))
 }
 
 // PIANO. The piano itself never moves and is painted once; the pianist's hands run along the keys.
-const PIANIST={skin:'brown',hair:'black',cut:'afro'};
+const PIANIST={skin:'brown',hair:'black',cut:'afro',tie:[255,196,80],ring:true,lips:[214,44,60]};
 const KEYS=[.225,.560,.428];
 function piano(w){
  const S=w.L.piano,u=S.u,g=frame(S.x,S.y,u),B=[62,52,64,.7],E=[150,120,120,.6];INK.z=7300;
@@ -223,7 +254,7 @@ function piano(w){
 }
 function pianist(w,c,B){
  const S=w.L.piano,u=S.u,g=frame(S.x,S.y,u),n=floor(B*1.5),f=B*1.5-n,way=sin(PI*B/4),bob=pulse(B),into=window01(24,27,31,34,c);
- const satin=[96,84,124,.45],SK=SKIN.brown,lean=.10+.045*way+.10*into-.02*bob,sx=-.012+lean*.62,sy=.600-.03*into-.006*bob;
+ const satin=[36,150,104,.7],SK=SKIN.brown,lean=.10+.045*way+.10*into-.02*bob,sx=-.012+lean*.62,sy=.600-.03*into-.006*bob;
  // Black keys keep their places; the pressed ones light up under the fingers.
  INK.z=7340;for(let i=0;i<14;i++)if(i%7!==2&&i%7!==6)limb(g(KEYS[0]+.020+i*.0235,.444),g(KEYS[0]+.020+i*.0235,.424),.0046*u,.0046*u,[34,24,30]);
  // Right hand plays the tune, left hand answers with chords off the beat.
@@ -245,20 +276,48 @@ function pianist(w,c,B){
  INK.z=7450;arm(g(sx-.012,sy-.022),g(xl,yl+.010),u,1,satin,SK,0,.180,.172,1.06);hand(xl,yl,fl<.35)
 }
 
+// SYMBOLS. Whoever leads the music lets notes out of the instrument, and the lead goes round the band.
+// Each symbol is born on the beat, rises with a sway and fades, so the picture tells who is playing on top.
+const LEAD=[[0,8,'sax'],[8,15,'piano'],[15,21,'bass'],[21,25,'drums'],[25,32,'guitar'],[32,42,'sax'],[42,44,'piano'],[44,48,'drums']];
+const leader=b=>{const c=mod(b,CHORUS);return LEAD.find(l=>c>=l[0]&&c<l[1])[2]};
+const INKS={sax:[255,214,84],piano:[132,255,190],bass:[255,128,150],drums:[255,250,236],guitar:[136,222,255]};
+const LIFE=5.5;
+function symbols(w,B,joy){
+ const {L}=w,last=floor(B*2);
+ for(let k=last-LIFE*2;k<=last;k++){
+  const b=k/2,v=(B-b)/LIFE,id=mod(k,JOURNEY*TEMPO*2),who=leader(b);if(v<0||v>=1)continue;
+  // Drums let go of one on every half beat; the others leave room between one and the next.
+  if(who!=='drums'&&id%3)continue;
+  const r=hash(id,22),q=hash(id,23)*2-1;let p,side,z,rise=250;
+  if(who==='sax'){const o=saxPose(w,b,joy);p=o.gx(.150,-.262);p[0]=max(p[0]+26*L.k,o.hd(0,0)[0]+62*L.k);side=.95;z=7860;rise=290}
+  else{
+   const S=L[who],g=frame(S.x,S.y,S.u);
+   if(who==='piano'){p=g(.60+.10*q,.70);side=.7;z=7345}
+   if(who==='bass'){p=g(.20,.62);side=.8;z=7400}
+   if(who==='guitar'){p=g(.17,.56);side=1.1;z=7700}
+   if(who==='drums'){p=g(q*.42,.70);side=q*1.2;z=7180;rise=210}
+  }
+  const s=(who==='drums'?52:58)*L.k*(.85+.3*r)*smooth(0,.12,v)*(1-.45*smooth(.70,1,v)),kind=who==='drums'?(r<.75?3:0):r<.42?0:r<.78?1:2;
+  const x=p[0]+side*(26+74*v)*L.k+13*sin(TAU*(v*1.3+r)),y=p[1]-rise*pow(v,.85)*L.k,fade=1-.72*smooth(.76,1,v);
+  INK.z=z+k-last;setLight(-.2,.6,.75,.92,.25,[40,36,30]);symbol([x,y],kind===2?s*.95:s,kind,INKS[who].map(c=>c*fade),.22*sin(TAU*(v*1.3+r)+1))
+ }
+ warm(0)
+}
+
 // THE AUDIENCE. Everybody is seen from the side, facing the stage.
 const GUESTS=[
- {skin:'olive',hair:'black',cut:'short',beard:true,cloth:[72,92,150],legs:[66,64,86],sleeve:2,nod:1},
- {skin:'brown',hair:'brown',cut:'waves',beard:true,glasses:true,cloth:[150,156,184],legs:[78,78,104],sleeve:2,nod:1},
- {skin:'fair',hair:'black',cut:'bun',cloth:[178,40,66],legs:[150,34,58],sleeve:0,nod:.5,sip:true},
- {skin:'deep',hair:'black',cut:'afro',cloth:[44,142,124],legs:[36,112,98],sleeve:0,nod:1},
- {skin:'fair',hair:'grey',cut:'short',beard:true,glasses:true,cloth:[112,108,128],legs:[80,76,92],sleeve:2,nod:.5},
- {skin:'brown',hair:'black',cut:'afro',cloth:[214,132,44],legs:[84,64,72],sleeve:0,nod:1},
- {skin:'deep',hair:'black',cut:'short',cloth:[196,178,150],legs:[92,84,96],sleeve:2,nod:1},
- {skin:'olive',hair:'brown',cut:'long',cloth:[120,82,168],legs:[98,66,140],sleeve:0,nod:0,sip:true},
- {skin:'fair',hair:'auburn',cut:'waves',beard:true,cloth:[62,120,92],legs:[72,68,80],sleeve:2,nod:1},
- {skin:'brown',hair:'black',cut:'long',cloth:[206,84,96],legs:[70,60,80],sleeve:2,nod:.5},
- {skin:'olive',hair:'grey',cut:'waves',cloth:[92,100,168],legs:[74,72,96],sleeve:2,nod:1},
- {skin:'fair',hair:'brown',cut:'bun',cloth:[52,132,150],legs:[44,108,124],sleeve:0,nod:1}
+ {skin:'olive',hair:'black',cut:'quiff',beard:'moustache',nose:1.25,cloth:[72,92,170],legs:[66,64,86],sleeve:2,nod:1},
+ {skin:'brown',hair:'black',cut:'bald',beard:'full',glasses:true,nose:1.1,cloth:[168,174,200],legs:[78,78,104],sleeve:2,nod:1},
+ {skin:'pale',hair:'blond',cut:'bob',lips:[224,30,60],ring:true,nose:.7,cloth:[178,40,66],legs:[150,34,58],sleeve:0,nod:.5,sip:true},
+ {skin:'deep',hair:'black',cut:'afro',tie:[255,196,70],ring:true,lips:[190,60,80],nose:.95,cloth:[44,142,124],legs:[36,112,98],sleeve:0,nod:1},
+ {skin:'fair',hair:'white',cut:'thin',beard:'moustache',glasses:true,frames:[90,70,60],nose:1.4,chin:.006,cloth:[112,108,128],tee:[90,120,176],legs:[80,76,92],sleeve:2,nod:.5},
+ {skin:'brown',hair:'black',cut:'curls',lips:[214,60,70],nose:.85,cloth:[214,132,44],legs:[84,64,72],sleeve:0,nod:1,sip:true},
+ {skin:'deep',hair:'black',cut:'hat',hat:'fedora',felt:[206,178,130],band:[90,40,30],beard:'goatee',nose:1.15,cloth:[128,100,206],legs:[92,84,96],sleeve:2,nod:1},
+ {skin:'olive',hair:'brown',cut:'tail',tie:[255,214,90],lips:[210,70,90],nose:.8,cloth:[140,92,196],legs:[98,66,140],sleeve:0,nod:0,sip:true},
+ {skin:'pale',hair:'red',cut:'hat',hat:'beanie',felt:[58,112,120],beard:'full',nose:1.05,cloth:[62,130,92],tee:[210,206,180],legs:[72,68,80],sleeve:2,nod:1},
+ {skin:'fair',hair:'black',cut:'long',lips:[200,40,70],nose:.75,cloth:[206,84,96],legs:[70,60,80],sleeve:2,nod:.5},
+ {skin:'deep',hair:'grey',cut:'thin',beard:'stubble',nose:1.2,cloth:[92,100,168],legs:[74,72,96],sleeve:2,nod:1},
+ {skin:'pale',hair:'red',cut:'bun',ring:true,lips:[206,60,60],nose:.8,cloth:[52,132,150],legs:[44,108,124],sleeve:0,nod:1}
 ];
 const VELVET=[96,80,78],LAMP=[255,214,130];
 function chairBack(s){
@@ -272,15 +331,39 @@ function chairFront(s){
  fill(soft([[-.205,.160],[-.222,.330],[-.212,.448],[-.170,.462],[-.138,.385],[-.060,.330],[.090,.308],[.150,.294],[.166,.230],[.152,.140],[-.020,.122]].map(p=>g(...p)),4),VELVET,.85);
  for(const [a,b] of [[[-.170,.458],[-.138,.385]],[[-.138,.385],[-.060,.332]],[[-.060,.332],[.144,.298]]])limb(g(...a),g(...b),.012*u,.012*u,VELVET.map(v=>v*1.4))
 }
-function tableSet(w,t){
+const WINE=[214,18,52,.5],GLASS=[196,196,214,.7];
+// A wine glass: thin bowl, and the wine filling most of it.
+function wineGlass(q){
+ const l=(a,b,r)=>limb(q(...a),q(...b),r,r,GLASS);
+ l([-.022,0],[.022,0],1.6);l([0,0],[0,.040],1.4);
+ fill(soft([[-.031,.098],[-.036,.066],[-.018,.040],[.018,.040],[.036,.066],[.031,.098]].map(p=>q(...p)),3),[72,60,76,.6],.7);
+ fill(soft([[-.034,.080],[-.034,.062],[-.017,.042],[.017,.042],[.034,.062],[.034,.080]].map(p=>q(...p)),3),WINE,.5);l([-.031,.099],[.031,.099],1.4)
+}
+// Green glass, dark wine up to the shoulder, cork, and a label that says what is inside.
+function bottle(g,x,y,k=1){
+ const u=g.u*k,q=g.sub(x,y,0,k),GREEN=[62,128,78,.8];
+ fill(soft([[-.037,0],[-.038,.130],[-.030,.158],[-.013,.180],[-.013,.236],[.013,.236],[.013,.180],[.030,.158],[.038,.130],[.037,0]].map(p=>q(...p)),3),GREEN,.9);
+ fill([q(-.032,.006),q(.032,.006),q(.032,.122),q(-.032,.122)],[120,14,38,.7],.9);
+ limb(q(0,.222),q(0,.240),.0145*u,.0145*u,[186,30,50]);
+ // Whole letters: the label is laid on the grid of the wall, four wide and one more on each side.
+ const {cw,ch}=INK.w,c=q(0,.066),X=Math.round(c[0]/cw)*cw,Y=(floor(c[1]/ch)+.5)*ch;
+ INK.amb=.95;INK.dif=.2;fill([[X-3*cw,Y-1.5*ch],[X+3*cw,Y-1.5*ch],[X+3*cw,Y+1.5*ch],[X-3*cw,Y+1.5*ch]],[96,82,60],0);
+ INK.w.labels.push([X-1.5*cw,Y,INK.z]);warm(0)
+}
+function tableSet(w,t,n){
  const u=roomUnit(t.y),g=frame(t.x,t.y,u);INK.z=t.y*10-20;
  blob(g(0,.010),.095*u,.022*u,0,BRASS,.6);limb(g(0,.02),g(0,.36),.020*u,.016*u,BRASS);
- blob(g(0,.362),.178*u,.034*u,0,[84,40,24]);blob(g(0,.372),.176*u,.032*u,0,[176,92,52,.3],.35);
- limb(g(0,.375),g(0,.470),.013*u,.010*u,BRASS);blob(g(0,.378),.034*u,.010*u,0,BRASS,.6);
- INK.amb=1.05;INK.dif=.25;fill(soft([[-.062,.468],[-.052,.510],[0,.532],[.052,.510],[.062,.468]].map(p=>g(...p)),4),LAMP,.3);limb(g(-.058,.466),g(.058,.466),.006*u,.006*u,[255,246,206]);warm(0);
- // A cocktail and a short glass.
- limb(g(-.105,.374),g(-.105,.418),1,1,[220,210,200]);fill([g(-.132,.452),g(-.078,.452),g(-.100,.416),g(-.110,.416)],[255,206,110],.2);fill([g(.080,.440),g(.122,.440),g(.118,.380),g(.084,.380)],(x,y)=>y>g(0,.415)[1]?[240,150,50]:[196,190,196],.3);
- w.lampAt.push(g(0,.49))
+ blob(g(0,.362),.200*u,.036*u,0,[84,40,24]);blob(g(0,.372),.198*u,.034*u,0,[176,92,52,.3],.35);
+ const X=t.wine?-.085:0;
+ limb(g(X,.375),g(X,.470),.013*u,.010*u,BRASS);blob(g(X,.378),.034*u,.010*u,0,BRASS,.6);
+ INK.amb=1.05;INK.dif=.25;fill(soft([[-.062,.468],[-.052,.510],[0,.532],[.052,.510],[.062,.468]].map(p=>g(p[0]+X,p[1])),4),LAMP,.3);limb(g(X-.058,.466),g(X+.058,.466),.006*u,.006*u,[255,246,206]);warm(0);
+ if(t.wine){
+  bottle(g,.072,.366);wineGlass(g.sub(-.012,.352));wineGlass(g.sub(.158,.362))
+ }else{
+  // A cocktail and a short glass.
+  limb(g(-.105,.374),g(-.105,.418),1,1,[220,210,200]);fill([g(-.132,.452),g(-.078,.452),g(-.100,.416),g(-.110,.416)],[255,206,110],.2);fill([g(.080,.440),g(.122,.440),g(.118,.380),g(.084,.380)],(x,y)=>y>g(0,.415)[1]?[240,150,50]:[196,190,196],.3)
+ }
+ w.lampAt.push(g(X,.49))
 }
 // Light: the band is lit from above, guests also from the side of the stage.
 const warm=side=>side?setLight(side*.62,.52,.42,.38,.92,[196,122,74]):setLight(-.30,.72,.60,.44,.80,[96,84,130]);
@@ -298,14 +381,14 @@ function guest(w,s,i,B,show){
  limb(g(mix(.255,.150,up),.024),g(mix(.300,.200,up),.012),.020*u,.014*u,SHOE);
  arm(g(sx+.030,sy-.030),g(...F),u,s.side,back,sk.map(v=>v*.85),o.sleeve,.165,.150);
  leg(g(hx,hy),g(mix(.215,.090,up),.040),u,-1*s.side,o.legs,.250,.250,1.08);limb(g(mix(.215,.090,up),.020),g(mix(.262,.140,up),.008),.021*u,.015*u,SHOE);
- fill(soft([[hx-.075,hy-.030],[mix(hx,sx,.5)-.090,mix(hy,sy,.5)],[sx-.086,sy-.070],[sx-.052,sy+.012],[sx+.022,sy+.012],[sx+.074,sy-.070],[mix(hx,sx,.5)+.076,mix(hy,sy,.5)-.02],[hx+.078,hy-.020]].map(p=>g(...p)),4),o.cloth,.85);
+ fill(soft([[hx-.075,hy-.030],[mix(hx,sx,.5)-.090,mix(hy,sy,.5)],[sx-.086,sy-.070],[sx-.052,sy+.012],[sx+.022,sy+.012],[sx+.074,sy-.070],[mix(hx,sx,.5)+.076,mix(hy,sy,.5)-.02],[hx+.078,hy-.020]].map(p=>g(...p)),4),o.tee?stripes(o.cloth,o.tee,s.y,.034*u):o.cloth,.85);
  if(!o.sleeve)fill(soft([[sx-.070,sy-.060],[sx-.056,sy+.004],[sx-.018,sy+.030],[sx+.024,sy+.020],[sx+.052,sy-.045],[sx-.006,sy-.060]].map(p=>g(...p)),3),sk,.7);
  else fill([g(sx-.012,sy+.030),g(sx+.036,sy+.018),g(sx+.050,sy-.060)],[226,214,204],.3);
  const hd=g.sub(sx+.020+.016*nod,sy+.136-.012*nod,-.05+.24*nod+.06*sway-.10*clap-.22*sip,1.14);
- limb(g(sx-.008,sy+.004),hd(-.012,-.050),.029*u,.027*u,sk.map(v=>v*.85));headSide(hd,{...o,smile:clap>.3||o.nod===1&&e>.5});
+ limb(g(sx-.008,sy+.004),hd(-.012,-.050),.029*u,.027*u,sk.map(v=>v*.85));headSide(hd,{...o,swing:.030*sin(PI*(B-late-.3)/2),smile:clap>.3||o.nod===1&&e>.5});
  INK.z=s.y*10+8;
  const H=g(...N);arm(g(sx-.014,sy-.034),H,u,s.side,o.cloth.map(v=>v*1.1),sk,o.sleeve,.165,.150,1.06);
- if(o.sip&&clap<.5){const q=g.sub(N[0]+.014,N[1]+.010,-1.1*sip);limb(q(0,-.02),q(0,.020),1.5,1.5,[230,220,210]);fill([q(-.026,.056),q(.026,.056),q(.006,.020),q(-.006,.020)],[255,206,110],.2)}
+ if(o.sip&&clap<.5){const q=g.sub(N[0]+.016,N[1]-.006,-1.0*sip);wineGlass(q)}
  if(clap>.3){blob(g(...F),.024*u,.028*u,0,sk);blob(H,.026*u,.029*u,0,sk.map(v=>v*1.12));if(clap>.8&&open<.12)w.claps.push([...g(cx+.01,cy+.02),u])}
 }
 // APPLAUSE. A click starts it: it spreads from the click across the room, some guests rise, and after
@@ -329,12 +412,14 @@ function pose(w,time,now){
  INK.w=w;w.claps=[];w.marks=[];
  if(!w.still){
   // Whatever never moves is painted once.
-  w.lampAt=[];warm(0);piano(w);microphone(w);L.tables.forEach(t=>tableSet(w,t));
+  w.lampAt=[];w.labels=[];warm(0);piano(w);microphone(w);L.tables.forEach(t=>tableSet(w,t));
   for(const s of L.seats){warm(s.side);chairBack(s);chairFront(s)}
   w.still={rgb:w.rgb.slice(),depth:w.depth.slice()}
  }else{w.rgb.set(w.still.rgb);w.depth.set(w.still.depth)}
  const show=applause(w,now),joy=w.ovation?smooth(0,1,now-w.ovation.from)*(1-smooth(0,2,now-w.ovation.last-OVATION)):0;
- warm(0);drums(w,c,beat);bassist(w,c,beat);guitarist(w,c,beat);pianist(w,c,beat);saxman(w,c,beat,joy);
+ // The one who leads stands a little brighter.
+ const play=(name,f)=>{warm(0);if(leader(beat)===name)INK.amb+=.10;f(w,c,beat,joy)};
+ play('drums',drums);play('bass',bassist);play('guitar',guitarist);play('piano',pianist);play('sax',saxman);symbols(w,beat,joy);
  L.seats.forEach((s,i)=>{warm(s.side);guest(w,s,i,beat,show(s,i))})
 }
 
@@ -373,6 +458,7 @@ function particles(w,put,a){
  const {cells,raw,cols:C,rows:R,cw,ch,crests,sea}=w;
  // Water has its own letters, so the swell is drawn by the type itself.
  for(const s of sea){if(!s.water)continue;const v=crests[s.k];if(v<-8||raw[s.k*4+3]<5)continue;cells[s.k*4+3]=v>1?(s.n>.5?42:111):v>.50?(s.n>.3?126:115):v>.12?(s.n>.5?126:61):v>-.30?(s.n>.5?61:45):s.n>.5?45:58}
+ for(const [x,y,z] of w.labels)for(let i=0;i<4;i++){const I=floor((x+i*cw)/cw),J=floor(y/ch);if(I<0||I>=C||J<0||J>=R)continue;const k=J*C+I;if(w.depth[4*C*J+2*I]>z+.05)continue;const q=k*4;cells[q]=255;cells[q+1]=236;cells[q+2]=200;cells[q+3]='WINE'.charCodeAt(i)}
  // Eyes are single letters, unless something passes in front of them.
  for(const [x,y,z,code,col] of w.marks){const i=floor(x/cw),j=floor(y/ch);if(i<0||j<0||i>=C||j>=R)continue;const k=j*C+i,d=4*C*j+2*i;if(w.depth[d]>z+.5||raw[k*4+3]>4)continue;const q=k*4;cells[q]=col[0];cells[q+1]=col[1];cells[q+2]=col[2];cells[q+3]=code}
  // A burst of light on the cymbals after a fill.

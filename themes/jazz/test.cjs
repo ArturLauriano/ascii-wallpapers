@@ -10,5 +10,8 @@ module.exports=({w,W,snap,assert})=>{
  w.gesture(W*.8,900,40);const clapping=snap(43);
  assert(diff(quiet,clapping)>400,'jazz: o clique não mudou a plateia');
  assert.equal(diff(later,snap(70)),0,'jazz: a plateia não voltou ao normal depois das palmas');
- w.gestures.length=0
+ w.gestures.length=0;
+ // The saxophonist walks to the piano and back, and is out of the way of the drums during both fills.
+ const at=t=>{snap(t);return w.strolls};
+ assert(at(5)<.01&&at(8)<.01&&at(20)>.99,'jazz: o saxofonista não está onde devia nas viradas')
 };
