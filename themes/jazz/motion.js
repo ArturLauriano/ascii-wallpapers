@@ -94,10 +94,10 @@ function drums(w,c,B){
  w.bang={k:crash,at:[g(...KIT.crashR),c>20&&c<30?null:g(...KIT.crashL)]}
 }
 
-// SAXOPHONE. He strolls across the front of the stage: a spell at the microphone, a slow walk to the
-// piano, a spell there, and back. He is never in front of the drums while they play a fill.
+// SAXOPHONE. He strolls across the front of the stage: from the microphone to the
+// piano and back, with a short stop at each end. He is never in front of the drums while they play a fill.
 const SAXMAN={skin:'deep',hair:'black',cut:'afro',beard:true,eye:0};
-const STROLL=[[0,0],[4,0],[14,1],[25,1],[35,0],[48,0]];
+const STROLL=[[0,0],[1,0],[10,1],[13,1],[22,0],[25,0],[34,1],[37,1],[46,0],[48,0]];
 function strollAt(b){
  const c=mod(b,CHORUS);let i=0;while(i<STROLL.length-2&&c>=STROLL[i+1][0])i++;
  const [t0,a]=STROLL[i],[t1,z]=STROLL[i+1],T=t1-t0,u=c-t0,e=1.2;
@@ -108,8 +108,8 @@ function strollAt(b){
 // bell know where it was when they were born.
 function saxPose(w,B,joy){
  const S=w.L.sax,u=S.u,c=mod(B,CHORUS),span=w.L.sax.x-w.L.saxEnd,here=strollAt(B),go=abs(here.v),still=1-go;
- // Phrases of four bars, a breath at the end of each, and a high note held over bars 10 and 11.
- const p=mod(c,16),rest=window01(14.6,15.0,15.5,15.95,p),high=window01(35.6,36.6,40.6,42,c),low=window01(18,19,20.6,21.6,c);
+ // Phrases of four bars, a breath at the end of each, and a high note held at the far end of the walk.
+ const p=mod(c,16),rest=window01(14.6,15.0,15.5,15.95,p),high=window01(33.6,34.6,37,38.4,c),low=window01(18,19,20.6,21.6,c);
  const way=sin(PI*B/2),sway=(.050+.012*joy)*Math.sign(way)*pow(abs(way),.75)*mix(.35,1,still),dip=.020*pulse(B)*(1+.5*low)+.030*low-.012*high,twist=.10*sin(PI*B/2-.5);
  const x=S.x-span*here.k,g=frame(x,S.y,u),hx=sway,hy=.505-dip,lean=sway*.35-.035*high+.02*low+.030*here.v,sx=hx+lean*1.2-.010*sin(PI*B/2+.6),sy=hy+.305+.012*high;
  const tilt=twist*.6+sway*.8-.20*high+.05*rest+.05*here.v,hd=g.sub(sx+.004,sy+.130,tilt,HEAD),mouth=hd(.008,-.045),a=.30+.16*sin(PI*B/2-.7)+.42*high-.10*low+.06*pulse(B)-.10*rest;
@@ -183,6 +183,12 @@ function bassist(w,c,B){
  fill(soft([[hx-.080,hy-.02],[mix(hx,sx,.5)-.090,.65-dip],[sx-.132,sy-.022],[sx-.055,sy+.035],[sx+.055,sy+.035],[sx+.132,sy-.022],[mix(hx,sx,.5)+.090,.65-dip],[hx+.080,hy-.02]].map(p=>g(...p)),4),KNIT,.85);
  const hd=g.sub(sx+.010,sy+.134-.010*pulse(B),.12+.10*way+.05*pulse(B),HEAD);limb(g(sx,sy+.02),hd(0,-.05),.031*u,.028*u,SKIN.deep.map(v=>v*.8));limb(g(sx-.030,sy+.040),g(sx+.030,sy+.040),.020*u,.020*u,KNIT.map(v=>v*1.2));
  headFront(hd,{...BASSIST,look:.7,brow:.004,smile:c>36&&c<42});
+ // The left arm goes behind the neck: upper arm, elbow out on the far side, forearm back up, and the
+ // palm against the back of the neck. The bass is painted over it, so only the fingers show in front.
+ const at=mix(WALK[(n+15)%16],WALK[n%16],smooth(-.35,.10,f)),next=mix(at,WALK[(n+1)%16],smooth(.62,1,f))+.004*sin(B*TAU*3)*(1-pull),SHADE=SKIN.deep.map(v=>v*.62);
+ const shoulder=g(sx+.112,sy-.020),el=b(.098,next-.158),palm=b(.040,next-.006);
+ limb(shoulder,el,.037*u,.030*u,KNIT);limb(el,mid(el,palm,.25),.030*u,.028*u,KNIT.map(v=>v*1.15));limb(mid(el,palm,.2),palm,.026*u,.020*u,SHADE);
+ limb(b(.036,next+.050),b(.036,next-.050),.021*u,.021*u,SHADE);limb(b(0,next+.004),b(-.034,next+.020),.011*u,.010*u,SHADE);
  // The bass: body, waist, neck, scroll and strings.
  const O=[[0,.080],[.110,.092],[.180,.165],[.186,.250],[.140,.335],[.112,.395],[.124,.455],[.142,.525],[.112,.600],[.036,.640]];
  limb(b(0,-.045),b(0,.09),.006*u,.007*u,CHROME);
@@ -190,18 +196,19 @@ function bassist(w,c,B){
  fill(soft([...O,...O.slice(1).reverse().map(([x,y])=>[-x,y])].map(([x,y])=>b(x*.93,.36+(y-.36)*.95)),4),[232,120,46,.5],.75);
  for(const s of [-1,1]){limb(b(s*.080,.300),b(s*.064,.405),.0065*u,.0055*u,[62,24,12]);blob(b(s*.074,.296),.010*u,.010*u,0,[62,24,12]);blob(b(s*.069,.412),.009*u,.009*u,0,[62,24,12])}
  limb(b(0,.140),b(0,.270),.020*u,.014*u,[44,28,26,.4]);limb(b(-.050,.352),b(.050,.352),.008*u,.008*u,[240,196,130]);
- limb(b(0,.460),b(0,1.000),.026*u,.016*u,[52,34,32,.4]);limb(b(0,.985),b(-.004,1.070),.020*u,.017*u,[190,92,36]);blob(b(.010,1.090),.026*u,.024*u,0,[208,104,42,.5]);
+ limb(b(0,.460),b(0,1.000),.027*u,.021*u,[52,34,32,.4]);limb(b(0,.985),b(-.004,1.070),.020*u,.017*u,[190,92,36]);blob(b(.010,1.090),.026*u,.024*u,0,[208,104,42,.5]);
  for(const s of [-1,1])for(let i=0;i<2;i++)limb(b(s*.016,1.015+i*.032),b(s*.044,1.020+i*.032),.006*u,.007*u,BRASS);
  // The plucked string shakes.
  for(const s of [-1,1]){const q=(s<0?pull:0)*.012*sin(f*60);const m=b(s*.009+q,.560);limb(b(s*.012,.350),m,1,1,[255,236,200]);limb(m,b(s*.007,.985),1,1,[230,206,170])}
- const at=mix(WALK[(n+15)%16],WALK[n%16],smooth(-.35,.10,f)),next=mix(at,WALK[(n+1)%16],smooth(.62,1,f)),L=b(.012,next+.004*sin(B*TAU*3)*(1-pull)),R=b(-.030+.040*pull-.022*smooth(.55,.95,f),.520-.022*pull);
- arm(g(sx+.115,sy-.018),L,u,1,KNIT,SKIN.deep,1,.172,.160);
- for(let i=0;i<3;i++)limb(b(.020,next+.022-i*.020),b(-.020,next+.026-i*.020),.0085*u,.0075*u,SKIN.deep.map(v=>v*1.12));
+ // The tips of the fingers come round the neck from its far side and press the strings.
+ limb(b(0,next+.066),b(0,next-.066),.022*u,.022*u,[30,18,20,.3]);
+ for(let i=0;i<4;i++){const y=next+.051-i*.034,k=i===mod(n,4)?1:0,TIP=SKIN.deep.map(v=>v*(1.25+.30*k));limb(b(.040,y-.004),b(.020,y),.0125*u,.0120*u,TIP);limb(b(.020,y),b(-.012-.008*k,y+.003),.0120*u,.0100*u,TIP)}
+ const R=b(-.030+.040*pull-.022*smooth(.55,.95,f),.520-.022*pull);
  arm(g(sx-.115,sy-.018),R,u,1,KNIT,SKIN.deep,1,.172,.156);for(let i=0;i<2;i++)limb(R,b(.012+.030*pull-i*.004,.505-.030*pull-i*.022),.010*u,.008*u,SKIN.deep.map(v=>v*1.12))
 }
 
 // GUITAR. Four strokes to the bar and a new chord every two beats.
-const CHORDS=[.330,.400,.300,.365,.430,.345];
+const CHORDS=[.275,.340,.245,.310,.365,.290];
 const GUITARIST={skin:'olive',hair:'black',cut:'waves',beard:true,hat:'fedora',felt:[150,112,78],band:[60,30,30]};
 function guitarist(w,c,B){
  const S=w.L.guitar,u=S.u,g=frame(S.x,S.y,u),f=B-floor(B),way=sin(PI*B/2+.8),bob=pulse(B),dark=[86,80,108],WHITE=[220,212,208],wood=[120,62,34];
@@ -217,15 +224,16 @@ function guitarist(w,c,B){
  fill([g(sx-.004,sy-.030),g(sx+.016,sy-.056),g(sx,sy-.150),g(sx-.018,sy-.056)],[200,60,50],.3);
  leg(g(-.045,.350),g(-.120,.045),u,1,dark,.235,.250);limb(g(-.120,.024),g(-.158,.010+tap),.021*u,.015*u,SHOE);
  const hd=g.sub(sx-.012,sy+.130-.010*bob,-.12+.07*way-.06*bob,HEAD);limb(g(sx,sy+.02),hd(0,-.05),.031*u,.028*u,SKIN.olive.map(v=>v*.8));headFront(hd,{...GUITARIST,look:-.9,smile:c>8&&c<16,eye:c>30&&c<44?0:1});
- const q=g.sub(-.015+lx*.7,.435,-.24+.035*way,1.16),n=floor(B/2),at=mix(CHORDS[(n+5)%6],CHORDS[n%6],smooth(0,.22,B/2-n)),L=q(at,.012),down=f<.5,str=mix(.050,-.052,smooth(.0,.22,f))*1+smooth(.5,.95,f)*.102;
- arm(g(sx+.115,sy-.020),q(at,-.026),u,1,WHITE,SKIN.olive,1,.172,.160);
+ const q=g.sub(-.015+lx*.7,.435,-.52+.035*way,1.16),n=floor(B/2),at=mix(CHORDS[(n+5)%6],CHORDS[n%6],smooth(0,.22,B/2-n)),L=q(at,.012),down=f<.5,str=mix(.050,-.052,smooth(.0,.22,f))*1+smooth(.5,.95,f)*.102;
+ // The left hand comes up from below, with the palm behind the neck and the fingers over the strings.
+ const wrist=q(at+.006,-.040);arm(g(sx+.115,sy-.020),wrist,u,1,WHITE,SKIN.olive,1,.172,.160);limb(wrist,q(at+.004,.004),.022*u,.024*u,SKIN.olive.map(v=>v*.7));limb(q(at-.020,.006),q(at-.030,.036),.010*u,.009*u,SKIN.olive.map(v=>v*.7));
  const O=[[-.150,0],[-.136,.080],[-.075,.112],[-.015,.086],[.040,.080],[.092,.076],[.112,.036],[.104,-.020],[.098,-.066],[.040,-.090],[-.015,-.094],[-.075,-.118],[-.138,-.084]];
  fill(soft(O.map(p=>q(...p)),4),[104,42,16],.7);const o=q(-.030,0);
  fill(soft(O.map(([x,y])=>q((x+.02)*.88-.02,y*.86)),4),(x,y)=>{const k=sat(1-Math.hypot(x-o[0],y-o[1])/(.135*u));return [mix(176,255,k),mix(72,182,k),mix(22,64,k),.5]},.6);
  for(const s of [-1,1])limb(q(-.050,s*.056),q(.010,s*.050),.006*u,.005*u,[58,24,12]);
  limb(q(.070,.004),q(.455,.012),.015*u,.0125*u,[170,96,54]);limb(q(.455,.012),q(.525,.020),.020*u,.022*u,[120,72,50,.5]);for(let i=0;i<3;i++)for(const s of [-1,1])limb(q(.468+i*.022,.016+s*.018),q(.470+i*.022,.016+s*.034),.005*u,.006*u,CHROME);
  limb(q(-.090,.002),q(-.082,.030),.006*u,.006*u,BRASS);limb(q(-.090,.002),q(-.085,-.026),.006*u,.006*u,BRASS);limb(q(-.080,.004),q(.460,.014),1,1,[255,240,210]);
- for(let i=0;i<3;i++)limb(q(at-.018+i*.019,-.022),q(at-.012+i*.019,.014+.004*(i%2)),.0085*u,.0075*u,SKIN.olive.map(v=>v*1.1));
+ for(let i=0;i<4;i++){const x=at-.034+i*.025,k=(i+n)%2,TIP=SKIN.olive.map(v=>v*(1.02+.12*k));limb(q(x+.004,-.034),q(x,-.012),.0105*u,.0100*u,TIP);limb(q(x,-.012),q(x-.002,.010+.006*k),.0100*u,.0085*u,TIP)}
  const R=q(.010,str+.006);arm(g(sx-.115,sy-.020),R,u,1,WHITE,SKIN.olive,1,.170,.158);limb(R,q(.030,str-.018),.010*u,.008*u,SKIN.olive.map(v=>v*1.1))
 }
 
@@ -286,8 +294,8 @@ function symbols(w,B,joy){
  const {L}=w,last=floor(B*2);
  for(let k=last-LIFE*2;k<=last;k++){
   const b=k/2,v=(B-b)/LIFE,id=mod(k,JOURNEY*TEMPO*2),who=leader(b);if(v<0||v>=1)continue;
-  // Drums let go of one on every half beat; the others leave room between one and the next.
-  if(who!=='drums'&&id%3)continue;
+  // Drums let go of one on every half beat; the others on the beat.
+  if(who!=='drums'&&id%2)continue;
   const r=hash(id,22),q=hash(id,23)*2-1;let p,side,z,rise=250;
   if(who==='sax'){const o=saxPose(w,b,joy);p=o.gx(.150,-.262);p[0]=max(p[0]+26*L.k,o.hd(0,0)[0]+62*L.k);side=.95;z=7860;rise=290}
   else{
@@ -297,12 +305,18 @@ function symbols(w,B,joy){
    if(who==='guitar'){p=g(.17,.56);side=1.1;z=7700}
    if(who==='drums'){p=g(q*.42,.70);side=q*1.2;z=7180;rise=210}
   }
-  const s=(who==='drums'?52:58)*L.k*(.85+.3*r)*smooth(0,.12,v)*(1-.45*smooth(.70,1,v)),kind=who==='drums'?(r<.75?3:0):r<.42?0:r<.78?1:2;
-  const x=p[0]+side*(26+74*v)*L.k+13*sin(TAU*(v*1.3+r)),y=p[1]-rise*pow(v,.85)*L.k,fade=1-.72*smooth(.76,1,v);
-  INK.z=z+k-last;setLight(-.2,.6,.75,.92,.25,[40,36,30]);symbol([x,y],kind===2?s*.95:s,kind,INKS[who].map(c=>c*fade),.22*sin(TAU*(v*1.3+r)+1))
+  const kind=who==='drums'?(r<.7?3:0):r<.45?0:r<.75?1:2,fade=smooth(0,.10,v)*(1-.80*smooth(.72,1,v));
+  w.notes.push({x:p[0]+side*(26+74*v)*L.k+11*sin(TAU*(v*1.3+r)),y:p[1]-rise*pow(v,.85)*L.k,z,kind,c:INKS[who],f:fade})
  }
- warm(0)
 }
+// Four letters high. Dots darken the wall around the strokes, spaces leave it as it is, and a
+// note fades into whatever is behind it.
+const NOTES=[
+ [' .|\\.',' .|.\\','..|. ','@@|. '],
+ [' .|===|.',' .|...|.','..|...|.','@@|.@@|.'],
+ [' .|.',' .|.','..|.','@@|.'],
+ [' .|.',' .|.','..|.','.X|.']
+];
 
 // THE AUDIENCE. Everybody is seen from the side, facing the stage.
 const GUESTS=[
@@ -409,7 +423,7 @@ function applause(w,now){
 function pose(w,time,now){
  // time folds at 40 s, which is no whole number of choruses, so the band counts on the long clock.
  const {L}=w,beat=mod(now*TEMPO+OPENING,JOURNEY*TEMPO),c=mod(beat,CHORUS);
- INK.w=w;w.claps=[];w.marks=[];
+ INK.w=w;w.claps=[];w.marks=[];w.notes=[];
  if(!w.still){
   // Whatever never moves is painted once.
   w.lampAt=[];w.labels=[];warm(0);piano(w);microphone(w);L.tables.forEach(t=>tableSet(w,t));
@@ -461,6 +475,13 @@ function particles(w,put,a){
  for(const [x,y,z] of w.labels)for(let i=0;i<4;i++){const I=floor((x+i*cw)/cw),J=floor(y/ch);if(I<0||I>=C||J<0||J>=R)continue;const k=J*C+I;if(w.depth[4*C*J+2*I]>z+.05)continue;const q=k*4;cells[q]=255;cells[q+1]=236;cells[q+2]=200;cells[q+3]='WINE'.charCodeAt(i)}
  // Eyes are single letters, unless something passes in front of them.
  for(const [x,y,z,code,col] of w.marks){const i=floor(x/cw),j=floor(y/ch);if(i<0||j<0||i>=C||j>=R)continue;const k=j*C+i,d=4*C*j+2*i;if(w.depth[d]>z+.5||raw[k*4+3]>4)continue;const q=k*4;cells[q]=col[0];cells[q+1]=col[1];cells[q+2]=col[2];cells[q+3]=code}
+ for(const m of w.notes){
+  const I=Math.round(m.x/cw)-2,J=Math.round(m.y/ch)-2;
+  NOTES[m.kind].forEach((row,j)=>{for(let i=0;i<row.length;i++){
+   const X=I+i,Y=J+j;if(row[i]===' '||X<0||X>=C||Y<0||Y>=R||w.depth[4*C*Y+2*X]>m.z)continue;
+   const q=4*(Y*C+X),dot=row[i]==='.';for(let c=0;c<3;c++)cells[q+c]=clamp8(mix(cells[q+c],dot?0:m.c[c],m.f));if(!dot&&m.f>.3)cells[q+3]=row.charCodeAt(i)
+  }})
+ }
  // A burst of light on the cymbals after a fill.
  const {k,at}=w.bang;if(k<1.1)for(const p of at)if(p)for(let i=0;i<14;i++){const g=i*TAU/14+.2,d=(34+70*k)*(i%2?1:.7),b=1-k/1.1;put(p[0]+cos(g)*d*1.25,p[1]+sin(g)*d*.55-6,i%2?43:42,255*b,220*b,130*b,true)}
  // Little strokes around clapping hands.

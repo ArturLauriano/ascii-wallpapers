@@ -13,5 +13,5 @@ module.exports=({w,W,snap,assert})=>{
  w.gestures.length=0;
  // The saxophonist walks to the piano and back, and is out of the way of the drums during both fills.
  const at=t=>{snap(t);return w.strolls};
- assert(at(5)<.01&&at(8)<.01&&at(20)>.99,'jazz: o saxofonista não está onde devia nas viradas')
+ assert(at(8)<.01&&at(9)<.01&&at(20)<.01&&at(21)<.01&&at(2.7)>.99&&at(14.7)>.99,'jazz: o saxofonista não está onde devia nas viradas')
 };

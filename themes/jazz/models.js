@@ -165,16 +165,3 @@ function arm(a,b,u,way,cloth,S,sleeve=2,la=.170,lb=.150,k=1){
  blob(b,.024*u,.024*u,0,S);return e
 }
 function leg(a,b,u,way,cloth,la=.245,lb=.245,k=1){const e=elbow(a,b,la*u,lb*u,way);limb(a,e,.052*u*k,.038*u*k,cloth);limb(e,b,.038*u*k,.029*u*k,cloth);return e}
-
-// MUSICAL SYMBOLS, drawn with the same brush: 0 one note, 1 two notes, 2 treble clef, 3 drum note.
-const CLEF=[[.04,-.22,.045],[-.10,-.14,.050],[0,0,.055],[.18,-.12,.060],[.08,-.34,.060],[-.18,-.28,.060],[-.24,-.04,.060],[-.02,.22,.060],[.14,.46,.055],[.04,.62,.045],[-.06,.42,.050],[.02,0,.045],[.10,-.50,.045],[0,-.66,.050],[-.12,-.56,.060]];
-function symbol(p,s,kind,c,tilt){
- const g=frame(p[0],p[1],s,1,tilt);
- for(const [m,col] of [[3.5,[8,5,10]],[0,c]]){
-  const l=(a,b,r)=>limb(g(...a),g(...b),r*s+m,r*s+m,col),head=(x,y)=>blob(g(x,y),.21*s+m,.155*s+m,tilt-.35,col);
-  if(kind===0){head(-.15,-.36);l([.02,-.32],[.02,.48],.045);l([.02,.48],[.24,.22],.060);l([.24,.22],[.21,.02],.045)}
-  if(kind===1){head(-.44,-.38);head(.20,-.30);l([-.27,-.34],[-.27,.40],.045);l([.37,-.26],[.37,.48],.045);l([-.27,.40],[.37,.48],.080)}
-  if(kind===2)tubing(g,CLEF.map(([x,y,r])=>[x,y,r+m/s]),col,3);
-  if(kind===3){l([-.30,-.50],[0,-.20],.055);l([-.30,-.20],[0,-.50],.055);l([.02,-.30],[.02,.48],.045);l([.02,.48],[.26,.44],.070)}
- }
-}
