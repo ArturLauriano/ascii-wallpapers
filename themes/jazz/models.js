@@ -154,7 +154,7 @@ function headSide(g,o){
  else if(o.smile)limb(g(.034,-.038),g(.054,-.034),.0055*u,.0055*u,[255,232,214]);else if(!o.beard||o.beard==='stubble')limb(g(.038,-.040),g(.056,-.040),.004*u,.004*u,[124,58,50])
 }
 // Arm in two pieces plus the hand. skinFrom: 0 bare arm, 1 rolled sleeve, 2 long sleeve.
-function arm(a,b,u,way,cloth,S,sleeve=2,la=.170,lb=.150,k=1){
+function arm(a,b,u,way,cloth,S,sleeve=2,la=.170,lb=.150,k=1,hand=.024){
  // Arms close to the body point towards us, so they look shorter instead of folding upwards.
  const fold=min(1,(Math.hypot(b[0]-a[0],b[1]-a[1])*1.16+.045*u)/((la+lb)*u));la*=fold;lb*=fold;
  const e=elbow(a,b,la*u,lb*u,way),up=sleeve?cloth:S,G=[16,10,14],m=.012*u;
@@ -162,6 +162,6 @@ function arm(a,b,u,way,cloth,S,sleeve=2,la=.170,lb=.150,k=1){
  limb(a,e,.036*u*k,.028*u*k+m,G);limb(e,b,.026*u*k+m,.020*u*k+m,G);
  limb(a,e,.036*u*k,.028*u*k,up);
  if(sleeve===2){limb(e,mid(e,b,.86),.028*u*k,.022*u*k,cloth)}else limb(e,b,.026*u*k,.018*u*k,S);
- blob(b,.024*u,.024*u,0,S);return e
+ blob(b,hand*u,hand*u,0,S);return e
 }
 function leg(a,b,u,way,cloth,la=.245,lb=.245,k=1){const e=elbow(a,b,la*u,lb*u,way);limb(a,e,.052*u*k,.038*u*k,cloth);limb(e,b,.038*u*k,.029*u*k,cloth);return e}

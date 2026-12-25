@@ -190,8 +190,8 @@ function bassist(w,c,B){
  // palm against the back of the neck. The bass is painted over it, so only the fingers show in front.
  const at=mix(WALK[(n+15)%16],WALK[n%16],smooth(-.35,.10,f)),next=mix(at,WALK[(n+1)%16],smooth(.62,1,f))+.004*sin(B*TAU*3)*(1-pull),SHADE=SKIN.deep.map(v=>v*.62);
  const shoulder=g(sx+.112,sy-.020),el=b(.098,next-.158),palm=b(.040,next-.006);
- limb(shoulder,el,.037*u,.030*u,KNIT);limb(el,mid(el,palm,.25),.030*u,.028*u,KNIT.map(v=>v*1.15));limb(mid(el,palm,.2),palm,.026*u,.020*u,SHADE);
- limb(b(.036,next+.050),b(.036,next-.050),.021*u,.021*u,SHADE);limb(b(0,next+.004),b(-.034,next+.020),.011*u,.010*u,SHADE);
+ limb(shoulder,el,.037*u,.030*u,KNIT);limb(el,mid(el,palm,.25),.030*u,.028*u,KNIT.map(v=>v*1.15));limb(mid(el,palm,.2),palm,.025*u,.016*u,SHADE);
+ limb(b(.032,next+.032),b(.032,next-.032),.016*u,.016*u,SHADE);limb(b(0,next+.004),b(-.028,next+.014),.009*u,.008*u,SHADE);
  // The bass: body, waist, neck, scroll and strings.
  const O=[[0,.080],[.110,.092],[.180,.165],[.186,.250],[.140,.335],[.112,.395],[.124,.455],[.142,.525],[.112,.600],[.036,.640]];
  limb(b(0,-.045),b(0,.09),.006*u,.007*u,CHROME);
@@ -204,10 +204,10 @@ function bassist(w,c,B){
  // The plucked string shakes.
  for(const s of [-1,1]){const q=(s<0?pull:0)*.012*sin(f*60);const m=b(s*.009+q,.560);limb(b(s*.012,.350),m,1,1,[255,236,200]);limb(m,b(s*.007,.985),1,1,[230,206,170])}
  // The tips of the fingers come round the neck from its far side and press the strings.
- limb(b(0,next+.066),b(0,next-.066),.022*u,.022*u,[30,18,20,.3]);
- for(let i=0;i<4;i++){const y=next+.051-i*.034,k=i===mod(n,4)?1:0,TIP=SKIN.deep.map(v=>v*(1.25+.30*k));limb(b(.040,y-.004),b(.020,y),.0125*u,.0120*u,TIP);limb(b(.020,y),b(-.012-.008*k,y+.003),.0120*u,.0100*u,TIP)}
+ limb(b(0,next+.050),b(0,next-.050),.021*u,.021*u,[30,18,20,.3]);
+ for(let i=0;i<4;i++){const y=next+.036-i*.024,k=i===mod(n,4)?1:0,TIP=SKIN.deep.map(v=>v*(1.25+.30*k));limb(b(.032,y-.003),b(.018,y),.0092*u,.0088*u,TIP);limb(b(.018,y),b(-.006-.008*k,y+.002),.0088*u,.0076*u,TIP)}
  const R=b(-.030+.040*pull-.022*smooth(.55,.95,f),.520-.022*pull);
- arm(g(sx-.115,sy-.018),R,u,1,KNIT,SKIN.deep,1,.172,.156);for(let i=0;i<2;i++)limb(R,b(.012+.030*pull-i*.004,.505-.030*pull-i*.022),.010*u,.008*u,SKIN.deep.map(v=>v*1.12))
+ arm(g(sx-.115,sy-.018),R,u,1,KNIT,SKIN.deep,1,.172,.156,1,.018);for(let i=0;i<2;i++)limb(R,b(.012+.030*pull-i*.004,.505-.026*pull-i*.018),.0082*u,.0068*u,SKIN.deep.map(v=>v*1.12))
 }
 
 // GUITAR. Four strokes to the bar and a new chord every two beats.
@@ -229,14 +229,14 @@ function guitarist(w,c,B){
  const hd=g.sub(sx-.012,sy+.130-.010*bob,-.12+.07*way-.06*bob,HEAD);limb(g(sx,sy+.02),hd(0,-.05),.031*u,.028*u,SKIN.olive.map(v=>v*.8));headFront(hd,{...GUITARIST,look:-.9,smile:c>8&&c<16,eye:c>30&&c<44?0:1});
  const q=g.sub(-.015+lx*.7,.435,-.52+.035*way,1.16),n=floor(B/2),at=mix(CHORDS[(n+5)%6],CHORDS[n%6],smooth(0,.22,B/2-n)),L=q(at,.012),down=f<.5,str=mix(.050,-.052,smooth(.0,.22,f))*1+smooth(.5,.95,f)*.102;
  // The left hand comes up from below, with the palm behind the neck and the fingers over the strings.
- const wrist=q(at+.006,-.040);arm(g(sx+.115,sy-.020),wrist,u,1,WHITE,SKIN.olive,1,.172,.160);limb(wrist,q(at+.004,.004),.022*u,.024*u,SKIN.olive.map(v=>v*.7));limb(q(at-.020,.006),q(at-.030,.036),.010*u,.009*u,SKIN.olive.map(v=>v*.7));
+ const wrist=q(at+.006,-.040);arm(g(sx+.115,sy-.020),wrist,u,1,WHITE,SKIN.olive,1,.172,.160,1,.018);limb(wrist,q(at+.004,.004),.017*u,.018*u,SKIN.olive.map(v=>v*.7));limb(q(at-.020,.006),q(at-.030,.036),.010*u,.009*u,SKIN.olive.map(v=>v*.7));
  const O=[[-.150,0],[-.136,.080],[-.075,.112],[-.015,.086],[.040,.080],[.092,.076],[.112,.036],[.104,-.020],[.098,-.066],[.040,-.090],[-.015,-.094],[-.075,-.118],[-.138,-.084]];
  fill(soft(O.map(p=>q(...p)),4),[104,42,16],.7);const o=q(-.030,0);
  fill(soft(O.map(([x,y])=>q((x+.02)*.88-.02,y*.86)),4),(x,y)=>{const k=sat(1-Math.hypot(x-o[0],y-o[1])/(.135*u));return [mix(176,255,k),mix(72,182,k),mix(22,64,k),.5]},.6);
  for(const s of [-1,1])limb(q(-.050,s*.056),q(.010,s*.050),.006*u,.005*u,[58,24,12]);
  limb(q(.070,.004),q(.455,.012),.015*u,.0125*u,[170,96,54]);limb(q(.455,.012),q(.525,.020),.020*u,.022*u,[120,72,50,.5]);for(let i=0;i<3;i++)for(const s of [-1,1])limb(q(.468+i*.022,.016+s*.018),q(.470+i*.022,.016+s*.034),.005*u,.006*u,CHROME);
  limb(q(-.090,.002),q(-.082,.030),.006*u,.006*u,BRASS);limb(q(-.090,.002),q(-.085,-.026),.006*u,.006*u,BRASS);limb(q(-.080,.004),q(.460,.014),1,1,[255,240,210]);
- for(let i=0;i<4;i++){const x=at-.034+i*.025,k=(i+n)%2,TIP=SKIN.olive.map(v=>v*(1.02+.12*k));limb(q(x+.004,-.034),q(x,-.012),.0105*u,.0100*u,TIP);limb(q(x,-.012),q(x-.002,.010+.006*k),.0100*u,.0085*u,TIP)}
+ for(let i=0;i<4;i++){const x=at-.024+i*.018,k=(i+n)%2,TIP=SKIN.olive.map(v=>v*(1.02+.12*k));limb(q(x+.004,-.034),q(x,-.012),.0080*u,.0078*u,TIP);limb(q(x,-.012),q(x-.002,.010+.006*k),.0078*u,.0070*u,TIP)}
  const R=q(.010,str+.006);arm(g(sx-.115,sy-.020),R,u,1,WHITE,SKIN.olive,1,.170,.158);limb(R,q(.030,str-.018),.010*u,.008*u,SKIN.olive.map(v=>v*1.1))
 }
 
