@@ -452,6 +452,30 @@ function seaside(w){
  }
  return cells
 }
+// A plane far away crosses the sky once per film loop, climbing a little from left to right. Its trail
+// stays where it was left, spreads and fades. Only sky cells take it, so it passes behind everything.
+const FLIGHT={from:3,to:92};
+const PLANE=[
+ '.|\\.       ',
+ '.8\\...... ',
+ '.888888888>.',
+ ' ...888...  ',
+ '  .//7.     '
+];
+function flight(w){
+ const {W,L,cw,ch,raw,shade,cols:C}=w,t=mod(w.tick,JOURNEY),T=.36*W,k=(t-FLIGHT.from)/(FLIGHT.to-FLIGHT.from);w.plane=null;
+ if(k<0||k>1)return;
+ const x=mix(L.left-50,W+T,k),line=X=>mix(300,204,(X-L.left)/(W-L.left)),sky=w.sky||(w.sky=w.sea.filter(s=>!s.water&&s.y<HORIZON-20)),tail=x-26;
+ w.plane={x,y:line(x),trail:[]};
+ for(const s of sky){
+  const d=tail-s.x;if(d<0||d>T)continue;const q=s.k*4;if(raw[q+3]!==6)continue;
+  const age=d/T,wide=5+13*age,dy=s.y-line(s.x)-7*age*sin(s.x*.017+2)*age;if(abs(dy)>1.8*wide)continue;
+  const e=pow(1-age,1.2)*exp(-((dy/wide)**2))*(.82+.18*s.n);
+  if(e<.04)continue;
+  raw[q]=clamp8(mix(raw[q],255,e));raw[q+1]=clamp8(mix(raw[q+1],216,e));raw[q+2]=clamp8(mix(raw[q+2],196,e));shade[s.k]=max(raw[q],raw[q+1],raw[q+2]);
+  if(e>.45&&age<.16)w.plane.trail.push(s.k,61)
+ }
+}
 function ambient(w,a){
  const {raw,shade,cols:C,rows:R,cw,ch}=w,t=mod(w.tick,JOURNEY)*TAU/JOURNEY,S=w.sea||(w.sea=seaside(w)),crest=w.crests||(w.crests=new Float32Array(C*R));
  for(const s of S){
@@ -467,6 +491,7 @@ function ambient(w,a){
   if(s.foam){const f=s.foam*(.35+.65*smooth(-.5,.9,sin(24*t+s.ph+s.n*1.4)))*(.6+.4*s.n);if(f>.18){r=mix(r,214,f);g=mix(g,226,f);b=mix(b,244,f);v=1+f}}
   raw[q]=clamp8(r);raw[q+1]=clamp8(g);raw[q+2]=clamp8(b);raw[q+3]=6;shade[s.k]=max(raw[q],raw[q+1],raw[q+2]);crest[s.k]=v
  }
+ flight(w);
  // Table lamps warm whatever is near them.
  const lamps=w.lamps||(w.lamps=w.lampAt.map(([x,y])=>{const o=[],i0=floor(x/cw),j0=floor(y/ch);for(let j=-14;j<=14;j++)for(let i=-20;i<=20;i++){const X=i0+i,Y=j0+j,d=Math.hypot(i*cw/118,j*ch/104);if(X>=0&&X<C&&Y>=0&&Y<R&&d<1)o.push(Y*C+X,(1-d)**2)}return o}));
  for(const o of lamps)for(let i=0;i<o.length;i+=2){const k=o[i],q=k*4,e=o[i+1]*.75;raw[q]=clamp8(raw[q]+120*e+raw[q]*e*.4);raw[q+1]=clamp8(raw[q+1]+66*e+raw[q+1]*e*.3);raw[q+2]=clamp8(raw[q+2]+22*e);shade[k]=max(raw[q],raw[q+1],raw[q+2])}
@@ -475,6 +500,16 @@ function particles(w,put,a){
  const {cells,raw,cols:C,rows:R,cw,ch,crests,sea}=w;
  // Water has its own letters, so the swell is drawn by the type itself.
  for(const s of sea){if(!s.water)continue;const v=crests[s.k];if(v<-8||raw[s.k*4+3]<5)continue;cells[s.k*4+3]=v>1?(s.n>.5?42:111):v>.50?(s.n>.3?126:115):v>.12?(s.n>.5?126:61):v>-.30?(s.n>.5?61:45):s.n>.5?45:58}
+ if(w.plane){
+  const {x,y,trail}=w.plane,I=Math.round(x/cw)-5,J=Math.round(y/ch-.5)-2,blink=mod(w.tick,1)<.16;
+  for(let i=0;i<trail.length;i+=2)cells[trail[i]*4+3]=trail[i+1];
+  PLANE.forEach((row,j)=>{for(let i=0;i<row.length;i++){
+   const X=I+i,Y=J+j,q=4*(Y*C+X);if(row[i]===' '||X<0||X>=C||Y<0||Y>=R||raw[q+3]!==6||y+j*ch>HORIZON)continue;
+   if(row[i]==='.'){for(let c=0;c<3;c++)cells[q+c]*=.35;continue}
+   const c=j===2?[255,238,222]:j<2?[236,226,232]:[206,190,206];cells[q]=c[0];cells[q+1]=c[1];cells[q+2]=c[2];cells[q+3]=row.charCodeAt(i)
+  }});
+  const q=4*((J+3)*C+I+6);if(blink&&I+6>=0&&I+6<C&&raw[q+3]===6){cells[q]=255;cells[q+1]=60;cells[q+2]=48;cells[q+3]=42}
+ }
  for(const [x,y,z] of w.labels)for(let i=0;i<4;i++){const I=floor((x+i*cw)/cw),J=floor(y/ch);if(I<0||I>=C||J<0||J>=R)continue;const k=J*C+I;if(w.depth[4*C*J+2*I]>z+.05)continue;const q=k*4;cells[q]=255;cells[q+1]=236;cells[q+2]=200;cells[q+3]='WINE'.charCodeAt(i)}
  // Eyes are single letters, unless something passes in front of them.
  for(const [x,y,z,code,col] of w.marks){const i=floor(x/cw),j=floor(y/ch);if(i<0||j<0||i>=C||j>=R)continue;const k=j*C+i,d=4*C*j+2*i;if(w.depth[d]>z+.5||raw[k*4+3]>4)continue;const q=k*4;cells[q]=col[0];cells[q+1]=col[1];cells[q+2]=col[2];cells[q+3]=code}
