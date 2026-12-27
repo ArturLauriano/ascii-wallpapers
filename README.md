@@ -10,6 +10,16 @@ Each scene combines 3D models, converted to characters on every frame, with a ba
 
 Each ZIP works on all the screen sizes [listed below](#resolutions).
 
+### Rainy Street · Ramen Night
+
+![Rainy Street · Ramen Night](themes/chuva/preview.jpg)
+
+A narrow street in Japan on a rainy night, drawn like a cartoon: flat colours, one hard shadow and an ink line around everything. At his counter the ramen cook goes over the same pot all night: he stirs it, lifts the noodles to look at them, chops spring onions and throws them in. People stroll by in straight lines under their umbrellas, across the street and along it. Every raindrop falls until it meets something: it bursts on the umbrellas, the signs, the vending machine, the roof and the dog's red rain cape, slides down the cloth, the glass or from leaf to leaf, hangs on the edge and drips to the ground. A woman with a red umbrella waits with her shiba, in a loose red cape with a hood and four yellow rubber boots, which sniffs the ground and taps the puddle with its paw. The ground is a real street: a pavement of stone slabs with a kerb and a gutter on each side, damp asphalt with worn white lines, and a few puddles. Each puddle is a mirror traced ray by ray: the neon signs, the lit shop, the vending machine, the dog and whoever passes by appear in it upside down, and every raindrop that falls in bends the picture with a ring.
+
+- Click **anywhere** and the dog wags its tail, sits down and looks at you. After a while it gets up again. Click again to keep it sitting.
+
+**[Download for Lively (ZIP, 1 MB)](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/RAINY-STREET-Lively.zip)** · [Theme code](themes/chuva)
+
 ### Jazz Club · Seaside
 
 ![Jazz Club · Seaside](themes/jazz/preview.jpg)
@@ -125,6 +135,7 @@ There is a single engine, and each wallpaper is a folder. A new theme does not t
 ```text
 core/               engine: 3D meshes, light, routes, letter selection and page
 themes/
+  chuva/            rainy Japanese street
   jazz/             jazz quintet by the sea
   treno/            Christmas sleigh
   gatas/            living room on Christmas night
