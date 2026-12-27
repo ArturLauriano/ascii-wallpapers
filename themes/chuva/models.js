@@ -225,7 +225,7 @@ function lady(w,m){
 // THE DOG, a shiba in a loose red rain cape and yellow rubber boots. The cape has a hood with room for the ears;
 // only the face and the tail are out. It stands sideways; the head turns from the side view (look 0)
 // to straight at us (look 1). m: X, z, k, dir, sit 0..1, look, wag (-1..1), paw 0..1, sniff, joy, tilt, blink, breath.
-const FUR=[250,132,52],CREAM=[255,240,216],CAPE=[238,38,46],FOLD=[150,14,34],BOOT=[255,206,34],SOLE=[196,128,10],DARK=[34,20,22];
+const FUR=[250,132,52],CREAM=[255,240,216],CAPE=[238,38,46],FOLD=[84,6,20],BOOT=[255,206,34],SOLE=[196,128,10],DARK=[34,20,22];
 function shiba(w,m){
  stand(w,m.X,m.z,m.dir,m.k);const {sit:s,look:h,joy=0,paw=0,sniff=0,breath:b}=m,e=(a,c)=>mix(a,c,s),f=1-h,dip=s*(1-s)*.10;
  const chest=[e(.165,.115),e(.355,.365)+.004*b-dip],rump=[e(-.175,-.125),e(.345,.155)-dip*.5];
@@ -246,7 +246,7 @@ function shiba(w,m){
  const hem=[H(.375,.225,.300,.185,0),H(.290,.178,.225,.140,1),H(.195,.222,.130,.180,0),H(.080,.176,.035,.120,1),H(-.030,.216,-.070,.150,0),H(-.150,.174,-.165,.075,1),H(-.265,.214,-.275,.095,0),H(-.375,.182,-.335,.052,1)];
  form([V(.290,.520,.235,.530),V(.340,.380,.275,.360),...hem,V(-.368,.310,-.328,.185),V(-.300,.445,-.255,.325),V(-.150,.512,-.115,.455),V(.040,.530,-.010,.550),V(.150,.580,.080,.600)],CAPE,{shade:.26,m:4});
  // Folds run from the shoulders to the hem, and a seam follows the hem.
- const top=V(.170,.500,.110,.500);for(const [i,k] of [[2,.42],[4,.40],[6,.44]]){const q=hem[i],r=lerp2(top,q,k),o=lerp2(r,q,.55);wire([r,[o[0]-.012*(3-i)*.5,o[1]+.022*(i>3?1:.3)],[q[0],q[1]+.012]],.008,FOLD,4)}
+ const top=V(.170,.500,.110,.500);for(const [i,k] of [[2,.42],[4,.40],[6,.44]]){const q=hem[i],r=lerp2(top,q,k),o=lerp2(r,q,.55);wire([r,[o[0]-.012*(3-i)*.5,o[1]+.022*(i>3?1:.3)],[q[0],q[1]+.012]],.013,FOLD,4)}
  wire(hem.map((p,i)=>[p[0]*.965+(i?0:-.004),p[1]+.034]),.005,FOLD,3);
  // Head inside its hood.
  const hx=e(.235,.140)+.05*sniff,hy=e(.625,.665)-.17*sniff+.004*b-dip,neck=[mix(chest[0],hx,.55)-.01,mix(chest[1],hy,.50)];
@@ -263,7 +263,7 @@ function shiba(w,m){
  const mx=.140*f;disc(...q(mx,-.045),mix(.082,.068,h)*K,.050*K,CREAM,{ink:h>.7?0:.7,shade:0,rim:0});
  disc(...q(mix(.212,0,h),mix(-.022,-.022,h)),.030*K,.022*K,DARK,{ink:0,shade:0,rim:0});
  // Mouth: a smile, with the tongue out when it is happy.
- if(joy>.3&&h>.5){form([q(-.048,-.062),q(0,-.054),q(.048,-.062),q(.030,-.105),q(0,-.118),q(-.030,-.105)],[122,30,40],{ink:0,shade:0,rim:0});disc(...q(0,-.098-.010*(m.pant||0)),.024*K,.026*K,[255,118,130],{ink:0,shade:0,rim:0})}
+ if(joy>.3&&h>.5){form([q(-.048,-.062),q(0,-.054),q(.048,-.062),q(.030,-.105),q(0,-.118),q(-.030,-.105)],[92,14,28],{ink:0,shade:0,rim:0});disc(...q(0,-.098-.010*(m.pant||0)),.024*K,.026*K,[255,84,108],{ink:0,shade:0,rim:0})}
  else if(h>.5){wire([q(-.036,-.074),q(-.012,-.082),q(0,-.050),q(.012,-.082),q(.036,-.074)],.007*K,DARK,2)}
  else wire([q(mx+.055,-.066),q(mx+.010,-.084),q(mx-.045,-.066)],.007*K,DARK,2);
  // Eyes and the two pale dots over them.

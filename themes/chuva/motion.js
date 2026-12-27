@@ -337,12 +337,21 @@ function runoff(w,now){
   if(A<.24)crown(m,x,y,D+.03,A/.24,1,true);if(A<.9){const Y=y+10+70*creep(A/.9),a=2*floor(x/cw),j=2*floor(Y/ch);if(j<2*R&&abs(depth[j*2*C+a]-D)<.02)m.push([x,Y,D+.03,48,white,.95*(1-A*.6)])}
  }
 }
+const INKS='.:;-+=icosxaeO0S8B#$@';
 function particles(w,put){
  const {cells,raw,cols:C,rows:R,cw,ch,W,L,wet,depth,vis}=w,now=mod(w.tick,JOURNEY),t=now/JOURNEY;
  // Letters of the ground: full ones where a puddle mirrors, those of the stone and the asphalt elsewhere.
  for(let n=0;n<wet.length;n++){if(!vis[n])continue;const s=wet[n],q=s.k*4,l=w.shade[s.k]+(s.n-.5)*14;cells[q+3]=l<13?32:s.puddle>.5?l<26?46:l<44?58:l<68?61:l<100?111:l<150?48:56:s.code}
- // Flat colour, flat letters: one letter for the light and one for the shadow of a drawing. Its ink stays empty.
- for(let k=0,n=C*R;k<n;k++){if(raw[k*4+3]>4||cells[k*4+3]===47||cells[k*4+3]===92||cells[k*4+3]===124&&w.shade[k]>40)continue;const v=w.shade[k];cells[k*4+3]=v<34?32:v<70?58:v<110?61:v<150?111:v<205?48:56}
+ // Letters of the people, the dog and what they hold. The brighter, the fuller the letter, and neighbours differ, so that
+ // the type shows. Where light meets dark a stroke follows the outline. The ink stays empty.
+ const noise=w.noise,lum=w.shade;
+ for(let j=0,k=0;j<R;j++)for(let i=0;i<C;i++,k++){
+  const q=k*4;if(raw[q+3]>4)continue;const v=lum[k];if(v<44){cells[q+3]=32;continue}
+  const l=i?lum[k-1]:v,r=i<C-1?lum[k+1]:v,u=j?lum[k-C]:v,d=j<R-1?lum[k+C]:v,x=r-l,y=d-u,X=abs(x),Y=abs(y),e=min(l,r,u,d)<50&&X+Y>42;let g=.80+.42*sat((v-60)/130);
+  if(e){cells[q+3]=X>2.1*Y?124:Y>2.3*X?(y>0?45:95):x*y>0?47:92;g=1.12}
+  else cells[q+3]=INKS.charCodeAt(max(0,min(INKS.length-1,floor((v-30)/225*(INKS.length-4)+noise[k]*3.4-.2))));
+  for(let c=0;c<3;c++)cells[q+c]=clamp8(raw[q+c]*g+6)
+ }
  if(!w.tubes){w.tubes=[];for(const s of L.signs){const p=L.see(s.X,s.Y,s.z),a=s.w*p[2]/2,b=s.h*p[2];for(let j=max(0,Math.ceil((p[1]-b)/ch));j<min(R,floor(p[1]/ch));j++)for(let i=max(0,Math.ceil((p[0]-a)/cw));i<min(C,floor((p[0]+a)/cw));i++)w.tubes.push(j*C+i)}}
  for(const k of w.tubes)if(raw[k*4+3]>4){const v=w.shade[k];cells[k*4+3]=v>150?56:v>95?48:v>60?58:32}
  const over=(x,y,D,code,r,g,b,k)=>{const i=floor(x/cw),j=floor(y/ch);if(i<0||i>=C||j<0||j>=R||depth[4*C*j+2*i]>D)return;const q=4*(j*C+i);cells[q]=clamp8(mix(cells[q],r,k));cells[q+1]=clamp8(mix(cells[q+1],g,k));cells[q+2]=clamp8(mix(cells[q+2],b,k));cells[q+3]=code};
