@@ -10,8 +10,13 @@ function layout(W){
  L.edgeL=FOCAL*L.left/L.vx;L.edgeR=FOCAL*L.right/(W-L.vx);
  // The ramen shop: opening above the counter, and its door. z0 is the end closer to us.
  L.shop={z0:5.5,z1:8.8,sill:.86,top:2.62,end:11.3};
- // Places where people come from and go to. Side -1 is the left wall.
- L.doors={ramen:{side:-1,z0:9.35,z1:10.7,y:2.12},cafe:{side:1,z0:11.9,z1:13.3,y:2.12},alleyL:{side:-1,z0:21,z1:24,y:9},alleyR:{side:1,z0:27,z1:32,y:9}};
+ L.doors={ramen:{side:-1,z0:9.35,z1:10.7,y:2.12},cafe:{side:1,z0:14.3,z1:15.9,y:2.12}};
+ // Openings between the houses, from near to far. People come and go behind their corners.
+ L.alleys={left:[[11.3,13.1],[21,24],[45,49]],right:[[9,12.4],[21,24],[45,49]]};
+ // Vending machine; edge: its left side as a slope, because it hides who is behind it.
+ L.vendor={X:L.right-.62,z:8.15,w:.43,h:1.84};L.vendor.edge=(L.vendor.X-L.vendor.w*1.18)/L.vendor.z;
+ // She waits there with her dog.
+ L.lady={X:.38*pick(1,1.2,1.4),z:5.0};L.dog={X:1.30*pick(1,1.06,1.12),z:4.55,k:1.06};
  // Boards that face us: middle X, bottom Y, depth, width and height.
  L.signs=[
   {id:'karaoke',X:L.right-.06,Y:2.02,z:9.2,w:.62,h:1.76,text:['ka','ra','o','ke'],ink:[255,104,196],back:[34,4,22]},
@@ -20,6 +25,8 @@ function layout(W){
  ];
  L.poles=[{X:-L.left+.86,z:15.5,r:.15,y:9},{X:-L.left+.7,z:25,r:.14,y:9},{X:-L.left+.7,z:38,r:.14,y:9}];
  L.lamp={X:-L.left+1.75,Y:4.3,z:15.5};
+ // Things on the ground that the water mirrors: middle, distance, half width and height.
+ L.stands=[{X:L.vendor.X-.03,z:L.vendor.z,w:.50,h:1.86},{X:-L.left+pick(.05,.22,.22),z:pick(4.42,4.28,4.28),w:.42,h:1.10},{X:L.right-.42,z:13.2,w:.24,h:.95}];
  L.lantern={X:-L.left+.16,Y:1.62,z:5.02,r:.235,h:.86};
  return L
 }

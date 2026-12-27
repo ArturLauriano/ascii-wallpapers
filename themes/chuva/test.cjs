@@ -1,23 +1,27 @@
-// The cook follows his recipe, people keep apart, and a click makes the dog wag, sit and look at us.
+// The cook never leaves his pot, people walk in straight lines, and a click makes the dog wag, sit and look at us.
 module.exports=({w,W,snap,assert})=>{
- const PI=Math.PI,dog=t=>{snap(t);return w.dog},apart=(a,b)=>Math.abs(((a-b+PI)%(2*PI)+2*PI)%(2*PI)-PI);
+ const dog=t=>{snap(t);return w.dog};let near=0;const seen=new Map();
  for(let t=0;t<120;t+=.5){
-  w.pose(t%40,t);const all=[...w.crowd.map(([,m])=>m),w.lady];
-  for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++)assert(Math.hypot(all[i].X-all[j].X,all[i].z-all[j].z)>.6,'chuva: duas pessoas se atravessam em '+t+' s');
-  const x=w.L.see(w.dog.X,0,w.dog.z)[0];assert(x>W*.12&&x<W*.92&&w.dog.z<w.lady.z,'chuva: o cachorro sai de vista em '+t+' s')
+  w.pose(t%40,t);const all=w.crowd.map(([,m])=>m);near+=all.some(m=>m.z<20);
+  assert(new Set(w.crowd.map(([q])=>q.who)).size===w.crowd.length,'chuva: a mesma pessoa aparece duas vezes em '+t+' s');
+  for(let i=0;i<all.length;i++){
+   const m=all[i];assert(Math.hypot(m.X-w.lady.X,m.z-w.lady.z)>2,'chuva: alguém esbarra na moça em '+t+' s');
+   for(let j=i+1;j<all.length;j++)assert(Math.hypot(m.X-all[j].X,m.z-all[j].z)>.95,'chuva: duas pessoas se atravessam em '+t+' s')
+  }
+  // Same view, same direction and same pace from the first step to the last.
+  for(const [q,m] of w.crowd){const p=seen.get(q);if(p&&t-p.t===.5&&m.dist>p.m.dist){const v=[m.X-p.m.X,m.z-p.m.z];assert(m.view===p.m.view&&m.dir===p.m.dir,'chuva: alguém vira no caminho em '+t+' s');if(p.v)assert(Math.hypot(v[0]-p.v[0],v[1]-p.v[1])<1e-6,'chuva: alguém sai da linha reta em '+t+' s');seen.set(q,{t,m,v})}else seen.set(q,{t,m})}
  }
- assert(w.crowd.length>0,'chuva: rua vazia');
- // Nobody is in a hurry, and no step jumps, not even when the walk stops for a click and goes on.
- const smoothWalk=(a,b)=>{let p=dog(a),q=w.lady;for(let t=a+1/12;t<b;t+=1/12){const d=dog(t);assert(Math.hypot(d.X-p.X,d.z-p.z)<.09&&Math.hypot(w.lady.X-q.X,w.lady.z-q.z)<.09,'chuva: salto no passeio em '+t.toFixed(2)+' s');assert(apart(d.yaw,p.yaw)<.5&&apart(d.look,p.look)<.6,'chuva: o cachorro gira de repente em '+t.toFixed(2)+' s');p=d;q=w.lady}};
+ assert(near>170,'chuva: rua vazia por muito tempo');
+ const {rgb,hatch}=(w.pose(3,3),w);let cook=0;for(let k=0;k<hatch.length;k++)if(hatch[k]&&rgb[k])cook++;assert(cook>4000,'chuva: o cozinheiro sumiu');
  for(const at of [3,14,24,36]){
-  assert(dog(at).sit===0,'chuva: o cachorro senta sem clique');
-  w.gesture(W/2,900,at);smoothWalk(at,at+4);
-  const d=dog(at+4),us=Math.atan2(-d.X,-d.z);assert(d.sit>.99&&apart(d.look,us)<.1,'chuva: o cachorro não sentou olhando para nós');
+  let p=dog(at);assert(p.sit===0&&p.look===0,'chuva: o cachorro senta sem clique');w.gesture(W/2,900,at);
+  for(let t=at+1/24;t<at+13;t+=1/24){w.pose(t%40,t);const d=w.dog;assert(Math.abs(d.sit-p.sit)<.12&&Math.abs(d.look-p.look)<.2&&Math.abs(d.wag-p.wag)<.9,'chuva: o cachorro dá um salto em '+t.toFixed(2)+' s');p=d}
+  assert(p.sit===0&&w.sitting===null,'chuva: o cachorro não se levantou');
+  w.gestures.length=0;w.answered=null;w.gesture(W/2,900,at);dog(at);const d=dog(at+4);assert(d.sit>.99&&d.look>.99,'chuva: o cachorro não sentou olhando para nós');
   const tail=[4,4.1,4.2,4.3].map(e=>dog(at+e).wag);assert(Math.max(...tail)-Math.min(...tail)>.5,'chuva: o rabo não balança');
-  smoothWalk(at+4.3,at+13);const e=w.dog;assert(e.sit===0&&w.sitting===null,'chuva: o cachorro não voltou a passear');
-  w.gestures.length=0;w.answered=null;w.lag=0
+  w.gestures.length=0;w.answered=null;w.sitting=null
  }
  // A second click keeps the dog sitting.
- w.gesture(W/2,900,50);dog(50);dog(54);w.gesture(W/2,900,54);dog(54);assert(dog(60).sit>.99,'chuva: o segundo clique não prolongou');dog(75);
- w.gestures.length=0;w.answered=null;w.lag=0;w.sitting=null
+ w.gesture(W/2,900,50);dog(50);dog(54);w.gesture(W/2,900,54);dog(54);assert(dog(61).sit>.99,'chuva: o segundo clique não prolongou');dog(75);
+ w.gestures.length=0;w.answered=null;w.sitting=null
 };

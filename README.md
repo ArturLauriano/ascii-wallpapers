@@ -14,9 +14,9 @@ Each ZIP works on all the screen sizes [listed below](#resolutions).
 
 ![Rainy Street · Ramen Night](themes/chuva/preview.jpg)
 
-A narrow street in Japan on a rainy night. At the ramen counter the cook makes one bowl every 30 seconds: he stirs the pot, lifts the noodles and shakes the water off, pours the broth, sprinkles spring onions and takes the bowl to the customer. People stroll by under their umbrellas, on their way in and out of the ramen shop, the café and the alleys. A woman with a red umbrella walks her shiba while she waits, and now and then stops to look at the kitchen. The rain falls slowly, each drop lands on its own spot, and the neon signs melt into the wet asphalt.
+A narrow street in Japan on a rainy night, drawn like a cartoon: flat colours, one hard shadow and an ink line around everything. At his counter the ramen cook goes over the same pot all night: he stirs it, lifts the noodles to look at them, chops spring onions and throws them in. People stroll by in straight lines under their umbrellas, across the street and along it. A woman with a red umbrella waits with her shiba, which sniffs the ground and taps the puddle with its paw. The wet ground is a mirror traced ray by ray: the neon signs, the lit shop, the vending machine, the dog and everyone who passes appear in it upside down, and every raindrop bends the picture with a ring.
 
-- Click **anywhere** and the dog wags its tail, sits down and looks at you. After a while it gets up and the walk goes on. Click again to keep it sitting.
+- Click **anywhere** and the dog wags its tail, sits down and looks at you. After a while it gets up again. Click again to keep it sitting.
 
 **[Download for Lively (ZIP, 1 MB)](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/RAINY-STREET-Lively.zip)** · [Theme code](themes/chuva)
 
