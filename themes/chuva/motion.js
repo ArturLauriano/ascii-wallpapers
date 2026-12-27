@@ -121,7 +121,40 @@ function pose(w,time,now){
 // WATER AND LIGHT
 const neonAt=(id,now)=>{const t=mod(now,20);if(id==='karaoke')return t>13&&t<14.1?[.25,1,.35,1,1,.3,1][floor((t-13)/.158)]??1:.96+.04*sin(t*TAU*3);if(id==='cafe')return .95+.05*sin(t*TAU*.5);return 1};
 function halo(w,list,x,y,rx,ry,c,a){const {cols:C,rows:R,cw,ch}=w;for(let j=max(0,floor((y-ry)/ch));j<min(R,(y+ry)/ch);j++)for(let i=max(0,floor((x-rx)/cw));i<min(C,(x+rx)/cw);i++){const d=Math.hypot(((i+.5)*cw-x)/rx,((j+.5)*ch-y)/ry);if(d<1)list.push(j*C+i,(1-d)**2*a,c)}}
-// THE WET GROUND IS A MIRROR, traced ray by ray. A ray leaves the eye, touches the water in one letter of the
+// THE GROUND. A pavement of slabs along each wall, a kerb, a gutter and a road of damp asphalt with a worn white line
+// on each side. At the mouths of the alleys the pavement stops and the road goes on. Lamps, signs and the shop
+// light it. Gives the colour of one letter, its character and how wet it is: 0 damp, 1 puddle.
+const covers=(x,d,a,b)=>sat((min(x+d/2,b)-max(x-d/2,a))/d);
+function groundAt(L,X,z){
+ const dx=6*z/FOCAL,dz=8*z*z/(EYE*FOCAL),left=X<(L.kerbA+L.kerbB)/2,out=left?L.kerbA-X:X-L.kerbB,open=(left?L.alleys.left:L.alleys.right).some(([a,b])=>z>a+.15&&z<b-.15);
+ const grain=smoothNoise(X*31,z*13)*.5+smoothNoise(X*9+3,z*4+1)*.5,patch=smoothNoise(X*.9+5,z*.5+2);let col,code,wet=0;
+ // Asphalt: grainy, with older and newer patches.
+ const k=.74+.34*grain+.30*(patch-.5);col=[98*k,104*k,128*k];code=grain>.60?61:grain>.46?58:grain>.30?46:39;
+ if(!open){
+  const paint=covers(-out,dx,.26,.36)*(smoothNoise(X*14+2,z*5+7)>.30?1:.35);if(paint>.2){col=col.map((v,i)=>mix(v,[224,228,234][i],paint*.85));code=paint>.6?61:45}
+  const gutter=covers(out,dx,-.13,0),kerb=covers(out,dx,0,.15),slab=covers(out,dx,.15,9);
+  if(gutter>.4){col=[20,23,34];code=45;wet=.62*smooth(.44,.58,smoothNoise(X*.5+3,z*1.1+8))}
+  if(slab>.5){
+   const row=floor((out-.15)/.42),v=(out-.15)/.42-row,shift=z/.62+(row&1)*.5,n=floor(shift),tone=.78+.40*hash(row+(left?0:9),n)+.12*(grain-.5);
+   col=[104*tone,98*tone,104*tone];code=grain>.55?61:58;
+   const across=dz<.30&&floor(shift+dz/1.24)!==floor(shift-dz/1.24),alongIt=dx<.10&&v*.42<max(dx*1.25,.020);if(across||alongIt){col=[26,24,34];code=across?45:left?47:92}
+  }
+  if(kerb>.4){const joint=dz<.25&&floor((z+dz/2)/.9)!==floor((z-dz/2)/.9);col=joint?[60,62,76]:out<.05?[104,108,128]:[206,208,218];code=joint?45:out<.055?58:61}
+ }
+ // Manhole cover: a ring with a pattern inside.
+ {const d=Math.hypot(X-mix(L.kerbA,L.kerbB,.335),(z-4.55)*1)/.33;if(d<1){const e=d>.86||d<.60&&d>.46;col=e?[168,160,160]:(floor((X+9)*13)+floor(z*9))&1?[122,116,122]:[60,60,72];code=e?61:43}}
+ // Puddles: an uneven outline, and a dark damp edge around the water.
+ let d=9;for(const [px,pz,a,b] of L.puddles)d=min(d,Math.hypot((X-px)/a,(z-pz)/b));
+ d+=.62*(smoothNoise(X*2.6+7,z*1.7+3)-.5)+.22*(smoothNoise(X*7+1,z*4+9)-.5);if(!open&&out>-.05)d=9;
+ wet=max(wet,1-smooth(.90,1.0,d));const damp=1-smooth(1.0,1.55,d),dark=1-.42*damp;
+ // Light that falls on it.
+ const pool=(x,Z,r,c,p)=>{const q=((X-x)**2+((z-Z)*.8)**2)/(r*r);return c.map(v=>v*p/(1+q*q+q))},S=L.shop,[ka,ca,sa]=L.signs,V=L.vendor,B=L.lantern;
+ const sum=[.50,.60,.90];for(const c of [pool(-L.left,max(S.z0,min(S.end-.6,z)),1.15,[1,.58,.24],1.9),pool(B.X+.2,B.z-.2,.85,[1,.22,.14],1.0),z<V.z?pool(V.X,V.z-.1,.95,[.50,.72,1],1.4):[0,0,0],pool(ka.X-.2,ka.z,1.7,[1,.24,.66],1.0),pool(ca.X,ca.z,2.1,[.24,.90,1],.9),pool(L.right,15,1.5,[1,.62,.3],1.0),pool(sa.X,sa.z,1.4,[1,.72,.36],.8),pool(L.lamp.X,L.lamp.z,2.2,[1,.78,.46],1.3)])for(let i=0;i<3;i++)sum[i]+=c[i];
+ // Things that stand on it leave a small shadow.
+ let shade=1;for(const s of L.stands)shade*=1-.60*exp(-(((X-s.X)/(s.w*1.1))**4)-(((z-s.z)/.30)**2));
+ const haze=sat((z-9)/45);return {wet,damp,code,col:col.map((v,i)=>mix(v*sum[i]*dark*shade,[34,52,92][i],haze))}
+}
+// THE PUDDLES ARE MIRRORS, traced ray by ray. A ray leaves the eye, touches the water in one letter of the
 // ground, bounces and meets a wall, something standing or somebody. In this perspective that meeting point is in
 // the same column, as far above the foot of the thing as the letter is below it. Height grows a little with the
 // distance, so tall signs still fit on the ground.
@@ -134,13 +167,13 @@ function water(w){
   // Where the bounced ray lands on what never moves.
   const wall=min(60,x<L.vx?L.left*FOCAL/(L.vx-x+1e-3):L.right*FOCAL/(x-L.vx+1e-3)),foot=L.hy+EYE*FOCAL/wall;let q=max(0,y-foot),src=foot-q*(1+HIGH*q);
   for(const s of stands)if(x>s.x0&&x<s.x1&&y>s.foot){const g=y-s.foot;if(g*(1+.0008*g)<s.h){src=s.foot-g*(1+.0008*g);break}}
-  // Puddles are still and sharp, the asphalt between them is rough and smears the light downwards.
-  const z=FOCAL*EYE/(y-L.hy),gx=(x-L.vx)*z/FOCAL,n=.62*smoothNoise(gx*1.15+7,z*.62+3)+.38*smoothNoise(gx*2.7+1,z*1.5+9),near=exp(-(((gx-L.lady.X-.45)/1.35)**2)-((z-3.9)/1.1)**2),puddle=smooth(.40,.52,n+.35*near);
-  index[j*C+i]=list.length;list.push({k:j*C+i,i,j,x,y,X,Y,q:y-L.hy,n:random(),m:random(),row:floor(src/ch),puddle,fade:sat((src+30)/120),far:(Y*SX+X)*4})
+  // Only puddles mirror. The damp ground next to them keeps a faint, smeared trace.
+  const z=FOCAL*EYE/(y-L.hy),gx=(x-L.vx)*z/FOCAL,g=groundAt(L,gx,z),puddle=g.wet;
+  index[j*C+i]=list.length;list.push({k:j*C+i,i,j,x,y,X,Y,q:y-L.hy,n:random(),m:random(),row:floor(src/ch),puddle,dry:g.col,code:g.code,damp:g.damp,fade:sat((src+30)/120),far:(Y*SX+X)*4})
  }
  // The scenery without anybody in front, for rays that pass behind a person.
  const [back,front]=w.planes,plain=w.plain=new Uint8Array(C*R*3);for(let j=0;j<R;j++)for(let i=0;i<C;i++)for(let c=0;c<3;c++){let v=0;for(const [a,b] of [[.25,.25],[.75,.25],[.25,.75],[.75,.75]]){const u=(min(SY-1,floor((j+b)*ch/TYPE.mapY))*SX+min(SX-1,floor((i+a)*cw/TYPE.mapX)))*4,k=front[u+3]/255;v+=mix(back[u+c]*.72,front[u+c],k)}plain[(j*C+i)*3+c]=v/4}
- w.wetAt=index;w.mir=new Float32Array(list.length*3);w.nx=new Float32Array(list.length);w.ny=new Float32Array(list.length);w.vis=new Uint8Array(list.length);
+ w.wetAt=index;w.mir=new Float32Array(list.length*3);w.nx=new Float32Array(list.length);w.ny=new Float32Array(list.length);w.vis=new Uint8Array(list.length);w.under=new Float32Array(list.length);
  return list
 }
 function mirror(w,now){
@@ -152,8 +185,11 @@ function mirror(w,now){
   const i0=max(0,floor(b.x0/cw)),i1=min(C-1,floor(b.x1/cw)),j0=max(0,Math.ceil(b.foot/ch-.6)),j1=min(R-1,floor((b.foot+b.h)/ch));
   for(let j=j0;j<=j1;j++){const src=floor((2*b.foot-(j+.5)*ch)/ch+.2);if(src<0||src>=R)continue;for(let i=i0;i<=i1;i++){const n=wetAt[j*C+i];if(n<0)continue;const a=src*C+i,D=depth[4*C*src+2*i];if(abs(D-b.D)>.02||raw[a*4+3]>4)continue;const q=a*4,m=n*3;mir[m]=raw[q]*1.1;mir[m+1]=raw[q+1]*1.1;mir[m+2]=raw[q+2]*1.1}}
  }
+ // Feet and paws leave a soft shadow on the dry ground.
+ const under=w.under.fill(1);
+ for(const b of w.boards){const x=(b.x0+b.x1)/2,rx=(b.x1-b.x0)*.46,ry=max(5,(b.foot-L.hy)*.055);for(let j=max(0,floor((b.foot-ry*2)/ch));j<=min(R-1,(b.foot+ry*2)/ch);j++)for(let i=max(0,floor((x-rx*1.5)/cw));i<=min(C-1,(x+rx*1.5)/cw);i++){const n=wetAt[j*C+i];if(n>=0)under[n]*=1-.62*exp(-((((i+.5)*cw-x)/rx)**4)-(((j+.5)*ch-b.foot)/ry)**2)}}
  // Slope of the water: slow waves, and a round wave from every drop that falls in a puddle.
- for(let n=0;n<N;n++){const s=wet[n],k=.35+s.q/420;nx[n]=k*(1.0*sin(s.y*.21-31*t+1.3*sin(s.x*.011+7*t))+.55*sin(s.y*.47+s.x*.017+47*t));ny[n]=k*.55*sin(s.x*.030+s.y*.10-23*t)}
+ for(let n=0;n<N;n++){const s=wet[n];if(s.puddle<.02&&s.damp<.02)continue;const k=.35+s.q/420;nx[n]=k*(1.0*sin(s.y*.21-31*t+1.3*sin(s.x*.011+7*t))+.55*sin(s.y*.47+s.x*.017+47*t));ny[n]=k*.55*sin(s.x*.030+s.y*.10-23*t)}
  for(const g of w.rings){
   const e=1.5,i0=max(0,floor((g.x-g.rx*e)/cw)),i1=min(C-1,floor((g.x+g.rx*e)/cw)),j0=max(0,floor((g.y-g.ry*e)/ch)),j1=min(R-1,floor((g.y+g.ry*e)/ch));
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const n=wetAt[j*C+i];if(n<0)continue;const X=((i+.5)*cw-g.x)/g.rx,Y=((j+.5)*ch-g.y)/g.ry,d=Math.hypot(X,Y);if(d<.45||d>e)continue;const v=g.k*sin((d-1)*8)*(1-sat(abs(d-1)/.55))*4.2/(d+.01);nx[n]+=X*v;ny[n]+=Y*v}
@@ -161,11 +197,12 @@ function mirror(w,now){
  // Second look: every letter reads the mirror through the slope; rough ground mixes rays spread up and down.
  const pick=(i,j,o)=>{const n=i<0||i>=C||j<0||j>=R?-1:wetAt[j*C+i];return n<0?o:n};
  for(let n=0;n<N;n++){
-  if(!vis[n])continue;const s=wet[n],q=s.k*4,p=s.puddle,di=Math.round(nx[n]),dj=ny[n],reach=(1-p)*(2+s.q/46)+.4,rays=p>.9?2:5;let r=0,g=0,b=0;
+  if(!vis[n])continue;const s=wet[n],q=s.k*4,p=s.puddle,u=under[n],c=s.dry;if(p<.02&&s.damp<.02){raw[q]=clamp8(c[0]*u);raw[q+1]=clamp8(c[1]*u);raw[q+2]=clamp8(c[2]*u);raw[q+3]=6;shade[s.k]=max(raw[q],raw[q+1],raw[q+2]);continue}
+  const di=Math.round(nx[n]),dj=ny[n],reach=(1-p)*(2+s.q/46)+.4,rays=p>.9?2:5;let r=0,g=0,b=0;
   for(let e=0;e<rays;e++){const v=((e+s.m)/rays-.5)*2*reach,m=pick(s.i+di+(e&1&&p<.5?1:0),Math.round(s.j+dj+v),n)*3;r+=mir[m];g+=mir[m+1];b+=mir[m+2]}
   // Fresnel: water far away, seen at a low angle, gives back almost everything.
-  const F=(.50+.50*exp(-s.q/190))*(.62+.38*p)/rays*1.18,glow=mix(.95,.45,p)*(1+.35*nx[n]/(1+abs(nx[n]))),X=max(0,min(w.W/TYPE.mapX-1,s.X+di*2)),f=(s.Y*(w.W/TYPE.mapX)+X)*4,h=w.shadow[s.k]*.35+.65;
-  r=r*F+far[f]*glow*h;g=g*F+far[f+1]*glow*h;b=b*F+far[f+2]*glow*h;
+  const F=(.50+.50*exp(-s.q/190))*(.62+.38*p)/rays*1.18,glow=mix(.95,.45,p)*(1+.35*nx[n]/(1+abs(nx[n]))),X=max(0,min(w.W/TYPE.mapX-1,s.X+di*2)),f=(s.Y*(w.W/TYPE.mapX)+X)*4,a=max(p,s.damp*.16),e=(1-max(p,s.damp*.10))*u;
+  r=(r*F+far[f]*glow)*a+c[0]*e;g=(g*F+far[f+1]*glow)*a+c[1]*e;b=(b*F+far[f+2]*glow)*a+c[2]*e;
   raw[q]=clamp8(r);raw[q+1]=clamp8(g);raw[q+2]=clamp8(b);raw[q+3]=6;shade[s.k]=max(raw[q],raw[q+1],raw[q+2])
  }
 }
@@ -195,7 +232,7 @@ function rainOf(w){
  const {W,L}=w,o=[],random=rng(1207);for(let i=0;i<7;i++)random();
  for(let i=0,n=W*.13|0;i<n;i++){
   const x=random()*W,low=x<L.vx?(L.vx-x)*EYE/L.left:(x-L.vx)*EYE/L.right,q=max(24,low+8)+pow(random(),.9)*(660-low),v=speedAt(q),fall=L.hy+q+60,turns=max(1,Math.round(JOURNEY/(fall/v+.25+random()*.5)));
-  o.push({x,q,v,time:fall/v,turns,p:random(),D:200-FOCAL*EYE/q,len:q>330?6:q>190?5:q>90?4:3,light:mix(.45,1,sat(q/420)),ring:q>80&&q<540&&i%2===0,s:random()})
+  o.push({x,q,v,time:fall/v,turns,p:random(),D:200-FOCAL*EYE/q,len:q>330?6:q>190?5:q>90?4:3,light:mix(.45,1,sat(q/420)),ring:q>60&&q<550,s:random()})
  }
  return o
 }
@@ -302,8 +339,8 @@ function runoff(w,now){
 }
 function particles(w,put){
  const {cells,raw,cols:C,rows:R,cw,ch,W,L,wet,depth,vis}=w,now=mod(w.tick,JOURNEY),t=now/JOURNEY;
- // Letters of the ground: full ones where a puddle mirrors, flat ones on the rough asphalt.
- for(let n=0;n<wet.length;n++){if(!vis[n])continue;const s=wet[n],q=s.k*4,l=w.shade[s.k]+(s.n-.5)*14;cells[q+3]=l<13?32:s.puddle>.5?l<26?46:l<44?58:l<68?61:l<100?111:l<150?48:56:l<30?46:l<62?45:l<110?126:61}
+ // Letters of the ground: full ones where a puddle mirrors, those of the stone and the asphalt elsewhere.
+ for(let n=0;n<wet.length;n++){if(!vis[n])continue;const s=wet[n],q=s.k*4,l=w.shade[s.k]+(s.n-.5)*14;cells[q+3]=l<13?32:s.puddle>.5?l<26?46:l<44?58:l<68?61:l<100?111:l<150?48:56:s.code}
  // Flat colour, flat letters: one letter for the light and one for the shadow of a drawing. Its ink stays empty.
  for(let k=0,n=C*R;k<n;k++){if(raw[k*4+3]>4||cells[k*4+3]===47||cells[k*4+3]===92||cells[k*4+3]===124&&w.shade[k]>40)continue;const v=w.shade[k];cells[k*4+3]=v<34?32:v<70?58:v<110?61:v<150?111:v<205?48:56}
  if(!w.tubes){w.tubes=[];for(const s of L.signs){const p=L.see(s.X,s.Y,s.z),a=s.w*p[2]/2,b=s.h*p[2];for(let j=max(0,Math.ceil((p[1]-b)/ch));j<min(R,floor(p[1]/ch));j++)for(let i=max(0,Math.ceil((p[0]-a)/cw));i<min(C,floor((p[0]+a)/cw));i++)w.tubes.push(j*C+i)}}
@@ -311,7 +348,7 @@ function particles(w,put){
  const over=(x,y,D,code,r,g,b,k)=>{const i=floor(x/cw),j=floor(y/ch);if(i<0||i>=C||j<0||j>=R||depth[4*C*j+2*i]>D)return;const q=4*(j*C+i);cells[q]=clamp8(mix(cells[q],r,k));cells[q+1]=clamp8(mix(cells[q+1],g,k));cells[q+2]=clamp8(mix(cells[q+2],b,k));cells[q+3]=code};
  for(const g of w.rings){
   const n=max(12,Math.ceil(g.rx/cw*7)),D=200-FOCAL*EYE/g.q;
-  for(let i=0;i<n;i++){const a=i/n*TAU,c=cos(a),s=sin(a),X=g.x+c*g.rx,Y=g.y+s*g.ry,i1=floor(X/cw),j1=floor(Y/ch);if(i1<0||i1>=C||j1<0||j1>=R)continue;const m=w.wetAt[j1*C+i1];if(m<0||!vis[m])continue;over(X,Y,D,abs(c)>.94?(c<0?40:41):abs(s)>.80?45:c*s<0?47:92,150,190,236,g.k*.55)}
+  for(let i=0;i<n;i++){const a=i/n*TAU,c=cos(a),s=sin(a),X=g.x+c*g.rx,Y=g.y+s*g.ry,i1=floor(X/cw),j1=floor(Y/ch);if(i1<0||i1>=C||j1<0||j1>=R)continue;const m=w.wetAt[j1*C+i1];if(m<0||!vis[m]||wet[m].puddle<.5)continue;over(X,Y,D,abs(c)>.94?(c<0?40:41):abs(s)>.80?45:c*s<0?47:92,150,190,236,g.k*.55)}
  }
  for(const [x,y,D,code,c,k] of w.marks)if(k>.04)over(x,y,D,code,c[0],c[1],c[2],k);
  // Water that runs off the noodles, then spring onions.

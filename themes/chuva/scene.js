@@ -1,5 +1,5 @@
 // A narrow Japanese street on a rainy night. Runs only at build time and returns far, middle and near planes.
-// Far: sky and towers, and below the skyline the light that the wet asphalt reflects (motion.js moves it).
+// Far: sky and towers, and below the skyline the light that the puddles reflect (motion.js moves it and paints the dry ground).
 // Middle: the two walls and everything that stands against them, open where there is sky or asphalt.
 // Near: empty. People, dog, poles, cloths, lantern and rain are drawn by motion.js.
 function paintScene(W,make){
@@ -21,7 +21,7 @@ function paintScene(W,make){
  layer();
  c.fillStyle=fade(0,0,0,hy,[0,'rgb(10,14,40)'],[.45,'rgb(18,28,64)'],[.8,'rgb(34,52,100)'],[1,'rgb(60,88,140)']);c.fillRect(0,0,W,hy+4);
  for(let i=0;i<34;i++){c.globalAlpha=rnd(.2,.5);oval(L.vx+rnd(-700,900),rnd(20,360),rnd(70,220),rnd(8,26),i%2?'rgb(48,66,112)':'rgb(8,12,32)')}c.globalAlpha=1;
- // WET ASPHALT: only light. Every lamp and sign leaves a long column under itself.
+ // WATER: only light. Every lamp and sign leaves a long column under itself.
  c.fillStyle=fade(0,hy,0,H,[0,'rgb(62,92,140)'],[.10,'rgb(36,56,96)'],[.4,'rgb(20,34,62)'],[1,'rgb(10,18,36)']);c.fillRect(0,hy,W,H-hy);
  const column=(x,y0,y1,w,col,a)=>{
   for(let y=y0;y<y1;y+=4){
@@ -138,8 +138,6 @@ function paintScene(W,make){
  poly([on(-1,3.55,z00),on(-1,3.55,S.end+.2),on(-1,2.94,S.end+.2,.72),on(-1,2.94,z00,.72)],'rgb(42,54,84)');
  for(let z=z00;z<S.end+.2;z*=1.035)line([on(-1,3.55,z),on(-1,2.96,z,.72)],'rgb(92,116,164)',26/z);
  line([on(-1,2.92,z00,.72),on(-1,2.92,S.end+.2,.72)],'rgb(176,196,228)',7);
- // Kerb on both sides, a thin wet line.
- line([on(-1,.02,z00,.42),on(-1,.02,60,.42)],'rgb(96,110,146)',4);line([on(1,.02,L.edgeR*.8,.42),on(1,.02,60,.42)],'rgb(96,110,146)',4);
 
  // THINGS AGAINST THE WALLS
  const leaf=(x,y,s,t,col)=>{c.save();c.translate(x,y);c.rotate(t);oval(s*.5,0,s*.56,s*.24,col);line([[0,0],[s*.95,0]],'rgba(200,255,190,.5)',2);c.restore()};

@@ -30,6 +30,10 @@ module.exports=({w,W,snap,assert})=>{
   }
  }
  assert(burst>40&&run>200,'chuva: a chuva não bate nem escorre');
+ // A street, not a flood: a few puddles on the road, the pavement stays dry, and the dog has one to look at itself in.
+ const wet=w.wet.filter(s=>s.puddle>.5).length/w.wet.length;assert(wet>.03&&wet<.22,'chuva: água demais ou de menos no chão: '+wet.toFixed(2));
+ const spot=(X,z)=>{const p=w.L.see(X,0,z),n=w.wetAt[Math.floor(p[1]/8)*w.cols+Math.floor(p[0]/6)];return n<0?0:w.wet[n].puddle};
+ assert(spot(w.L.dog.X,4.0)>.5&&spot(w.L.kerbA-.4,4.6)<.1&&spot(w.L.kerbB+.4,6)<.1,'chuva: poça fora do lugar');console.log('  poças: '+(wet*100).toFixed(0)+'% do chão');
  // A second click keeps the dog sitting.
  w.gesture(W/2,900,50);dog(50);dog(54);w.gesture(W/2,900,54);dog(54);assert(dog(61).sit>.99,'chuva: o segundo clique não prolongou');dog(75);
  w.gestures.length=0;w.answered=null;w.sitting=null
