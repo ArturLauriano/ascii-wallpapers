@@ -10,6 +10,16 @@ Each scene combines 3D models, converted to characters on every frame, with a ba
 
 Each ZIP works on all the screen sizes [listed below](#resolutions).
 
+### Rainy Street · Ramen Night
+
+![Rainy Street · Ramen Night](themes/chuva/preview.jpg)
+
+A narrow street in Japan on a rainy night. At the ramen counter the cook makes one bowl every 30 seconds: he stirs the pot, lifts the noodles and shakes the water off, pours the broth, sprinkles spring onions and takes the bowl to the customer. People stroll by under their umbrellas, on their way in and out of the ramen shop, the café and the alleys. A woman with a red umbrella walks her shiba while she waits, and now and then stops to look at the kitchen. The rain falls slowly, each drop lands on its own spot, and the neon signs melt into the wet asphalt.
+
+- Click **anywhere** and the dog wags its tail, sits down and looks at you. After a while it gets up and the walk goes on. Click again to keep it sitting.
+
+**[Download for Lively (ZIP, 1 MB)](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/RAINY-STREET-Lively.zip)** · [Theme code](themes/chuva)
+
 ### Jazz Club · Seaside
 
 ![Jazz Club · Seaside](themes/jazz/preview.jpg)
@@ -125,6 +135,7 @@ There is a single engine, and each wallpaper is a folder. A new theme does not t
 ```text
 core/               engine: 3D meshes, light, routes, letter selection and page
 themes/
+  chuva/            rainy Japanese street
   jazz/             jazz quintet by the sea
   treno/            Christmas sleigh
   gatas/            living room on Christmas night

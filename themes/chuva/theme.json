@@ -1,0 +1,13 @@
+{
+  "name": "RAINY-STREET",
+  "title": "Rainy Street · Ramen Night",
+  "description": "A rainy night on a narrow Japanese street in ASCII: the ramen cook boils, shakes and serves one bowl after another, people stroll by under their umbrellas, neon signs melt into the wet asphalt, and a woman with a red umbrella walks her shiba while the rain falls slowly.",
+  "hint": "Click anywhere and the dog wags its tail, sits down and looks at you.",
+  "author": "Abissal",
+  "interactive": true,
+  "thumbAt": 9.5,
+  "click": [
+    960,
+    900
+  ]
+}
