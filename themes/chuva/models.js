@@ -222,40 +222,44 @@ function lady(w,m){
  return P(h[0]+.006,h[1]-.020)
 }
 
-// THE DOG, a shiba in a yellow raincoat: hood up with the ears out, buttons and a reflective band. It stands sideways; the head turns from the side view (look 0)
+// THE DOG, a shiba in a loose red rain cape and yellow rubber boots. The cape has a hood with room for the ears;
+// only the face and the tail are out. It stands sideways; the head turns from the side view (look 0)
 // to straight at us (look 1). m: X, z, k, dir, sit 0..1, look, wag (-1..1), paw 0..1, sniff, joy, tilt, blink, breath.
-const FUR=[250,132,52],CREAM=[255,240,216],COAT=[255,232,28],TRIM=[232,158,10],SHINE=[236,246,255],DARK=[34,20,22];
+const FUR=[250,132,52],CREAM=[255,240,216],CAPE=[238,38,46],FOLD=[150,14,34],BOOT=[255,206,34],SOLE=[196,128,10],DARK=[34,20,22];
 function shiba(w,m){
  stand(w,m.X,m.z,m.dir,m.k);const {sit:s,look:h,joy=0,paw=0,sniff=0,breath:b}=m,e=(a,c)=>mix(a,c,s),f=1-h,dip=s*(1-s)*.10;
- const chest=[e(.165,.115),e(.355,.365)+.004*b-dip],rump=[e(-.175,-.125),e(.345,.155)-dip*.5],mid=lerp2(chest,rump),out={shade:.22};
- // Tail: a curl that swings around its root.
- const root=[rump[0]-.075,rump[1]+e(.075,.0)],g=m.wag*mix(.62,.50,s)+s*.62,ca=cos(g),sa=sin(g),tail=[[0,0,.050],[-.075,.085,.062],[-.055,.195,.064],[.045,.215,.058],[.075,.135,.045]].map(([x,y,r])=>[root[0]+x*ca-y*sa,root[1]+y*ca+x*sa,r]);
+ const chest=[e(.165,.115),e(.355,.365)+.004*b-dip],rump=[e(-.175,-.125),e(.345,.155)-dip*.5];
+ // Tail: a curl that swings around its root, behind the cape.
+ const root=[rump[0]-e(.085,.185),rump[1]+e(.075,-.015)],g=m.wag*mix(.62,.50,s)+s*.62,ca=cos(g),sa=sin(g),tail=[[0,0,.050],[-.075,.085,.062],[-.055,.195,.064],[.045,.215,.058],[.075,.135,.045]].map(([x,y,r])=>[root[0]+x*ca-y*sa,root[1]+y*ca+x*sa,r]);
  tube(tail,FUR);tube([tail[4],tail[3],lerp2(tail[2],tail[3]).concat(.040)].map((p,i)=>[p[0],p[1],[.030,.036,.024][i]]),CREAM,{ink:0,shade:0,rim:0});
- // Legs on the far side.
- const dark=tone(FUR,.62);
- tube([[chest[0]+.055,.27,.050],[chest[0]+.070,.14,.042],[chest[0]+e(.060,.075),.045,.038]],dark);disc(chest[0]+e(.078,.095),.028,.048,.028,tone(CREAM,.70));
- if(s<.98){tube([[rump[0]+.055,rump[1]-.05,.062],[rump[0]+e(.105,.12),e(.17,.11),.044],[rump[0]+e(.040,.14),e(.10,.06),.036],[rump[0]+e(.070,.18),.040,.034]],dark);disc(rump[0]+e(.090,.21),.027,.046,.026,tone(CREAM,.70))}
- // Body, cream belly and raincoat.
- tube([[...rump,.132],[...mid,.128],[...chest,.136]],FUR,out);
- if(s<.6)tube([[rump[0]+.03,rump[1]-.090,.035],[mid[0],mid[1]-.100,.036]],CREAM,{ink:0,shade:0,rim:0});
- const hem=lerp2(chest,rump,e(.86,.70));tube([[...hem,.166],[...mid,.156],[chest[0]+.015,chest[1]+.005,.156]],COAT,{shade:.24});
- // Bands across the coat: one that shines, and the trim along the hem.
- {const u=[rump[0]-chest[0],rump[1]-chest[1]],l=Math.hypot(...u),nx=-u[1]/l,ny=u[0]/l,band=(k,r,w,c,ink)=>{const x=chest[0]+u[0]*k,y=chest[1]+u[1]*k;tube([[x+nx*r,y+ny*r,w],[x+u[0]/l*.025,y+u[1]/l*.025,w],[x-nx*r,y-ny*r,w]],c,{ink,shade:.2,rim:0})};
-  band(e(.50,.34),.134,.021,SHINE,.7);band(e(1.17,.98),.140,.017,TRIM,.7)}
- // Near legs. Sitting, the thigh is a big round and the foot points forward.
- if(s>.4)disc(rump[0]+.045,e(.24,.155),.105+.030*s,.100+.036*s,FUR,{turn:.3,shade:.22});
- if(s<.98)tube([[rump[0]-.005,rump[1]-.03,e(.082,.09)],[rump[0]+e(.045,.10),e(.185,.12),.056],[rump[0]+e(-.045,.05),e(.105,.05),.040],[rump[0]+e(-.010,.11),.045,.038]],FUR,out);
- disc(rump[0]+e(.012,.155),.031,.052+.018*s,.031,CREAM,{shade:.2});
- const px=chest[0]+.005+.095*paw,py=.045+.120*paw;tube([[chest[0]-.005,.275,.062],[chest[0]+.012+.055*paw,.155+.045*paw,.048],[px,py,.042]],FUR,out);disc(px+.018,py-.012,.052,.032,CREAM,{shade:.2});
- tube([[chest[0]-.012,.325,.084],[chest[0]+.004+.02*paw,.215+.015*paw,.078]],COAT,{shade:.24});tube([[chest[0]-.056+.02*paw,.172+.02*paw,.015],[chest[0]+.068+.02*paw,.172+.02*paw,.015]],TRIM,{ink:.7,shade:0,rim:0});
- // Neck with two buttons, then the head inside its hood.
+ // A leg ends in a rubber boot: wide shaft, round toe, sole and a cuff. (x, y) is the ankle, lean tips the shaft back.
+ const boot=(x,y,lean,k)=>{const c=tone(BOOT,k);tube([[x-lean,y+.105,.050],[x,y,.045]],c,{shade:.24});disc(x+.024,y-.013,.062,.036,c,{shade:.2});tube([[x-.026,y-.040,.010],[x+.074,y-.040,.010]],tone(SOLE,k),{ink:.5,shade:0,rim:0});tube([[x-lean-.042,y+.112,.015],[x-lean+.042,y+.112,.015]],tone(SOLE,k),{ink:.7,shade:0,rim:0})};
+ const leg=(a,x,y,lean,k)=>{tube([[...a,.060],[x-lean,y+.09,.046]],tone(FUR,k));boot(x,y,lean,k)};
+ // Far side first.
+ leg([chest[0]+.06,.29],chest[0]+e(.075,.090),.052,.004,.66);
+ if(s<.98)leg([rump[0]+.055,rump[1]-.02],rump[0]+e(.080,.19),.050,e(-.010,.02),.66);
+ // Near side. Sitting, only the toe of the hind boot looks out from under the cape.
+ leg([rump[0]+.005,rump[1]-.02],rump[0]+e(-.010,.125),.052,e(-.012,.03),1);
+ const px=chest[0]+.005+.150*paw,py=.052+.095*paw;leg([chest[0],.30],px,py,.045*paw,1);
+ // The cape: a wide bell from the neck to a wavy hem, over the back and the tops of the legs.
+ const sway=.010*b+.012*m.wag*joy,V=(x,y,X,Y)=>[e(x,X),e(y,Y)-dip*.6],H=(x,y,X,Y,i)=>{const p=V(x,y,X,Y);return [p[0]+sway*(i%2?1:.5),p[1]+.004*b*(i%2?1:-1)]};
+ const hem=[H(.375,.225,.300,.185,0),H(.290,.178,.225,.140,1),H(.195,.222,.130,.180,0),H(.080,.176,.035,.120,1),H(-.030,.216,-.070,.150,0),H(-.150,.174,-.165,.075,1),H(-.265,.214,-.275,.095,0),H(-.375,.182,-.335,.052,1)];
+ form([V(.290,.520,.235,.530),V(.340,.380,.275,.360),...hem,V(-.368,.310,-.328,.185),V(-.300,.445,-.255,.325),V(-.150,.512,-.115,.455),V(.040,.530,-.010,.550),V(.150,.580,.080,.600)],CAPE,{shade:.26,m:4});
+ // Folds run from the shoulders to the hem, and a seam follows the hem.
+ const top=V(.170,.500,.110,.500);for(const [i,k] of [[2,.42],[4,.40],[6,.44]]){const q=hem[i],r=lerp2(top,q,k),o=lerp2(r,q,.55);wire([r,[o[0]-.012*(3-i)*.5,o[1]+.022*(i>3?1:.3)],[q[0],q[1]+.012]],.008,FOLD,4)}
+ wire(hem.map((p,i)=>[p[0]*.965+(i?0:-.004),p[1]+.034]),.005,FOLD,3);
+ // Head inside its hood.
  const hx=e(.235,.140)+.05*sniff,hy=e(.625,.665)-.17*sniff+.004*b-dip,neck=[mix(chest[0],hx,.55)-.01,mix(chest[1],hy,.50)];
- tube([[...chest,.112],[...neck,.108]],COAT,{shade:.24});for(const v of [0,1])disc(neck[0]+e(.050,.020)*(1-h*.6)-.012*v,neck[1]-.050-.085*v,.017,.017,TRIM,{ink:.7,shade:0,rim:0});
- const tl=(m.tilt||0)*h-.30*sniff*f,ct=cos(tl),st=sin(tl),K=1.06,q=(u,v)=>[hx+(u*ct-v*st)*K,hy+(v*ct+u*st)*K],at=(u,v,r)=>[...q(u,v),r*K];
- form([q(-.178,-.01),q(-.158,.105),q(-.070,.178),q(.050,.178),q(mix(.120,.158,h),.105),q(mix(.130,.178,h),-.01),q(mix(.100,.140,h),-.115),q(.05,-.165),q(-.05,-.165),q(-.140,-.115)],COAT,{shade:.24});
- {const n=mix(1,.86,h),Q=(u,v)=>q(u*n,v*n);form([Q(-.150,.0),Q(-.125,.095),Q(-.045,.140),Q(.045,.140),Q(.125,.095),Q(.150,.0),Q(.120,-.090),Q(.045,-.130),Q(-.045,-.130),Q(-.120,-.090)],FUR,out)}
+ const tl=(m.tilt||0)*h-.30*sniff*f,ct=cos(tl),st=sin(tl),K=1.06,q=(u,v)=>[hx+(u*ct-v*st)*K,hy+(v*ct+u*st)*K],Q=(u,v,U,W)=>q(mix(u,U,h),mix(v,W,h));
+ // Two soft points on top: the ears are under the cloth.
+ form([Q(-.215,-.060,-.205,-.050),Q(-.215,.055,-.200,.060),Q(-.180,.140,-.180,.135),Q(-.135,.262,-.158,.262),Q(-.055,.208,-.066,.196),Q(-.005,.200,0,.186),Q(.035,.205,.066,.196),Q(.078,.246,.158,.262),Q(.118,.155,.180,.135),Q(.140,.085,.200,.060),Q(.100,.0,.205,-.050),Q(.105,-.125,.165,-.150),Q(.040,-.195,.060,-.200),Q(-.080,-.215,-.060,-.200),Q(-.180,-.165,-.165,-.150)],CAPE,{shade:.24});
+ wire([Q(-.150,.120,-.150,.120),Q(-.105,.140,-.108,.150),Q(-.060,.175,-.070,.172)],.006*K,FOLD,3);if(h>.4)wire([Q(.080,.170,.070,.172),Q(.100,.150,.108,.150),Q(.120,.130,.150,.120)],.006*K,FOLD,3);
+ if(h<.6)wire([q(-.080,.085),q(-.125,.0),q(-.115,-.110)],.007*K,FOLD,4);
+ // The opening, with its folded edge, and the face in it.
+ const FACE=[[-.020,-.020,-.150,0],[0,.070,-.125,.085],[.045,.118,-.045,.122],[.095,.118,.045,.122],[.140,.060,.125,.085],[.150,0,.150,0],[.125,-.080,.125,-.085],[.070,-.135,.045,-.130],[.020,-.135,-.045,-.130],[-.010,-.085,-.125,-.085]];
+ form(FACE.map(([u,v,U,W],i)=>Q(u+(i<3||i>7?-.030:i<4?.004:-.010),v+(i>0&&i<4?.022:i>6?-.018:0),U*1.14,W*1.13)),tone(CAPE,.72),{shade:0,rim:0});form(FACE.map(p=>Q(...p)),FUR,{shade:.22,rim:.5});
  // White cheeks and muzzle.
- form([q(mix(-.05,-.135,h),-.035),q(mix(.02,-.055,h),-.010),q(.085*f,mix(.0,.020,h)),q(mix(.145,.055,h),-.010),q(mix(.150,.135,h),-.035),q(mix(.115,.100,h),-.100),q(.030*f,-.126),q(mix(-.02,-.100,h),-.100)],CREAM,{ink:0,shade:.16,rim:0});
+ form([q(mix(-.006,-.135,h),-.035),q(mix(.040,-.055,h),-.010),q(.085*f,mix(.0,.020,h)),q(mix(.145,.055,h),-.010),q(mix(.150,.135,h),-.035),q(mix(.115,.100,h),-.100),q(.060*f,-.126),q(mix(.020,-.100,h),-.105)],CREAM,{ink:0,shade:.16,rim:0});
  const mx=.140*f;disc(...q(mx,-.045),mix(.082,.068,h)*K,.050*K,CREAM,{ink:h>.7?0:.7,shade:0,rim:0});
  disc(...q(mix(.212,0,h),mix(-.022,-.022,h)),.030*K,.022*K,DARK,{ink:0,shade:0,rim:0});
  // Mouth: a smile, with the tongue out when it is happy.
@@ -264,12 +268,10 @@ function shiba(w,m){
  else wire([q(mx+.055,-.066),q(mx+.010,-.084),q(mx-.045,-.066)],.007*K,DARK,2);
  // Eyes and the two pale dots over them.
  const eye=x=>{if(m.blink)wire([q(x-.022,.022),q(x,.014),q(x+.022,.022)],.009*K,DARK,2);else{disc(...q(x,.024),.026*K,.033*K,DARK,wireOf);disc(...q(x-.008*(FIG.dir),.036),.010*K,.012*K,[255,255,255],wireOf)}disc(...q(x*.94,.082),.019*K,.012*K,CREAM,wireOf)};
- if(h>.45)eye(mix(.150,.066,h));eye(mix(.060,-.066,h));
- // Side view: the hood covers the back of the head. Its edge slides away as the head turns. The ears come out on top.
- if(h<.9){const i=mix(-.020,-.150,h);form([q(i+.055,.150),q(-.050,.186),q(-.150,.115),q(-.182,-.010),q(-.150,-.125),q(-.060,-.170),q(i+.030,-.150),q(i-.012,-.060),q(i-.006,.050)],COAT,{shade:.10});wire([q(i+.048,.148),q(i-.002,.050),q(i-.008,-.060),q(i+.028,-.145)],.011*K,TRIM,3)}
- const ear=(x,lean,c)=>{form([q(x-.052,.110),q(x+lean-.012,.248),q(x+lean+.012,.248),q(x+.052,.110),q(x,.098)],c,{shade:.3,m:4});if(h>.25||c===FUR)form([q(x-.024,.124),q(x+lean*.8,.206),q(x+.024,.124)],[255,176,160],{ink:0,shade:0,rim:0,m:3})};
- ear(mix(.045,.092,h),mix(.0,.030,h),h>.5?FUR:dark);ear(mix(-.060,-.092,h),mix(-.025,-.030,h),FUR);
- return {collar:P(neck[0]+.02*f,neck[1]-.05),tail:P(tail[2][0],tail[2][1]),paw:P(px+.02,py-.03),head:P(hx,hy)}
+ if(h>.45)eye(mix(.150,.066,h));eye(mix(.066,-.066,h));
+ // One yellow button holds the cape under the chin.
+ disc(neck[0]+mix(.050,.012,h),neck[1]-.075,.022,.022,BOOT,{ink:.8,shade:0,rim:0});
+ return {collar:P(neck[0]+.02*f+.06,neck[1]-.06),tail:P(tail[2][0],tail[2][1]),paw:P(px+.02,py-.03),head:P(hx,hy)}
 }
 
 // THE COOK, side view, always at his counter. One pot of ramen, over and over: he stirs, pulls the noodles up

@@ -292,7 +292,7 @@ function runoff(w,now){
    life(e,at,{D:b.D+.03,s:b.s,foot:b.foot,run:.45+.35*hash(key+5,k)})
   }
  }
- // The dog: drops burst on its hood and back and run down the raincoat.
+ // The dog: drops burst on its hood and back and run down the cape.
  const D=Math.fround(200-L.dog.z),x0=w.dog.at.head[0]-60,x1=w.dog.at.head[0]+230,top=x=>{const i=2*floor(x/cw);if(i<0||i>=2*C)return -1;for(let j=2*floor((L.hy-40)/ch);j<2*R;j+=2)if(abs(depth[j*2*C+i]-D)<.02&&w.rgb[j*2*C+i])return j*ch/2;return -1};
  for(let i=0;i<9;i++){
   const turns=40+i%4*5,turn=t*turns+hash(i,41),n=floor(turn),e=(turn-n)*JOURNEY/turns,x=mix(x0,x1,(i+hash(i+60,mod(n,turns)))/9),y=top(x);if(y<0)continue;
