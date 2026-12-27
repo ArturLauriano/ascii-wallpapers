@@ -145,7 +145,8 @@ function paintScene(W,make){
  const leaf=(x,y,s,t,col)=>{c.save();c.translate(x,y);c.rotate(t);oval(s*.5,0,s*.56,s*.24,col);line([[0,0],[s*.95,0]],'rgba(200,255,190,.5)',2);c.restore()};
  const pot=(X,z,h,w,col=[156,82,54])=>{const [x,y,s]=see(X,0,z);poly([[x-w*s*.5,y-h*s],[x+w*s*.5,y-h*s],[x+w*s*.38,y],[x-w*s*.38,y]],fade(x-w*s*.5,0,x+w*s*.5,0,[0,rgb(col,.5)],[.45,rgb(col,1.15)],[1,rgb(col,.45)]));line([[x-w*s*.5,y-h*s],[x+w*s*.5,y-h*s]],rgb(col,1.5),max(5,.05*s));return [x,y-h*s,s]};
  const shrub=(X,z,size,seed)=>{const [x,y,s]=pot(X,z,.36,.40),q=rng(seed);q();q();for(let i=0;i<46;i++){const t=-PI/2+(q()-.5)*2.7,d=size*s*sqrt(q()),k=mix(.5,1.3,q());leaf(x+cos(t)*d*.72,y+sin(t)*d*1.05,size*s*.30,t+(q()-.5)*1.4,rgb([72,140,74],k))}};
- shrub(-WL+.36,13.7,.66,7);shrub(-WL+.4,18.6,.7,9);shrub(WR-.42,13.2,.62,12);
+ const plants=(flowers,near,draw)=>{for(const p of L.plants)if(p.flowers===flowers&&p.z<8===near)draw(p.X,p.z,p.size,p.seed)};
+ plants(false,false,shrub);
  // Vending machine, facing us.
  {const [x,y,s]=see(WR-.62,0,8.15),w=.43*s,h=1.84*s,P=(u,v)=>[x+u*w,y-v*h];
   poly([P(-1,0),P(1,0),P(1,1),P(-1,1)],'rgb(48,74,190)');poly([P(-1.16,.01),P(-1,0),P(-1,1),P(-1.16,.98)],'rgb(28,42,112)');
@@ -154,7 +155,7 @@ function paintScene(W,make){
   for(let j=0;j<3;j++){for(let i=0;i<6;i++)poly([P(-.76+i*.24,.50+j*.15),P(-.60+i*.24,.50+j*.15),P(-.60+i*.24,.60+j*.15),P(-.76+i*.24,.60+j*.15)],rgb(cans[(i*2+j*3)%6]));line([P(-.82,.485+j*.15),P(.66,.485+j*.15)],'rgb(110,150,200)',4)}
   poly([P(-.80,.10),P(.40,.10),P(.40,.20),P(-.80,.20)],'rgb(14,18,46)');poly([P(.50,.24),P(.78,.24),P(.78,.40),P(.50,.40)],'rgb(150,190,255)');oval(...P(.64,.17),6,6,'rgb(255,90,90)');
   line([P(-1,1),P(1,1)],'rgb(130,160,255)',5);glow(x,y-h*.7,w*2.2,h*.5,[130,190,255],.25)}
- if(W>2200){shrub(WR-.5,6.6,.6,19);if(W>3000)shrub(WR-.45,4.9,.6,23)}
+ plants(false,true,shrub);
  // Bicycle, parked along the counter.
  {const X=-WL+.42,B=(z,y,o=0)=>see(X+o,y,z),zA=5.02,zB=6.02,R=.335,ring=(z,k,col,w)=>line(Array.from({length:41},(_,i)=>B(z+cos(i/40*TAU)*R*k,R+sin(i/40*TAU)*R*k)),col,w);
   for(const z of [zA,zB]){for(let i=0;i<6;i++){const g=i*PI/6;line([B(z+cos(g)*R,R+sin(g)*R),B(z-cos(g)*R,R-sin(g)*R)],'rgb(86,92,116)',2)}ring(z,1,'rgb(36,40,58)',13);ring(z,.98,'rgb(166,178,206)',5);oval(...B(z,R).slice(0,2),7,8,'rgb(220,226,240)')}
@@ -176,8 +177,7 @@ function paintScene(W,make){
    for(let i=0;i<44;i++){const t=q()*TAU,d=R*sqrt(q())*.92,X0=cx+cos(t)*d,Y0=cy+sin(t)*d*.9,b=mix(.65,1.25,sat(.6-sin(t)*d/R*.5+(q()-.5)*.4));oval(X0,Y0,R*.17,R*.15,rgb(mix3([120,104,232],[176,130,255],q()),b))}
   }
  };
- if(W>2200)hydrangea(-WL+.30,W<3000?3.72:3.42,.60,61);
- hydrangea(-WL+(W<2200?.05:.22),W<2200?4.42:4.28,.66,53);
+ plants(true,true,hydrangea);
 
  // SIGNS
  for(const s of L.signs){

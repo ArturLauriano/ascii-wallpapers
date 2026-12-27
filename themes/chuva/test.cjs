@@ -21,6 +21,15 @@ module.exports=({w,W,snap,assert})=>{
   const tail=[4,4.1,4.2,4.3].map(e=>dog(at+e).wag);assert(Math.max(...tail)-Math.min(...tail)>.5,'chuva: o rabo não balança');
   w.gestures.length=0;w.answered=null;w.sitting=null
  }
+ // Rain bursts on things: nobody's coat is crossed by a falling drop, and drops run and drip.
+ let burst=0,run=0;const DL=Math.fround(200-w.lady.z),below=w.L.see(0,1.55,w.lady.z)[1];
+ for(let t=5;t<15;t+=.25){
+  snap(t);for(const [x,y,D,code,c] of w.marks){
+   if(code===92)burst++;if(code===48)run++;if(c[0]!==164||x<0||x>=W||y<below||y>=1080)continue;
+   const k=2*Math.floor(y/8)*w.width+2*Math.floor(x/6);assert(!(w.rgb[k]&&Math.abs(w.depth[k]-DL)<.02&&D>=DL),'chuva: uma gota atravessa a moça em '+t+' s')
+  }
+ }
+ assert(burst>40&&run>200,'chuva: a chuva não bate nem escorre');
  // A second click keeps the dog sitting.
  w.gesture(W/2,900,50);dog(50);dog(54);w.gesture(W/2,900,54);dog(54);assert(dog(61).sit>.99,'chuva: o segundo clique não prolongou');dog(75);
  w.gestures.length=0;w.answered=null;w.sitting=null

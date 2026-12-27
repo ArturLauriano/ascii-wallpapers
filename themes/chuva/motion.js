@@ -102,16 +102,16 @@ function pose(w,time,now){
   const s=FOCAL/5.62,right=w.open1/s;w.piles=L.W<2200?[]:[[right-.12,4,[90,130,236]]];if(L.W>3000)w.piles.push([right-.32,3,[236,80,66]]);
   street(w);counter(w);w.still={rgb:w.rgb.slice(),depth:w.depth.slice()}
  }else{w.rgb.set(w.still.rgb);w.depth.set(w.still.depth)}
- w.boards=[];
+ w.boards=[];w.domes=[];
  const wind=.6*sin(24*a)+.4*sin(41*a+1),board=(x0,x1,top)=>w.boards.push({x0:FIG.x+x0*FIG.s,x1:FIG.x+x1*FIG.s,foot:FIG.y,h:top*FIG.s,D:FIG.D});
  cook(w,clock);awnings(w,clock);
  w.crowd=w.trips.map(t=>[t,tripAt(t,clock)]).filter(q=>q[1]).sort((p,q)=>q[1].z-p[1].z);
- for(const [t,m] of w.crowd){const o=FOLKS[t.who];w.gate=gate(w,m.z);person(w,{...o,size:(o.size||1)*TALL},{...m,air:wind});board(-.62,.62,2.2)}
+ for(const [t,m] of w.crowd){const o=FOLKS[t.who];w.gate=gate(w,m.z);person(w,{...o,size:(o.size||1)*TALL},{...m,air:wind});board(-.62,.62,2.2);w.domes[w.domes.length-1].id=w.trips.indexOf(t)+1}
  w.gate=null;
  // She waits under her umbrella and the dog waits beside her.
  const p=patience(w,now),d=dogPose(p,now,clock),{X,z}=L.lady,D=L.dog;
  {const u=L.see(X,.9,z),v=L.see(D.X,.4,D.z);w.cast(u[0]+10,u[1]-60,.62*u[2],1.15*u[2],.62);w.cast(v[0],v[1],.62*v[2],.62*v[2],.70)}
- const hand=lady(w,{X,z,k:1,air:wind,breath:sin(clock*TAU/4),lean:d.joy});board(-.7,.9,2.35);
+ const hand=lady(w,{X,z,k:1,air:wind,breath:sin(clock*TAU/4),lean:d.joy});board(-.7,.9,2.35);w.domes[w.domes.length-1].id=0;
  const pup=shiba(w,{X:D.X,z:D.z,k:D.k,dir:-1,...d});board(-.55,.55,.95);
  // Leash: slack, and it swings with the wind.
  stand(w,0,D.z+.02);const s=FIG.s,to=q=>[(q[0]-FIG.x)/s,(FIG.y-q[1])/s],A=to(hand),B=to(pup.collar),sag=.13+.012*wind+.03*d.sit,mid=[(A[0]+B[0])/2-.02,(A[1]+B[1])/2-sag];FIG.ink=2;tube([[...A,.010],[...mid,.010],[...B,.010]],[255,70,64],{shade:0,rim:0,ink:.8,m:6});
@@ -185,23 +185,120 @@ function ambient(w){
  }}
  // Red lights on the towers.
  for(const [x,y,o] of [[L.vx+45,76,0],[L.vx+196,16,.5]]){const e=pow(.5+.5*sin(TAU*(now/3+o)),3),k=floor(y/ch)*C+floor(x/cw);for(const d of [0,1,C,C+1])if(raw[(k+d)*4+3]>4)add(k+d,e,[255,30,40])}
- rings(w,now);mirror(w,now)
+ fallOf(w,now);runoff(w,now);mirror(w,now)
 }
 const depth0=(w,i,j)=>w.depth[4*w.cols*j+2*i];
-// RAIN. Slow and in perspective: each drop lands on its own spot of the street, further drops are shorter and
-// slower, and whatever stands closer hides it. Some leave a ring on the water.
+// RAIN, in perspective. Every drop has its own spot on the street and falls until it meets something: an umbrella,
+// a sign, the vending machine, the dog, the awning of the café or the ground. There it splashes.
+const speedAt=q=>240+q*.95;
 function rainOf(w){
  const {W,L}=w,o=[],random=rng(1207);for(let i=0;i<7;i++)random();
- for(let i=0,n=W*.27|0;i<n;i++){
-  const x=random()*W,low=x<L.vx?(L.vx-x)*EYE/L.left:(x-L.vx)*EYE/L.right,q=max(24,low+8)+pow(random(),.9)*(660-low),fall=L.hy+q+60,v=78+q*.52,turns=max(1,Math.round(JOURNEY*v/fall));
-  o.push({x,q,fall,turns,p:random(),D:200-FOCAL*EYE/q,len:q>330?5:q>190?4:q>90?3:2,light:mix(.40,1,sat(q/420)),ring:q>80&&q<540&&i%4===0,s:random()})
+ for(let i=0,n=W*.13|0;i<n;i++){
+  const x=random()*W,low=x<L.vx?(L.vx-x)*EYE/L.left:(x-L.vx)*EYE/L.right,q=max(24,low+8)+pow(random(),.9)*(660-low),v=speedAt(q),fall=L.hy+q+60,turns=max(1,Math.round(JOURNEY/(fall/v+.25+random()*.5)));
+  o.push({x,q,v,time:fall/v,turns,p:random(),D:200-FOCAL*EYE/q,len:q>330?6:q>190?5:q>90?4:3,light:mix(.45,1,sat(q/420)),ring:q>80&&q<540&&i%2===0,s:random()})
  }
  return o
 }
-// Drops that reach the ground open a ring on the water. The mirror bends along it.
-function rings(w,now){
- const {L}=w,rain=w.rain||(w.rain=rainOf(w)),t=now/JOURNEY,o=w.rings=[];
- rain.forEach((d,i)=>{if(!d.ring)return;const turn=t*d.turns+d.p,n=floor(turn),age=(turn-n)*JOURNEY/d.turns,life=2.1;if(age>=life)return;const u=age/life,rx=(20+d.q*.24*(.6+.8*d.s))*pow(max(.02,u),.6);o.push({x:d.x+90*(hash(i,mod(n-1,d.turns))-.5),y:L.hy+d.q,q:d.q,rx,ry:max(4,rx*(.20+.45*d.q/FOCAL)),k:1-u,age})})
+// Height of the roof over a point of the street at that moment, 0 under the open sky.
+function shelter(w,X,z,at){
+ const {L}=w,{shop,vendor:v,lady:a,dog:d}=L;if(X<-L.left+.74&&z<shop.end+.2)return 2.95;if(X>L.right-.6&&z>12.4&&z<16.3)return 2.6;
+ const dome=(x,y,Z,R,h)=>{const r=Math.hypot(X-x,z-Z)/R;return r<1?y+h*sqrt(1-r*r):0};
+ let Y=dome(a.X+.13,1.82,a.z,.66,.40);if(Y)return Y;
+ if(abs(X-d.X)<.42&&abs(z-d.z)<.17)return X<d.X-.10?.86:.52;
+ if(abs(X-v.X)<v.w&&abs(z-v.z)<.35)return v.h;
+ for(const s of L.signs)if(abs(X-s.X)<s.w/2&&abs(z-s.z)<.22)return s.Y+s.h;
+ for(const t of w.trips){const m=tripAt(t,at);if(!m||abs(m.z-z)>.6)continue;const k=(FOLKS[t.who].size||1)*TALL;Y=dome(m.X,1.77*k,m.z,.51*k,.31*k);if(Y)return Y}
+ return 0
+}
+// Rain that falls in front of something would seem to go through it, so it bursts there too. Gives the height on the
+// screen and the depth of the first thing in that column behind the drop: umbrella, dog, lantern, sign or machine.
+function screenTop(w,x,D){
+ const {L,depth,rgb,width,cw,ch,cols:C}=w,i=floor(x/cw);if(i<0||i>=C)return null;let best=null;const see=(y,d)=>{if(d<=D&&(!best||y<best[0]))best=[y,d]};
+ for(const [x0,x1,y,d] of w.tops||(w.tops=[...L.signs.map(s=>{const [a,b,k]=L.see(s.X,s.Y+s.h,s.z);return [a-s.w*k/2-6,a+s.w*k/2+6,b-6,200-s.z]}),(v=>{const [a,b,k]=L.see(v.X,v.h,v.z);return [a-v.w*k*1.1,a+v.w*k,b,200-v.z]})(L.vendor)]))if(x>x0&&x<x1)see(y,d);
+ for(const o of w.solids){if(x<o.x0||x>o.x1||o.D>D)continue;for(let j=max(0,floor(o.y0/ch)),n=min(w.rows,floor(o.y1/ch));j<n;j++){const k=2*j*width+2*i;if(rgb[k]&&abs(depth[k]-o.D)<.02){see(j*ch,o.D);break}}}
+ return best
+}
+// One small crown of water. age from 0 to 1.
+function crown(o,x,y,D,a,k,big){
+ const c=[236,246,255],h=(big?17:11)*sin(PI*min(1,a*1.1)),d=6+(big?17:9)*a;
+ // It opens like a flower, then its drops fly apart.
+ if(a<.45){o.push([x,y-4-h*.5,D,124,c,k]);for(const s of [-1,1])o.push([x+s*7,y-4-h*.3,D,s<0?92:47,c,k])}
+ else for(const s of [-1,1])o.push([x+s*d,y-h,D,a<.75?111:39,c,k*(1.25-a*.8)]);
+ if(big&&a>.2)for(const s of [-1,1])o.push([x+s*d*.55,y-h*1.6-4,D,a<.7?39:46,c,k*(1.2-a*.8)])
+}
+function fallOf(w,now){
+ const {L}=w,rain=w.rain||(w.rain=rainOf(w)),t=now/JOURNEY,o=w.rings=[],m=w.marks=[],B=L.lantern,b=L.see(B.X,B.Y+B.h,B.z);
+ w.solids=[...w.boards.map(b=>({x0:b.x0,x1:b.x1,y0:b.foot-b.h*1.08,y1:b.foot,D:b.D})),{x0:b[0]-90,x1:b[0]+90,y0:b[1]-40,y1:b[1]+80,D:Math.fround(200-B.z)}];
+ for(let i=0;i<rain.length;i++){
+  const d=rain[i],T=JOURNEY/d.turns,turn=t*d.turns+d.p,n=floor(turn),e=(turn-n)*T,xOf=n=>d.x+90*(hash(i,mod(n,d.turns))-.5),z=FOCAL*EYE/d.q,s=FOCAL/z;
+  const x=xOf(n),X=(x-L.vx)/s,Y=shelter(w,X,z,now-e+d.time),wall=screenTop(w,x,d.D),ground=L.hy+(EYE-Y)*s,end=wall&&wall[0]<ground?wall[0]:ground,hit=(end+60)/d.v,D=wall&&wall[0]<ground?wall[1]+.05:d.D+(Y?.7:0);
+  if(e<hit){const y=-60+d.v*e;for(let j=0;j<d.len;j++)m.push([x,y-j*8,D,j===0?39:124,[164,200,244],d.light*(1-j/(d.len+.8))])}
+  else if(e<hit+.24)crown(m,x,end,D,(e-hit)/.24,d.light,s>300);
+  // The ring lives on after the next drop has started.
+  if(d.ring)for(const back of [0,1]){const N=n-back,age=e+back*T-d.time,life=1.7;if(age<0||age>=life)continue;const px=xOf(N);if(back?shelter(w,(px-L.vx)/s,z,now-age):Y)continue;const u=age/life,rx=(20+d.q*.24*(.6+.8*d.s))*pow(max(.02,u),.6);o.push({x:px,y:L.hy+d.q,q:d.q,rx,ry:max(4,rx*(.20+.45*d.q/FOCAL)),k:1-u})}
+ }
+}
+// WATER THAT RUNS. These drops are aimed at things, so that one sees where the rain goes: it hits, slides down the
+// cloth, the glass or from leaf to leaf, hangs on the edge and drips to the ground.
+function pathsOf(w){
+ const {L,cols:C,rows:R,cw,ch,plain}=w,o=[],random=rng(77);for(let i=0;i<5;i++)random();
+ const add=(n,make)=>{for(let i=0;i<n;i++){const T=3.2+random()*3.4;o.push({turns:Math.round(JOURNEY/T),p:random(),make,i:o.length,first:i})}};
+ // Flat faces: signs and the vending machine. The water keeps to its column.
+ const face=(n,x0,x1,top,bottom,z)=>{const foot=L.see(0,0,z)[1];add(n,(a,b)=>{const x=mix(x0,x1,.06+.88*a);return {pts:[[x,top],[x+(b-.5)*10,mix(top,bottom,.5)],[x+(b-.5)*6,bottom]],D:200-z+.06,foot,s:FOCAL/z,run:1.0+b*1.1}})};
+ for(const s of L.signs){const [x,y,k]=L.see(s.X,s.Y,s.z);face(s.id==='sake'?3:6,x-s.w*k/2,x+s.w*k/2,y-s.h*k-6,y+4,s.z)}
+ {const v=L.vendor,[x,y,k]=L.see(v.X,0,v.z);face(7,x-v.w*k,x+v.w*k,y-v.h*k,y-8,v.z)}
+ {const a=L.lamp,[x,y,k]=L.see(a.X,a.Y,a.z);face(2,x-.28*k,x+.28*k,y-.20*k,y+.02*k,a.z)}
+ // The roof of the shop: down the tiles to the edge, then a long drip in front of the counter.
+ {const S=L.shop;add(L.W<2200?13:18,(a,b)=>{const z=1/mix(1/4.6,1/(S.end+.1),a),u=.15+.6*b,A=L.see(-L.left+.72*u,mix(3.55,2.94,u),z),B=L.see(-L.left+.72,2.92,z);return {pts:[A,B],D:200-z+.8,foot:L.see(-L.left+.72,0,z)[1],s:FOCAL/z,run:.7+b*.5}})}
+ // Plants: a way down from leaf to leaf, found once on the painted scenery.
+ for(const p of L.plants){
+  const [x,y,s]=L.see(p.X,0,p.z),half=p.size*s*1.05,i0=max(0,floor((x-half)/cw)),i1=min(C-1,floor((x+half)/cw)),j0=max(0,floor((y-(.45+p.size*1.15)*s)/ch)),j1=min(R-1,floor((y-.40*s)/ch));if(i1<=i0)continue;
+  const leaf=(i,j)=>{if(i<i0||i>i1||j<j0||j>j1)return false;const k=(j*C+i)*3,r=plain[k],g=plain[k+1],b=plain[k+2];return g>34&&g>1.12*r&&g>1.08*b||p.flowers&&b>50&&b>1.3*g&&b>1.1*r},ways=[];
+  for(let n=0;n<26;n++){
+   let i=i0+floor(random()*(i1-i0+1)),j=j0;while(j<=j1&&!leaf(i,j))j++;if(j>j1)continue;const pts=[[(i+.5)*cw,(j+.5)*ch]];
+   for(let miss=0,side=random()<.5?-1:1;j<j1&&miss<4;){if(random()<.18)side=-side;const next=[[side,1],[0,1],[-side,1]].find(([a,b])=>leaf(i+a,j+b));if(next){i+=next[0];j++;miss=0;pts.push([(i+.5)*cw,(j+.5)*ch])}else{j++;miss++}}
+   if(pts.length>3)ways.push(pts)
+  }
+  if(ways.length)add(p.z>10?5:p.flowers?11:8,(a,b)=>({pts:ways[floor(a*ways.length)],D:200-p.z+.1,foot:y+(p.flowers?4:0),s,run:1.1+b*1.2,leaf:true}))
+ }
+ return o
+}
+// Slides, sticks a little and slides again.
+const creep=u=>u-sin(u*TAU*3)/(TAU*3)*.85;
+function along(p,u){if(p.length===2)return [mix(p[0][0],p[1][0],u),mix(p[0][1],p[1][1],u)];const f=sat(u)*(p.length-1),i=min(p.length-2,floor(f));return [mix(p[i][0],p[i+1][0],f-i),mix(p[i][1],p[i+1][1],f-i)]}
+function runoff(w,now){
+ const {L,marks:m,rings:o,depth,cols:C,rows:R,cw,ch}=w,t=now/JOURNEY,paths=w.paths||(w.paths=pathsOf(w)),white=[226,240,255];
+ // One drop from the sky to the ground. at(u): place on the surface, 0 where it lands, 1 at the edge.
+ const life=(e,at,q)=>{
+  const [x,y]=at(0),v=520+q.s*.6,fall=(y+60)/v,A=e-fall,len=q.s>200?5:4;
+  if(A<0){if(y<0)return;for(let j=0;j<len;j++)m.push([x,-60+v*e-j*8,q.D,j?124:39,[164,200,244],1-j/(len+1)]);return}
+  if(A<.24&&y>0)crown(m,x,y,q.D,A/.24,1,q.s>300);
+  if(A<q.run){const u=creep(A/q.run);for(let j=0;j<(q.leaf?2:3);j++){const g=u-j*(q.leaf?.05:.045);if(g<0)continue;const p=at(g);m.push([p[0],p[1],q.D,j?(q.leaf?39:124):q.leaf?42:48,q.leaf?[200,255,220]:white,(1-.32*j)*(q.leaf?.9:.95)])}return}
+  // It hangs on the edge for a moment, then falls.
+  const B=A-q.run-.16,[a,b]=at(1);if(B<0){m.push([a,b+3,q.D,48,white,.95]);return}
+  const Y=b+4+.5*7.5*q.s*B*B,land=sqrt(max(0,q.foot-b-4)/(3.75*q.s));
+  if(B<land){for(let j=0;j<3;j++)m.push([a,Y-j*8,q.D,j?124:48,[206,228,255],1-.3*j]);return}
+  const C1=B-land;if(C1<.22)crown(m,a,q.foot,q.D,C1/.22,.8,false);
+  if(C1<1){const Q=q.foot-L.hy,rx=(8+Q*.12)*pow(max(.03,C1),.6);if(Q>40)o.push({x:a,y:q.foot,q:Q,rx,ry:max(3,rx*(.20+.45*Q/FOCAL)),k:(1-C1)*.8})}
+ };
+ for(const d of paths){const turn=t*d.turns+d.p,n=floor(turn),e=(turn-n)*JOURNEY/d.turns,k=mod(n,d.turns),q=d.make(hash(d.i+31,k),hash(d.i+77,k+5));life(e,u=>along(q.pts,u),q)}
+ // Umbrellas: down the cloth between two ribs, off the rim.
+ for(const b of w.domes){
+  const main=b.id===0,num=main?20:b.s>95?6:3;
+  for(let i=0;i<num;i++){
+   const key=b.id*40+i,turns=main?34+i%5*3:36+i%4*3,turn=t*turns+hash(key,2),n=floor(turn),e=(turn-n)*JOURNEY/turns,k=mod(n,turns),g=mix(-1.35,1.35,(i+hash(key,k))/num),u0=.12+.6*hash(key+9,k),at=u=>b.at(g,mix(u0,1,u*u)),p=at(0),c=floor(p[0]/cw),j=floor(p[1]/ch);
+   if(c<0||c>=C||j<0||j>=R||abs(depth[4*C*j+2*c]-b.D)>.02&&!b.clear)continue;
+   if(c<1||depth[4*C*j+2*c]>b.D+.02)continue;const [l,r]=cornersFor(w,200-b.D);if(2*c<l||2*c>=r)continue;
+   life(e,at,{D:b.D+.03,s:b.s,foot:b.foot,run:.45+.35*hash(key+5,k)})
+  }
+ }
+ // The dog: drops burst on its hood and back and run down the raincoat.
+ const D=Math.fround(200-L.dog.z),x0=w.dog.at.head[0]-60,x1=w.dog.at.head[0]+230,top=x=>{const i=2*floor(x/cw);if(i<0||i>=2*C)return -1;for(let j=2*floor((L.hy-40)/ch);j<2*R;j+=2)if(abs(depth[j*2*C+i]-D)<.02&&w.rgb[j*2*C+i])return j*ch/2;return -1};
+ for(let i=0;i<9;i++){
+  const turns=40+i%4*5,turn=t*turns+hash(i,41),n=floor(turn),e=(turn-n)*JOURNEY/turns,x=mix(x0,x1,(i+hash(i+60,mod(n,turns)))/9),y=top(x);if(y<0)continue;
+  const v=700,fall=(y+60)/v,A=e-fall;if(A<0){for(let j=0;j<5;j++)m.push([x,-60+v*e-j*8,D+.03,j?124:39,[164,200,244],1-j/6]);continue}
+  if(A<.24)crown(m,x,y,D+.03,A/.24,1,true);if(A<.9){const Y=y+10+70*creep(A/.9),a=2*floor(x/cw),j=2*floor(Y/ch);if(j<2*R&&abs(depth[j*2*C+a]-D)<.02)m.push([x,Y,D+.03,48,white,.95*(1-A*.6)])}
+ }
 }
 function particles(w,put){
  const {cells,raw,cols:C,rows:R,cw,ch,W,L,wet,depth,vis}=w,now=mod(w.tick,JOURNEY),t=now/JOURNEY;
@@ -215,17 +312,8 @@ function particles(w,put){
  for(const g of w.rings){
   const n=max(12,Math.ceil(g.rx/cw*7)),D=200-FOCAL*EYE/g.q;
   for(let i=0;i<n;i++){const a=i/n*TAU,c=cos(a),s=sin(a),X=g.x+c*g.rx,Y=g.y+s*g.ry,i1=floor(X/cw),j1=floor(Y/ch);if(i1<0||i1>=C||j1<0||j1>=R)continue;const m=w.wetAt[j1*C+i1];if(m<0||!vis[m])continue;over(X,Y,D,abs(c)>.94?(c<0?40:41):abs(s)>.80?45:c*s<0?47:92,150,190,236,g.k*.55)}
-  if(g.age<.22)for(const [a,b,c] of [[-1.4,-1,39],[1.4,-1,39],[0,-1.6,46]])over(g.x+a*cw,g.y+b*ch,D+.05,c,220,236,255,.9)
  }
- const rain=w.rain,lady=w.lady;
- for(let i=0;i<rain.length;i++){
-  const d=rain[i],turn=t*d.turns+d.p,n=floor(turn),u=turn-n,x=d.x+90*(hash(i,mod(n,d.turns))-.5),y=-60+d.fall*u,z=FOCAL*EYE/d.q,X=(x-L.vx)*z/FOCAL;
-  if(Math.hypot(X-lady.X,z-lady.z)<.62&&y>L.hy+(EYE-2.0)*FOCAL/z)continue;
-  for(let j=0;j<d.len;j++)over(x,y-j*ch,d.D,j===0&&d.len>3?33:j<d.len-1?124:39,160,196,240,d.light*(1-j/(d.len+.6)))
- }
- // Water runs off the eaves and off the ribs of her umbrella.
- for(let i=0;i<14;i++){const z=mix(5,L.shop.end,(i+.5)/14),p=L.see(-L.left+.72,2.9,z),g=L.see(-L.left+.72,0,z),n=52+floor(hash(i,3)*20),u=mod(t*n+hash(i,1),1),y=mix(p[1],g[1],u*u);if(y>-20)for(let j=0;j<3;j++)over(p[0],y-j*ch,200-z,j?124:46,170,200,240,.85-.25*j)}
- for(let i=0;i<9;i++){const g=(i/8-.5)*2,n=48+i%4*5,u=mod(t*n+hash(i,9),1),p=L.see(lady.X+.64*g,1.80*(1-u*u),lady.z-.05);if(u>.06&&abs(g)>.3)for(let j=0;j<2;j++)over(p[0],p[1]-j*ch,200-lady.z+.06,j?39:33,230,240,255,.9-.3*j)}
+ for(const [x,y,D,code,c,k] of w.marks)if(k>.04)over(x,y,D,code,c[0],c[1],c[2],k);
  // Water that runs off the noodles, then spring onions.
  for(const s of w.drops)for(let i=0;i<9;i++){const u=mod(now*(s.green?1.1:1.5)+hash(i,5),1);if(hash(i,floor(now*1.5))>.75||s.k<.2)continue;const x=s.p[0]+(hash(i,6)-.5)*(s.green?34:40),y=mix(s.p[1],s.y,u*u);over(x,y,200-5,s.green?42:i%2?39:46,...s.c,s.k*(s.green?1:.8))}
  // Little splash where the dog taps the puddle.

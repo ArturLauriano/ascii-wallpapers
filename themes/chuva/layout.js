@@ -27,6 +27,8 @@ function layout(W){
  L.lamp={X:-L.left+1.75,Y:4.3,z:15.5};
  // Things on the ground that the water mirrors: middle, distance, half width and height.
  L.stands=[{X:L.vendor.X-.03,z:L.vendor.z,w:.50,h:1.86},{X:-L.left+pick(.05,.22,.22),z:pick(4.42,4.28,4.28),w:.42,h:1.10},{X:L.right-.42,z:13.2,w:.24,h:.95}];
+ // Plants in pots, painted by scene.js; motion.js lets the rain run down their leaves.
+ L.plants=[[-L.left+.36,13.7,.66,7],[-L.left+.4,18.6,.7,9],[L.right-.42,13.2,.62,12],...(W>2200?[[L.right-.5,6.6,.6,19]]:[]),...(W>3000?[[L.right-.45,4.9,.6,23]]:[]),...(W>2200?[[-L.left+.30,W<3000?3.72:3.42,.60,61,1]]:[]),[-L.left+pick(.05,.22,.22),pick(4.42,4.28,4.28),.66,53,1]].map(([X,z,size,seed,flowers])=>({X,z,size,seed,flowers:!!flowers}));
  L.lantern={X:-L.left+.16,Y:1.62,z:5.02,r:.235,h:.86};
  return L
 }
