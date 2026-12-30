@@ -55,7 +55,8 @@ function trickState(u,kind,x=0){
  return feetOn(s,T_BACK(u),T_FRONT(u))
 }
 const flatGround=()=>0,CRUISE=6.15,rolling=(t,x=0)=>{const s=lineState(CRUISE,flatGround,x),b=.012*sin(t*TAU*.5);s[1]+=b;s[2]+=.03*sin(t*TAU*.25);s[6]+=.02*sin(t*TAU*.5+1);return s};
-const blendState=(a,b,k)=>k<=0?a:k>=1?b:a.map((v,i)=>mix(v,b[i],k));
+// Yaw and roll go by the shortest way: a board that has turned twice stands like one that never did.
+const blendState=(a,b,k)=>k<=0?a:k>=1?b:a.map((v,i)=>mix(v,i===12||i===13?b[i]+TAU*Math.round((v-b[i])/TAU):b[i],k));
 // Joints from a state.
 function rig(s,o={}){
  const hip=[s[0],s[1]],lean=s[2],ux=sin(lean),uy=cos(lean),T=(u,v)=>[hip[0]+ux*v+uy*u,hip[1]+uy*v-ux*u],neck=T(.0,.50),g=lean*.45+.16,head=[neck[0]+.185*sin(g)+.012,neck[1]+.185*cos(g)];
@@ -166,14 +167,18 @@ function drawBox(w,x0,x1){
 const RHYTHM=[
  {every:12,list:[[.2,'push'],[4.6,0],[7.4,'push'],[10.4,1]]},{every:12,list:[]},{every:15,list:[[.6,'push'],[3.4,'push'],[7.2,3],[10.8,4],[12.4,'push']]},{every:10,list:[[1,'push'],[5.2,1],[8.2,4]]},{every:12,list:[[.4,'push'],[5,2],[8,'push']]}
 ];
-function flatState(t,rhythm){
+// answers: seconds since the pop of each answer to a click. His own trick gives way when it had not begun by then.
+const ANSWER=.35,gives=(own,answer)=>answer-own>=TRICK_FROM*-1-ANSWER&&answer-own<TRICK_TO-TRICK_FROM;
+function flatState(t,rhythm,answers=[]){
  const {every,list}=rhythm,c=mod(t,every);let s=rolling(t);
  for(const [at,kind] of list)for(const u of [c-at,c-at-every,c-at+every]){
   if(kind==='push'){if(u>0&&u<2.0)s=blendState(s,lineState(4.15+u,flatGround,0),window01(0,.25,1.75,2.0,u))}
-  else if(u>TRICK_FROM&&u<TRICK_TO)s=blendState(s,trickState(u,kind),window01(TRICK_FROM,TRICK_FROM+.2,TRICK_TO-.25,TRICK_TO,u))
+  else if(u>TRICK_FROM&&u<TRICK_TO&&!answers.some(a=>gives(u,a)))s=blendState(s,trickState(u,kind),window01(TRICK_FROM,TRICK_FROM+.2,TRICK_TO-.25,TRICK_TO,u))
  }
  return s
 }
+// Is he in the middle of a trick of his own, u seconds from now, that an answer popping then would cut?
+const ownTrick=(t,{every,list},answers)=>list.some(([at,kind])=>kind!=='push'&&[0,-every,every].some(e=>{const u=mod(t,every)-at+e;return u>TRICK_FROM+ANSWER&&u<TRICK_TO+ANSWER&&!answers.some(a=>gives(u,a))}));
 // How high the curved wall lets him go at a place of the park.
 const wallAt=X=>{let v=0;X=mod(X,88);for(const [a,b] of BANKS)v=max(v,window01(a+.4,a+3.4,b-3.4,b-.4,X));return v};
 const carve=(t,X)=>(.10+.62*(.5-.5*cos(t*TAU/4)))*wallAt(X)*1.38;
@@ -203,28 +208,33 @@ function pose(w,time,now){
  const c=mod(t,LINE),place=(L.skater-L.vx)/S,start=w.cam-SPEED*c+place;w.lineAt=c;
  for(const n of w.boxCells||[])w.boxOn[n]=0;w.boxCells=[];for(const k of [-1,0,1])drawBox(w,start+k*GAP+PAD.from,start+k*GAP+PAD.to);
  for(const g of w.gestures)if(!g.seen){g.seen=true;(w.calls=w.calls||[]).push({at:now,x:g.x,y:g.y})}
- w.calls=(w.calls||[]).filter(q=>now>=q.at&&now-q.at<12).slice(-1);const call=w.calls[0],since=call?now-call.at:-1;
+ w.calls=(w.calls||[]).filter(q=>now>=q.at&&now-q.at<12).slice(-8);const call=w.calls.at(-1),since=call?now-call.at:-1;
  let s=lineState(c);
  // After a click he also pops one more trick, as soon as he is rolling on the flat.
- if(call){const at=call.pop??(call.pop=call.at+(c>3.95&&c<5.05?0:mod(3.98-c,LINE))+.95),u=now-at;if(u>TRICK_FROM&&u<TRICK_TO)s=blendState(s,trickState(u,0,s[9]),window01(TRICK_FROM,TRICK_FROM+.22,TRICK_TO-.3,TRICK_TO,u))}
+ if(call){const at=call.pop??(call.pop=w.calls.find(q=>q.pop+TRICK_TO>now)?.pop??call.at+(c>3.95&&c<5.05?0:mod(3.98-c,LINE))+.95),u=now-at;if(u>TRICK_FROM&&u<TRICK_TO)s=blendState(s,trickState(u,0,s[9]),window01(TRICK_FROM,TRICK_FROM+.22,TRICK_TO-.3,TRICK_TO,u))}
  const y0=floorAt(S),bx=L.skater+s[9]*S,g=boxAt((c>LINE-1?c-LINE:c)*SPEED+s[9]),lift=max(0,s[10]-g-.09);w.lead={s,x:bx,y:y0-s[10]*S,ground:g,c};
  w.shadows.push([bx-26-lift*60,y0-g*S+4,S*(.60-.16*sat(lift)),S*.060,.62-.28*sat(lift),360]);
  stand(w,L.skater,y0,S,360);drawRider(s,LOOKS.lead,0,{air:sat(lift*1.6)*(c<.4||c>2.5&&c<2.85?-.6:1),blink:mod(t+.6,3.75)<.13,spin:t*SPEED/WHEEL,wind:.6});
  // Dust and sparks: where the tail or the nose strikes, where he lands and where his foot pushes.
  for(const [at,x,y,n,hot] of [[0,-.42,0,9,0],[.80,.25,PAD.h,7,1],[2.55,.40,PAD.h,9,1],[3.36,0,0,12,0],[4.76,.27,0,7,0]]){const age=c-at;if(age>=0&&age<.55)w.sparks.push([L.skater+(x-SPEED*age*.8)*S,y0-y*S,age/.55,n,hot,at])}
  // FRIENDS that roll along with him.
- const joinIn=(st,x)=>{if(since<0)return st;const u=since-.10-abs(x-call.x)/w.W*1.1-.35;return u>-.35&&u<TRICK_TO?blendState(st,trickState(max(u,-.35),floor(hash(x,floor(call.at*7))*4)),window01(-.35,-.12,TRICK_TO-.25,TRICK_TO,u)):st};
+ const answersOf=(i,x,t1,rhythm)=>{
+  // Each friend decides once for each click: when he pops and what. Whoever is in the middle of a trick just finishes it.
+  const past=[];for(const q of w.calls){const pops=q.pops||(q.pops=[]);if(pops[i]===undefined){const at=q.at+.10+abs(x-q.x)/w.W*1.1+ANSWER;pops[i]=past.some(p=>at-ANSWER<p.at+TRICK_TO)||ownTrick(t1+at-now,rhythm,past.map(p=>at-p.at))?null:{at,kind:floor(hash(i+3,floor(q.at*7))*4)}}if(pops[i])past.push(pops[i])}
+  return past
+ };
+ const joinIn=(st,answers)=>{for(const p of answers){const u=now-p.at;if(u>-ANSWER&&u<TRICK_TO)st=blendState(st,trickState(u,p.kind),window01(-ANSWER,-.12,TRICK_TO-.25,TRICK_TO,u))}return st};
  w.friends=[];
  L.crew.forEach(([lane,u,who,off],i)=>{
   const wander=.045*w.W*sin(t*TAU/JOURNEY*(3+i%3)+off)+.012*w.W*sin(t*TAU/JOURNEY*(11+i)+i),x=u*w.W+wander,look=LOOKS.crew[who],spin=t*SPEED/WHEEL;
   if(who===1){
    // He carves the curved wall: up, over and down again.
    const X=w.cam+(x-L.vx)/102,h=carve(t,X),e=.05,d=(carve(t+e,X+SPEED*e)-carve(t-e,X-SPEED*e))/(2*e*SPEED),y=floorAt(102)+4-h*102,low=1-sat(h/.9);
-   let st=blendState(rolling(t),lineState(7.0,flatGround,0),.25+.55*low*wallAt(X));st=joinIn(st,x);
-   w.shadows.push([x-10,y+3,lane*.42,lane*.06,.55,lane,atan2(d,1)]);stand(w,x,y,lane,lane,1,atan2(d,1)*.95);FIG.haze=.06;drawRider(st,look,1,{spin});w.friends.push([x,y,who,h]);return
+   let st=blendState(rolling(t),lineState(7.0,flatGround,0),.25+.55*low*wallAt(X));st=joinIn(st,answersOf(i,x,t+off,RHYTHM[who]));
+   w.shadows.push([x-10,y+3,lane*.42,lane*.06,.55,lane,atan2(d,1)]);stand(w,x,y,lane,lane,1,atan2(d,1)*.95);FIG.haze=.06;drawRider(st,look,1,{spin});w.friends.push([x,y,who,h,st]);return
   }
-  const st=joinIn(flatState(t+off,RHYTHM[who]),x),y=floorAt(lane);w.shadows.push([x-8-st[10]*20,y+3,lane*.46,lane*.055,.55-.25*sat(st[10]-.1),lane]);
-  stand(w,x,y,lane,lane);FIG.haze=.05;drawRider(st,look,1,{spin});w.friends.push([x,y,who,st[10]])
+  const answers=answersOf(i,x,t+off,RHYTHM[who]),st=joinIn(flatState(t+off,RHYTHM[who],answers.map(p=>now-p.at)),answers),y=floorAt(lane);w.shadows.push([x-8-st[10]*20,y+3,lane*.46,lane*.055,.55-.25*sat(st[10]-.1),lane]);
+  stand(w,x,y,lane,lane);FIG.haze=.05;drawRider(st,look,1,{spin});w.friends.push([x,y,who,st[10],st])
  });
  // The one on the ramp, going to and fro as we pass.
  {const p=rampPose(t),s1=w.strips.park.s,x=pin(w,'park',p.x);if(x>-200&&x<w.W+200){
@@ -233,7 +243,7 @@ function pose(w,time,now){
   FIG.dir=(p.face<0?-1:1)*max(.30,abs(p.face));if(p.air){st[7]=.10;st[8]=-.42;st[5]=-.46;st[6]=.10}FIG.haze=.04;drawRider(st,LOOKS.crew[5],1,{spin:t*4});w.shadows.push([x-6,floorAt(102)+2,44,5,.4,102]);w.rampX=x}}
  // Those who sit and watch: arms up when he lands the 360 flip next to them, or when you click.
  SITTING.forEach(([X,who],i)=>{
-  const x=pin(w,'shade',X);if(x<-160||x>w.W+160)return;const joy=max(window01(.75,1.0,2.0,2.5,c)*(abs(x-L.skater)<w.W*.48?1:0),since>=0?window01(.15,.4,2.6,3.1,since-abs(x-call.x)/w.W):0),bench=i===3;
+  const x=pin(w,'shade',X);if(x<-160||x>w.W+160)return;const joy=max(window01(.75,1.0,2.0,2.5,c)*(abs(x-L.skater)<w.W*.48?1:0),...w.calls.map(q=>window01(.15,.4,2.6,3.1,now-q.at-abs(x-q.x)/w.W))),bench=i===3;
   stand(w,x,floorAt(170)-(bench?84:142),158,170.6,i===2?-1:1);sitter(LOOKS.crew[who],t+i*1.7,joy,1);
   // His board leans on the ledge.
   if(!bench){stand(w,x-(i===2?-110:110),floorAt(170)-66,165,170.7);drawBoard({x:0,y:0,pitch:1.32,yaw:0,roll:-1.35,spin:0},LOOKS.board,1)}
