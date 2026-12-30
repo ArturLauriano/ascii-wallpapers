@@ -14,7 +14,7 @@ Each ZIP works on all the screen sizes [listed below](#resolutions).
 
 ![Skatepark · Golden Hour](themes/skate/preview.jpg)
 
-Late afternoon at a skatepark in the city. The camera rolls along with a skater in a red cap who does the same line over and over: his feet wiggle into place, then a 360 flip up onto a concrete box, a nose manual all the way across it, a nollie flip off the end, a push with the leg stretched far ahead, a nollie varial into a crooked grind on the flat steel rail, the board tilting and correcting itself over the front truck while a few sparks fly off the steel, one more push and again.
+Late afternoon at a skatepark in the city. The camera rolls along with a skater in a red cap, jeans and bright blue shoes who does the same line over and over: his feet wiggle into place, then a 360 flip up onto a concrete box, a nose manual all the way across it, a nollie flip off the end, a push with the leg stretched far ahead, a nollie varial into a crooked grind on the flat steel rail, the board tilting and correcting itself over the front truck while sparks fly off the steel, one more push and again.
 
 His friends skate their own spots at the back: one jumps the stairs while another films him, one carves the bank, one spins 360s out of the wooden half-pipe, one slides the ledge, some just pass by, and those on the steps and under the trees throw their arms up when he lands something hard. The park is one place in perspective, so everything passes at its own speed: weeds in front, then the box and the rail, the big trees, the ramps, the fence, the palms, the skyline and the clouds.
 

@@ -17,26 +17,26 @@ const turnOver=(a,b,t)=>TAU*mix(sat((t-a)/(b-a)),smooth(a,b,t),.45);
 // THE LINE, in seconds after the pop of the 360 flip. Heights are metres above the ground, x is measured from the
 // middle of the board. 0: 360 flip up the box. .8: nose manual. 2.55: nollie flip off. PUSHES[0]: push. NOLLIE: nollie
 // varial up to the rail. RAIL: crooked grind. PUSHES[1]: push, then his feet look for their place and it starts again.
-const PUSHES=[3.9,10.45],NOLLIE=6.68,RAIL=[7.24,9.34],CROOK=.46;
+const PUSHES=[4.0,10.55],NOLLIE=6.68,RAIL=[7.24,9.34],CROOK=.46;
 // Keys that are written from the beginning of a movement.
 const from=(at,keys)=>keys.map(k=>[k[0]+at,...k.slice(1)]);
 // The push, slow and loose: he sinks on the front leg and leans back while the other leg stretches far ahead of the
-// board, the foot lands there, strokes all the way back, floats behind him and comes home.
+// board, the foot lands there, strokes back in one quick kick, flies up behind him and comes home.
 // STROKE: while the foot is on the ground. AHEAD: where it lands.
-const STROKE=[.66,1.14],AHEAD=.70;
-// DRIFT: he loses a little speed on the obstacles and gets it back with the push: his place on the screen, in metres.
-const DRIFTS=[[0,.02],[2.5,-.04],[PUSHES[0]+STROKE[0]-.06,-.13],[PUSHES[0]+STROKE[1]+.05,-.05],[6.5,.05],[7.3,.04],[9.4,-.05],[PUSHES[1]+STROKE[0]-.06,-.12],[PUSHES[1]+STROKE[1]+.05,-.05],[12.5,.02]],DRIFT=track(DRIFTS,LINE);
+const STROKE=[.66,.96],AHEAD=.70;
+// DRIFT: he loses a little speed on the obstacles and the push shoots him ahead again: his place on the screen, in metres.
+const DRIFTS=[[0,.03],[2.5,-.04],[PUSHES[0]+STROKE[0]-.03,-.19],[PUSHES[0]+STROKE[1]+.04,.10],[6.5,.07],[7.3,.04],[9.4,-.04],[PUSHES[1]+STROKE[0]-.03,-.18],[PUSHES[1]+STROKE[1]+.04,.10],[12.5,.06]],DRIFT=track(DRIFTS,LINE);
 const PUSHED=AHEAD-SPEED*(STROKE[1]-STROKE[0])-DRIFT(PUSHES[0]+STROKE[1])[0]+DRIFT(PUSHES[0]+STROKE[0])[0];
-const PUSH_BODY=[[0,.0,.89,.24,.02,.1],[0.261,.03,.86,.18,.02,.2],[0.476,.12,.79,.06,.0,.3],[0.66,.20,.70,.18,.0,.45],[0.9,.17,.755,.46,.03,.5],[1.14,.09,.845,.52,.0,.35],[1.357,.10,.93,.36,-.06,.1],[1.621,.07,.935,.23,-.04,0],[1.9,.02,.90,.22,0,.05]];
-const PUSH_HANDS=[[0,-.18,-.43,.21,-.41],[0.261,-.36,-.32,.24,-.40],[0.506,-.46,-.12,.40,-.24],[0.678,-.45,-.14,.42,-.20],[0.9,-.20,-.40,.12,-.44],[1.14,.24,-.38,-.20,-.40],[1.373,.30,-.33,-.27,-.36],[1.637,.03,-.45,.01,-.46],[1.9,-.18,-.43,.21,-.41]];
-const PUSH_BACK=[[0,1,-.25,-.25,.2,0],[0.107,1,-.25,-.25,.2,0],[0.23,0,-.25,-.16,.21,-.14],[0.368,0,-.25,.16,.21,.10],[0.506,0,-.25,.56,.20,.40],[0.598,0,-.25,.72,.10,.38],[0.66,0,-.25,AHEAD,.0,.10],[1.14,0,-.25,PUSHED,.10,-.6],[1.28,0,-.25,-.64,.24,-1.02],[1.466,0,-.25,-.64,.34,-.88],[1.668,0,-.25,-.42,.31,-.34],[1.831,1,-.25,-.26,.21,0]];
+const PUSH_BODY=[[0,.0,.89,.24,.02,.1],[0.261,.03,.86,.18,.02,.2],[0.476,.12,.79,.06,.0,.3],[0.66,.20,.70,.18,.0,.45],[0.81,.17,.755,.46,.03,.5],[0.96,.09,.845,.52,.0,.35],[1.108,.10,.93,.36,-.06,.1],[1.289,.07,.935,.23,-.04,0],[1.48,.02,.90,.22,0,.05]];
+const PUSH_HANDS=[[0,-.18,-.43,.21,-.41],[0.261,-.36,-.32,.24,-.40],[0.506,-.46,-.12,.40,-.24],[0.671,-.45,-.14,.42,-.20],[0.81,-.20,-.40,.12,-.44],[0.96,.24,-.38,-.20,-.40],[1.119,.30,-.33,-.27,-.36],[1.3,.03,-.45,.01,-.46],[1.48,-.18,-.43,.21,-.41]];
+const PUSH_BACK=[[0,1,-.25,-.25,.2,0],[0.107,1,-.25,-.25,.2,0],[0.23,0,-.25,-.16,.21,-.14],[0.368,0,-.25,.16,.21,.10],[0.506,0,-.25,.56,.20,.40],[0.598,0,-.25,.72,.10,.38],[0.66,0,-.25,AHEAD,.0,.10],[0.96,0,-.25,PUSHED,.10,-.6],[1.056,0,-.25,-.64,.24,-1.02],[1.183,0,-.25,-.64,.34,-.88],[1.321,0,-.25,-.42,.31,-.34],[1.433,1,-.25,-.26,.21,0]];
 // BODY: hip x, hip y, lean, nod, how round the back is.
 const BODY=track([[0,-.02,.95,.26,.02,.2],[.14,.02,1.16,.26,-.04,.2],[.36,.04,1.32,.38,-.16,.5],[.58,.07,1.25,.34,-.12,.4],[.80,.13,1.10,.30,-.06,.3],[.98,.15,1.00,.36,-.02,.4],[1.40,.16,1.06,.20,.02,.2],[1.95,.15,1.05,.26,0,.2],[2.34,.17,.95,.44,.02,.5],[2.55,.15,1.17,.28,-.04,.2],[2.74,.10,1.40,.32,-.14,.4],[2.98,.06,1.35,.36,-.14,.4],[3.34,.02,.90,.38,-.04,.4],[3.54,0,.70,.66,.10,.9],
- ...from(PUSHES[0],PUSH_BODY),[5.9,.03,.87,.28,.04,.2],[6.25,.07,.81,.38,.08,.4],[6.52,.08,.63,.68,.13,.8],[6.68,.09,.86,.36,.02,.4],[6.84,.08,1.20,.28,-.12,.3],[7.03,.06,1.36,.36,-.14,.4],[7.24,.07,1.16,.44,-.02,.5],[7.42,.09,1.03,.50,.02,.6],[7.80,.07,1.06,.34,0,.4],[8.12,.09,1.03,.40,.02,.5],[8.46,.06,1.07,.30,0,.4],[8.80,.09,1.04,.38,0,.5],[9.20,.09,1.00,.50,.04,.7],[9.36,.08,1.18,.32,-.06,.3],[9.58,.05,1.40,.34,-.14,.4],[9.82,.03,1.17,.38,-.06,.4],[9.98,.02,.90,.40,.02,.5],[10.16,0,.68,.68,.12,.9],
+ ...from(PUSHES[0],PUSH_BODY),[5.9,.03,.87,.28,.04,.2],[6.25,.07,.81,.38,.08,.4],[6.52,.08,.63,.68,.13,.8],[6.68,.09,.86,.36,.02,.4],[6.84,.08,1.20,.28,-.12,.3],[7.03,.06,1.36,.36,-.14,.4],[7.24,.07,1.16,.44,-.02,.5],[7.46,.08,1.03,.46,.01,.55],[7.90,.075,1.04,.39,0,.48],[8.40,.08,1.03,.41,0,.5],[8.84,.08,1.03,.40,0,.5],[9.20,.09,1.00,.50,.04,.7],[9.36,.08,1.18,.32,-.06,.3],[9.58,.05,1.40,.34,-.14,.4],[9.82,.03,1.17,.38,-.06,.4],[9.98,.02,.90,.40,.02,.5],[10.16,0,.68,.68,.12,.9],
  ...from(PUSHES[1],PUSH_BODY),[12.45,0,.87,.28,.06,.2],[12.72,-.03,.80,.38,.10,.4],[12.92,-.05,.72,.52,.12,.6],[13.12,-.06,.58,.80,.14,1],[13.257,-.04,.76,.52,.08,.5]],LINE);
 // Hands, from their shoulders: back hand x, y, front hand x, y. On the rail the arms swing to keep the balance.
 const HANDS=track([[0,-.36,-.24,.38,-.12],[.16,-.45,-.02,.44,.08],[.36,-.46,.10,.45,.14],[.60,-.47,.02,.46,-.02],[.80,-.44,.06,.45,-.06],[1.0,-.45,-.06,.44,-.16],[1.4,-.44,.12,.42,-.12],[1.95,-.46,.02,.45,-.04],[2.34,-.38,-.24,.36,-.28],[2.55,-.42,-.10,.42,.02],[2.78,-.47,.10,.45,.12],[3.05,-.46,.04,.45,.0],[3.36,-.44,-.12,.42,-.14],[3.56,-.40,-.24,.38,-.26],
- ...from(PUSHES[0],PUSH_HANDS),[5.95,-.24,-.40,.28,-.38],[6.25,-.32,-.34,.36,-.30],[6.52,-.42,-.18,.36,-.32],[6.7,-.44,-.04,.42,.04],[6.88,-.46,.12,.44,.16],[7.1,-.47,.06,.46,.02],[7.26,-.44,.12,.45,-.04],[7.52,-.44,.10,.44,-.02],[7.90,-.45,.05,.43,.03],[8.35,-.45,.09,.44,.0],[8.80,-.45,.03,.43,.05],[9.20,-.43,-.05,.42,-.06],[9.38,-.45,.04,.44,.08],[9.58,-.46,.10,.45,.12],[9.84,-.46,-.02,.44,-.04],[10,-.44,-.14,.42,-.16],[10.18,-.40,-.24,.38,-.26],
+ ...from(PUSHES[0],PUSH_HANDS),[5.95,-.24,-.40,.28,-.38],[6.25,-.32,-.34,.36,-.30],[6.52,-.42,-.18,.36,-.32],[6.7,-.44,-.04,.42,.04],[6.88,-.46,.12,.44,.16],[7.1,-.47,.06,.46,.02],[7.26,-.44,.12,.45,-.04],[7.60,-.44,.09,.44,-.02],[8.20,-.45,.06,.435,.02],[8.80,-.45,.05,.43,.01],[9.20,-.43,-.05,.42,-.06],[9.38,-.45,.04,.44,.08],[9.58,-.46,.10,.45,.12],[9.84,-.46,-.02,.44,-.04],[10,-.44,-.14,.42,-.16],[10.18,-.40,-.24,.38,-.26],
  ...from(PUSHES[1],PUSH_HANDS),[12.45,-.24,-.40,.27,-.38],[12.72,-.30,-.36,.33,-.34],[12.92,-.35,-.32,.36,-.32],[13.12,-.42,-.22,.34,-.36],[13.257,-.43,-.24,.36,-.24]],LINE);
 // Before a trick his feet look for their place without leaving the deck: they swing from side to side on the ball of the
 // foot and with every swing they slide a little. For the 360 flip the kicking foot (front) comes back and the other goes
@@ -50,12 +50,12 @@ const FRONT=track([[0,1,.05,.12,.42,.4],[.09,1,.13,.20,.55,.35],[.17,0,.17,.32,.
 const BACK=track([[0,1,-.385,-.36,.20,.4],[.07,1,-.375,-.32,.34,.2],[.16,0,-.30,-.24,.62,-.25],[.36,0,-.22,-.25,.95,-.10],[.53,0,-.21,-.23,.86,0],[.65,1,-.21,-.22,.70,0],[2.50,1,-.17,-.2,.7,-.2],[2.57,1,-.18,-.2,.75,-.3],[2.65,0,-.2,-.30,.88,-.40],[2.75,0,-.2,-.48,1.02,-.55],[2.92,0,-.25,-.32,1.08,-.15],[3.05,0,-.25,-.27,.98,0],[3.17,1,-.25,-.26,.80,0],
  ...from(PUSHES[0],PUSH_BACK),[5.86,1,-.25,-.25,.2,0],[6.36,1,-.09,-.1,.2,0],[6.68,1,-.08,-.1,.45,0],[6.74,1,-.10,-.12,.62,.1],[6.84,0,-.16,-.18,.90,.12],[6.96,0,-.2,-.22,.99,.04],[7.08,0,-.22,-.22,.91,.04],[7.2,1,-.23,-.2,.75,0],[9.68,1,-.24,-.24,.6,0],
  ...from(PUSHES[1],PUSH_BACK),[12.36,1,-.25,-.25,.2,0],[12.88,1,-.385,-.36,.2,0],[13.2,1,-.385,-.36,.2,0]],LINE);
-const PITCH=track([[-.09,0],[0,.62],[.10,.46],[.24,.05],[.50,0],[.66,-.07],[.80,-.19],[1.1,-.27],[1.5,-.22],[1.9,-.27],[2.3,-.22],[2.47,-.24],[2.55,-.60],[2.66,-.40],[2.82,-.04],[3.1,.03],[3.34,0],[6.6,0],[6.68,-.58],[6.78,-.36],[6.94,-.02],[7.08,-.10],[7.24,-.24],[7.50,-.42],[7.80,-.25],[8.12,-.46],[8.46,-.27],[8.76,-.42],[9.04,-.28],[9.20,-.30],[9.34,-.36],[9.48,-.04],[9.68,.05],[9.96,0],[13.1,0]],LINE);
+const PITCH=track([[-.09,0],[0,.62],[.10,.46],[.24,.05],[.50,0],[.66,-.07],[.80,-.19],[1.1,-.27],[1.5,-.22],[1.9,-.27],[2.3,-.22],[2.47,-.24],[2.55,-.60],[2.66,-.40],[2.82,-.04],[3.1,.03],[3.34,0],[6.6,0],[6.68,-.58],[6.78,-.36],[6.94,-.02],[7.08,-.10],[7.24,-.24],[7.62,-.36],[8.14,-.29],[8.68,-.36],[9.10,-.30],[9.34,-.36],[9.48,-.04],[9.68,.05],[9.96,0],[13.1,0]],LINE);
 // The crooked grind. He balances with the board, over the axle that lies on the steel: the tail swings out and in and goes
 // up and down, and the deck tilts over its truck, now to one side, now to the other.
-const ACROSS=track([[7.06,0],[7.26,CROOK],[7.52,.82],[7.86,.38],[8.20,.80],[8.56,.42],[8.88,.72],[9.14,.48],[9.36,.42],[9.64,0]]),TILT=track([[7.24,0],[7.46,.26],[7.78,-.50],[8.10,.28],[8.44,-.46],[8.76,.23],[9.06,-.12],[9.28,0]]);
-const settle=c=>window01(7.30,7.5,9.05,9.28,c),pitchOf=c=>PITCH(c)[0]+settle(c)*.018*sin(c*19),tiltOf=c=>TILT(c)[0]+settle(c)*.03*sin(c*17);
-const yawOf=c=>settle(c)*.035*sin(c*21)+turnOver(.04,.58,c)+turnOver(NOLLIE+.06,NOLLIE+.40,c)/2+ACROSS(c)[0];
+const ACROSS=track([[7.06,0],[7.26,CROOK],[7.70,.60],[8.25,.47],[8.80,.57],[9.36,.44],[9.64,0]]),TILT=track([[7.24,0],[7.62,.13],[8.14,-.20],[8.68,.11],[9.02,-.05],[9.28,0]]);
+const settle=c=>window01(7.30,7.5,9.05,9.28,c),pitchOf=c=>PITCH(c)[0]+settle(c)*.006*sin(c*19),tiltOf=c=>TILT(c)[0]+settle(c)*.012*sin(c*17);
+const yawOf=c=>settle(c)*.010*sin(c*21)+turnOver(.04,.58,c)+turnOver(NOLLIE+.06,NOLLIE+.40,c)/2+ACROSS(c)[0];
 // Grinding: the axle at the front lies on the bar. The board looks the same from both ends, so half a turn is no turn.
 const halfTurn=a=>a-PI*Math.round(a/PI),onRail=c=>{const p=pitchOf(c),r=halfTurn(yawOf(c));const k=tiltOf(c);return BAR.h+.020-(TRUCK*cos(r)+AXLE*sin(k)*sin(yawOf(c)))*sin(p)-AXLE*cos(k)*cos(p)};
 // The board: height of its middle (0: it rests on the ground), pitch.
@@ -215,7 +215,7 @@ function drawRail(w,x0){
 }
 
 // Sparks: how long one lives and how many are born in a second.
-const GRIT=.40,GRITS=60;
+const GRIT=.52,GRITS=64;
 
 // THE FRIENDS
 // Each friend skates his own spot of the park, at his own speed and in his own direction, while the camera goes by.
@@ -316,7 +316,7 @@ function pose(w,time,now){
  if(s[10]<.2)for(const p of PUSHES)burst(p+STROKE[0]+.02,AHEAD,0,6,0);
  // A light spray of sparks from the axle: born on the steel, thrown back, up and down again.
  w.grit=[];for(let k=max(0,Math.ceil((c-GRIT-RAIL[0])*GRITS));k<=floor((min(c,RAIL[1])-RAIL[0])*GRITS);k++){
-  const b=RAIL[0]+k/GRITS,age=c-b,q=hash(k,3);if(age<0||hash(k,1)>.45+.5*abs(sin(b*5.3)))continue;const vx=.5+2.1*q,vy=.25+1.9*hash(k,2);w.grit.push([L.skater+(DRIFT(b)[0]+.16-vx*age)*S,y0-(BAR.h+.02+vy*age-4.6*age*age)*S,age/GRIT/(.6+.4*q),k,-vx,vy-9.2*age])
+  const b=RAIL[0]+k/GRITS,age=c-b,q=hash(k,3);if(age<0||hash(k,1)>.45+.5*abs(sin(b*5.3)))continue;const vx=1.1+2.3*q,vy=.1+1.3*hash(k,2);w.grit.push([L.skater+(DRIFT(b)[0]+.16-vx*age)*S,y0-(BAR.h+.02+vy*age-4.6*age*age)*S,age/GRIT/(.6+.4*q),k,-vx,vy-9.2*age])
  }
  w.glow=grind?[L.skater+(s[9]+.17)*S,y0-(BAR.h+.012)*S]:null;
  // FRIENDS, each at his own spot.
@@ -394,13 +394,13 @@ function particles(w,put){
  }
  for(const [x,y,code,c] of w.face){const i=floor(x/cw),j=floor(y/ch),k=j*C+i;if(i<0||i>=C||j<0||j>=R||top[k]!==9||lum[k]<60)continue;const q=k*4;cells[q]=c[0];cells[q+1]=c[1];cells[q+2]=c[2];cells[q+3]=code}
  for(const [x,y,u,n,hot,key] of w.sparks)for(let i=0;i<n;i++){const g=-PI*(.08+.84*hash(i,key)),v=(40+90*hash(i+9,key))*(u+.12),X=x+cos(g)*v,Y=y+sin(g)*v*.7+60*u*u-4,b=1-u;put(X,Y,hot?(b>.5?42:39):b>.6?111:b>.3?58:46,255*b,(hot?220:190)*b,(hot?120:170)*b,true)}
- // Each spark is a short streak: a white head, a yellow and orange tail, and black around it so that it glows.
- for(const [x,y,u,k,vx,vy] of w.grit)if(u<1){
-  const b=1-u*u*.35,l=Math.hypot(vx,vy)+.01,dx=-vx/l*cw,dy=vy/l*ch,steep=abs(vy)>abs(vx)*1.4?124:vx*vy<0?92:abs(vy)<abs(vx)*.4?45:47,n=u<.35?4:u<.7?3:2;
-  for(const e of [-1,1])put(x+(steep===124?e*cw:0),y+(steep===124?0:e*ch),32,0,0,0,true);
-  for(let i=n;i>0;i--)put(x+dx*i,y+dy*i,steep,255*b,(i>2?150:220)*b,(i>2?40:110)*b,true);put(x,y,u<.5?42:u<.8?43:46,255*b,(u<.5?255:236)*b,(u<.5?232:150)*b,true)
- }
- if(w.grit.length&&w.glow)for(const [i,j,g] of [[0,0,42],[-1,0,42],[1,0,43],[-1,1,39],[0,-1,39],[-2,0,45]])if(noise[((floor(t*24)*37+i*11+j*5)&1023)]>.35)put(w.glow[0]+i*cw,w.glow[1]+j*ch,g,255,236,150,true)
+ // Sparks: first the dark around them, then the streaks, so that they shine on the pale steel and on the warm ground.
+ // A streak is a full white head, two letters wide while it is young, with a yellow and then orange tail.
+ const live=w.grit.filter(q=>q[2]<1),streak=(q,f)=>{const [x,y,u,,vx,vy]=q,l=Math.hypot(vx,vy)+.01,dx=-vx/l*cw,dy=vy/l*cw,n=u<.45?7:u<.75?5:3;for(let i=n;i>=0;i--)f(x+dx*i,y+dy*i,i,n,u,vx,vy)};
+ for(const q of live)streak(q,(x,y,i)=>{if(i<4){put(x,y-ch,32,0,0,0,true);put(x,y+ch,32,0,0,0,true)}});
+ for(const q of live)streak(q,(x,y,i,n,u,vx,vy)=>{const b=1-u*u*.30,f=i/n,g=i<n*.6?64:35;put(x,y,g,255*b,mix(255,168,f*f)*b,mix(236,20,Math.sqrt(f))*b,true);if(i<4&&u<.85)put(x,y+ch*(vy>0?1:-1)*.99,64,255*b,240*b,170*b,true)});
+ // The hot point where the truck bites the steel: it flickers.
+ if(live.length&&w.glow){const beat=floor(t*24)*37;for(let j=-3;j<=2;j++)for(let i=-6;i<=3;i++){const far=Math.hypot(i/(i<0?4.6:2.8),j/2.3)+.5*(noise[(beat+i*11+j*53)&1023]-.5);if(far<.95)put(w.glow[0]+i*cw,w.glow[1]+j*ch,far<.35?64:far<.6?35:far<.8?42:43,255,far<.35?255:far<.6?236:176,far<.35?236:far<.6?130:40,true)}}
  if(w.mark){const [x,y,e]=w.mark,b=1-e/.8,n=1+floor(e*6);for(const [X,Y,g] of [[0,0,42],[-n,0,45],[n,0,45],[0,-n,124],[0,n,124]])put(x+X*cw,y+Y*ch,g,255*b,232*b,170*b,true)}
 }
 const models=()=>({}),routes=()=>({});
