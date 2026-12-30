@@ -75,16 +75,20 @@ function drawBoard(b,look,far=0){
  const strip=h=>{const a=[],c=[];for(const u of DECK){a.push(pt(u,kick(u)+h,wideAt(u)));c.unshift(pt(u,kick(u)+h,-wideAt(u)))}return [...a,...c]};
  // Which side of the wood do we see?
  const m=[pt(-.2,0,.1),pt(.2,0,.1),pt(.2,0,-.1),pt(-.2,0,-.1)],top=area(m)>0;
+ // Grinding, the axle in front stays flat on the bar while the deck tilts and turns over it.
+ const front=cos(b.yaw)>0?1:-1,axle=(e,v)=>{if(!b.rail||e!==front)return pt(e*TRUCK,AXLE,v);const q=at(e*TRUCK,AXLE,0),g=.45*front;return seenAt([q[0]-v*sin(g),q[1],q[2]+v*cos(g)])};
  const trucks=()=>{for(const e of [-1,1]){
   tube([[...pt(e*TRUCK,-.012,0),.026],[...pt(e*TRUCK,AXLE+.006,0),.020]],[150,150,168],{shade:.4,ink:.7});
-  tube([[...pt(e*TRUCK,AXLE,-.085),.012],[...pt(e*TRUCK,AXLE,.085),.012]],[176,176,192],{shade:.3,ink:.7});
+  tube([[...axle(e,-.085),.012],[...axle(e,.085),.012]],[176,176,192],{shade:.3,ink:.7});
   const near=at(e*TRUCK,0,1)[2]>at(e*TRUCK,0,-1)[2]?1:-1;
   for(const v of [-near,near]){
-   const a=pt(e*TRUCK,AXLE,v*.070),c=pt(e*TRUCK,AXLE,v*.112),X=c[0]-a[0],Y=c[1]-a[1],l=Math.hypot(X,Y),thin=max(.25,sqrt(max(0,1-(l/.042)**2))),turn=l>.004?atan2(Y,X):0,k=v===near?1:.72;
+   const a=axle(e,v*.070),c=axle(e,v*.112),X=c[0]-a[0],Y=c[1]-a[1],l=Math.hypot(X,Y),thin=max(.25,sqrt(max(0,1-(l/.042)**2))),turn=l>.004?atan2(Y,X):0,k=v===near?1:.72;
    disc(...a,WHEEL*thin,WHEEL,tone(look.wheel,k*.7),{turn,shade:.3,ink:.8});disc(...c,WHEEL*thin,WHEEL,tone(look.wheel,k),{turn,shade:.26,ink:.8,rim:0});
    if(v===near&&!far){const g=-b.x*0-(b.spin||0);disc(...c,WHEEL*.42*thin,WHEEL*.42,[120,96,104],{turn,...plain});if(thin>.6)disc(c[0]+cos(g)*WHEEL*.62*thin,c[1]+sin(g)*WHEEL*.62,.008,.008,[126,92,84],plain)}
   }
  }};
+ // The edge that looks at us: layers of wood.
+ const rim=()=>{const v=at(0,0,1)[2]>at(0,0,-1)[2]?1:-1,up=[],low=[];for(const u of DECK){up.push(pt(u,kick(u),v*wideAt(u)));low.unshift(pt(u,kick(u)-T,v*wideAt(u)))}flat(px([...up,...low]),look.wood,plain)};
  const deck=()=>{
   const face=strip(0),low=strip(-T),ink=far?.8:1;outline(px(low),FIG.ink*ink);outline(px(face),FIG.ink*ink);
   if(top){flat(px(low),look.wood,{ink:0,shade:0,rim:0});flat(px(face),look.grip,{ink:0,shade:0,rim:0})}
@@ -93,6 +97,7 @@ function drawBoard(b,look,far=0){
    // Stripes across the bottom, the same from both ends.
    const bar=(a,c,col)=>{const q=[[a,.103],[c,.103],[c-.05,-.103],[a-.05,-.103]].map(([u,v])=>pt(u,-T+kick(u),v));flat(px(q),col,plain)};bar(-.15,-.06,look.art[1]);bar(-.02,.07,look.art[2]);bar(.11,.20,look.art[1])
   }
+  rim()
  };
  if(top){trucks();deck()}else{deck();trucks()}
 }
@@ -194,7 +199,9 @@ const LOOKS={
   {skin:[176,106,72],hair:[104,64,60],head:1.16,cut:'curls',top:[250,214,90],pants:[70,120,140],shoe:[240,236,230],sole:[255,250,240],baggy:1,wide:1.02,print:[60,90,160]},
   {skin:[232,160,114],hair:[120,72,60],head:1.16,cut:'braids',hat:'beanie',cap:[236,90,110],top:[110,190,150],pants:[90,84,130],shoe:[255,250,240],sole:[255,120,90],baggy:1,wide:1.02,print:[255,236,150]},
   {skin:[186,116,78],hair:[104,64,60],head:1.16,cut:'afro',top:[250,150,60],pants:[96,120,190],shoe:[240,236,230],sole:[255,250,240],baggy:1,wide:1,print:[255,240,220]},
-  {skin:[236,170,126],hair:[210,120,70],head:1.16,cut:'curls',top:[220,214,240],pants:[150,80,100],shoe:[104,84,112],sole:[255,250,240],baggy:1,wide:1,print:[90,90,170]}
+  {skin:[236,170,126],hair:[210,120,70],head:1.16,cut:'curls',top:[220,214,240],pants:[150,80,100],shoe:[104,84,112],sole:[255,250,240],baggy:1,wide:1,print:[90,90,170]},
+  {skin:[206,134,92],hair:[104,64,60],head:1.16,cut:'curls',top:[236,120,84],pants:[96,104,160],shoe:[250,240,230],sole:[255,250,240],baggy:1,wide:1},
+  {skin:[240,176,130],hair:[120,72,60],head:1.16,cut:'short',hat:'beanie',cap:[90,120,200],top:[240,232,214],pants:[110,92,130],shoe:[255,250,240],sole:[255,250,240],baggy:1,wide:1}
  ],
  board:{grip:[112,98,140],wood:[255,176,92],wheel:[255,240,206],art:[[240,86,66],[255,214,96],[62,190,184]]}
 };

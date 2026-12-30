@@ -79,63 +79,70 @@ function paintScene(W,make){
   box(0,-232,w,9,'rgb(150,124,150)');box(0,-233,w,3,'rgb(255,204,160)');box(0,-118,w,5,'rgb(110,88,124)');for(const x of [0,150]){box(x,-238,11,240,'rgb(122,98,136)');box(x+7,-238,4,240,'rgb(250,186,146)')}
  });
 
- // THE PARK. Everything is the same concrete, with the same light edge on top, so that it reads as one place.
- const WAVES=[[242,96,72],[255,176,66],[46,160,156],[232,96,140],[104,74,160],[255,214,110],[60,120,190]];
- // Paint on the concrete: broad waves that rise from the ground, and a big leaf.
- const mural=(x,y,w,h,seed,leafy=1)=>{
-  const q=rng(seed);for(let i=0;i<5;i++)q();const n=4,o=floor(q()*7),B=q()*6;
-  for(let i=0;i<n;i++){const top=u=>y+h*(.04+i/n*.95+.16*sin(u*4.2+B+i*.5)),pts=[[x,y+h+4]];for(let k=0;k<=24;k++)pts.push([x+w*k/24,top(k/24)]);pts.push([x+w,y+h+4]);shape(pts,rgb(WAVES[(i*2+o)%7]),INK,2.4)}
-  if(leafy){const X=x+w*.55,Y=y+h;for(let i=0;i<5;i++){const g=-PI*(.14+.72*i/4),l=h*.82,ex=X+cos(g)*l,ey=Y+sin(g)*l*.95;shape([[X,Y],[X+cos(g-.42)*l*.6,Y+sin(g-.42)*l*.6,ex,ey],[X+cos(g+.42)*l*.6,Y+sin(g+.42)*l*.6,X,Y]],i&1?'rgb(40,140,104)':'rgb(74,176,110)',INK,2.4)}}
- };
- const curved=(w,h)=>fade(0,-h,0,0,[0,'rgb(116,84,146)'],[.45,'rgb(168,112,150)'],[.8,'rgb(232,148,130)'],[1,'rgb(255,186,140)']);
- const shine=(w,h)=>{c.fillStyle=fade(0,-h,0,0,[0,'rgba(60,30,90,.50)'],[.5,'rgba(60,30,90,.10)'],[1,'rgba(255,200,140,.18)']);c.fillRect(0,-h,w,h)};
- const coping=(x0,x1,y)=>{line([[x0,y+4],[x1,y+4]],'rgb(70,46,92)',7);line([[x0,y],[x1,y]],'rgb(255,222,180)',5)};
+ // THE PARK. Bare concrete and steel, nothing painted on it. The light says what each thing is: tops and treads catch the
+ // sun, faces that turn away go violet, and every edge has a steel line.
  const inside=(x,y,w,h,draw)=>{c.save();c.beginPath();c.rect(x,y,w,h);c.clip();draw();c.restore()};
- // The bank: a long wave of concrete that faces us, dark where it is steep and sunny at the foot.
+ const steel=(pts,w=5)=>{line(pts.map(([a,b])=>[a,b+4]),'rgb(58,40,78)',w+2);line(pts,'rgb(236,232,238)',w)};
+ // Joints between the slabs, and the grey that rain leaves below the edge.
+ const joints=(x0,x1,h,step)=>{for(let x=x0+step;x<x1-20;x+=step)line([[x,0],[x,-h]],'rgba(56,34,78,.62)',3.2)};
+ const rainMarks=(x0,x1,h,seed)=>{const q=rng(seed);for(let i=0;i<5;i++)q();for(let x=x0+20;x<x1-20;x+=26+70*q()){const w=9+20*q(),l=h*(.25+.55*q());shape([[x,-h],[x+w,-h],[x+w*.7,-h+l],[x+w*.3,-h+l]],'rgba(70,46,92,'+(.14+.16*q())+')')}};
+ // The bank: a long wave of concrete that faces us, dark where it is steep and sunny at the foot. It rises in the middle.
  sprite('bank',()=>{
-  const w=(BANK.to-BANK.from)*102,h=BANK.h*102,body=[[0,0],[26,-h*.10,30,-h],[w-30,-h],[w-26,-h*.10,w,0]];shape(body,curved(w,h),INK,4);
-  clip(body,()=>{for(const [a,b,k] of [[420,420,31],[1260,420,64]])inside(a,-h,b,h,()=>mural(a,-h+10,b,h-10,k));shine(w,h);for(let x=210;x<w-60;x+=210)line([[x,0],[x,-h]],'rgba(50,28,74,.75)',3.4);line([[0,-h*.20],[w,-h*.20]],'rgba(255,214,160,.45)',3)});
-  coping(28,w-28,-h)
+  const w=(BANK.to-BANK.from)*102,h=BANK.h*102,H1=h+36,A=w*.36,B=w*.64,top=[[30,-h],[A-46,-h],[A,-H1],[B,-H1],[B+46,-h],[w-30,-h]],body=[[0,0],[26,-h*.10,30,-h],...top.slice(1),[w-26,-h*.10,w,0]];
+  const light=fade(0,-H1,0,0,[0,'rgb(92,84,122)'],[.30,'rgb(126,114,144)'],[.58,'rgb(176,154,160)'],[.82,'rgb(228,198,178)'],[1,'rgb(255,228,196)']);shape(body,light,INK,4);
+  clip(body,()=>{rainMarks(0,w,H1,17);joints(30,w,H1,214);
+   // Two soft bands where the curve bends, and the sun on the right side of the raised part.
+   for(const [y,k] of [[-h*.22,.34],[-h*.50,.16]])line([[0,y],[w,y]],'rgba(255,226,186,'+k+')',4);shape([[B,-H1],[B+46,-h],[B+60,0],[B-10,0]],'rgba(255,196,150,.26)');shape([[A,-H1],[A-46,-h],[A-60,0],[A+10,0]],'rgba(60,34,90,.26)')});
+  steel(top,6)
  });
- // The platform, seen from the side: slope, flat top, stairs, and a handrail that goes down with them.
+ // The platform, seen from the side: slope, flat top, stairs, and a steel handrail that goes down with them.
  sprite('funbox',()=>{
   const m=v=>(v-FUNBOX.from)*102,h=FUNBOX.h*102,T=m(FUNBOX.top),E=m(FUNBOX.edge),Z=m(FUNBOX.to),n=FUNBOX.steps,sw=(Z-E)/n,body=[[0,0],[T,-h],[E,-h]];
   for(let i=0;i<n;i++){const y=-h+(i+1)*h/(n+1);body.push([E+i*sw,y],[E+(i+1)*sw,y])}body.push([Z,0]);
-  shape(body,fade(0,-h,0,0,[0,'rgb(250,176,140)'],[1,'rgb(206,126,130)']),INK,6);
-  clip(body,()=>{inside(T+30,-h,E-T-60,h,()=>mural(T+30,-h+16,E-T-60,h-16,12,0));for(const x of [T+30,E-30])line([[x,0],[x,-h]],INK,4);c.fillStyle='rgba(60,30,90,.10)';c.fillRect(0,-h,Z,h)});
-  line([[2,-2],[T,-h]],'rgb(255,214,170)',7);coping(T,E,-h);
-  for(let i=0;i<n;i++){const y=-h+(i+1)*h/(n+1);line([[E+i*sw+3,y],[E+(i+1)*sw,y]],'rgb(255,240,210)',7);line([[E+i*sw,y-h/(n+1)+6],[E+i*sw,y]],INK,7);box(E+i*sw+4,y+5,sw-4,7,'rgb(150,86,120)')}
+  shape(body,fade(0,-h,0,0,[0,'rgb(236,212,192)'],[1,'rgb(178,154,162)']),INK,6);
+  clip(body,()=>{rainMarks(T-60,E,h,23);for(const x of [T,T+(E-T)/3,T+(E-T)*2/3,E])line([[x,0],[x,-h]],'rgba(56,34,78,.75)',4);c.fillStyle='rgba(60,34,90,.18)';c.fillRect(E,-h,Z-E,h)});
+  steel([[4,-3],[T,-h],[E,-h]],6);
+  for(let i=0;i<n;i++){const y=-h+(i+1)*h/(n+1);line([[E+i*sw+3,y],[E+(i+1)*sw,y]],'rgb(255,236,206)',7);line([[E+i*sw,y-h/(n+1)+6],[E+i*sw,y]],INK,7);box(E+i*sw+4,y+5,sw-4,7,'rgb(112,98,130)')}
   // Handrail.
   const top=-h-62,low=-62,bar=[[E-46,top],[E,top],[Z+6,low],[Z+44,low]];for(const [x,y0,y1] of [[E-24,top,-h],[E+sw*2.5,top+(low-top)*.49,-h*.5],[Z+22,low,0]]){line([[x,y0],[x,y1]],INK,11);line([[x,y0],[x,y1]],'rgb(168,172,190)',6)}
   line(bar,INK,14);line(bar,'rgb(190,196,212)',9);line(bar.map(([a,b])=>[a,b-2]),'rgb(250,250,255)',4)
  });
- // The low wall at the back closes on itself.
- const lowWall=(paint)=>()=>{const w=WALL*102,h=78;box(0,-h,w,h+10,fade(0,-h,0,0,[0,'rgb(112,78,136)'],[1,'rgb(158,104,140)']));if(paint)inside(90,-h,w-180,h,()=>mural(90,-h+12,w-180,h-12,paint,0));for(const x of [90,w-90])line([[x,0],[x,-h]],'rgb(84,54,100)',4);coping(-10,w+10,-h);line([[-10,0],[w+10,0]],INK,5)};
- sprite('wallA',lowWall(0));sprite('wallB',lowWall(130));
- // The ledge on the court, with a steel edge.
- sprite('block',()=>{const w=(BLOCK.to-BLOCK.from)*130,h=BLOCK.h*130;box(0,-h,w,h,'rgb(206,92,84)');inside(0,-h,w,h,()=>{for(let x=-40;x<w;x+=92)shape([[x,0],[x+40,0],[x+40+h,-h],[x+h,-h]],'rgb(255,206,110)')});shape([[0,-h],[w,-h],[w-10,-h-15],[10,-h-15]],'rgb(250,184,150)',INK,4);line([[0,-h],[w,-h]],'rgb(255,240,214)',6);line([[0,0],[0,-h]],INK,5);line([[w,0],[w,-h]],INK,5);line([[0,0],[w,0]],INK,6)});
- // Quarter pipes seen from the side: the curve is the one motion.js rides.
- const quarter=(side,seed)=>()=>{
-  const R=RAMP.r*102,x=u=>side*u,pts=[];for(let i=0;i<=16;i++){const a=i/16*PI/2;pts.push([x(-R*0+R*sin(a)),-(R-R*cos(a))])}
-  const body=[...pts,[x(R+128),-R],[x(R+128),0],[x(0),0]];shape(body,curved(0,R),INK,4);
-  clip(body,()=>{mural(side>0?70:-360,-R*.92,300,R*.95,seed);c.fillStyle='rgba(50,24,80,.28)';c.fillRect(-400,-R,800,R)});
-  // Thickness of the ramp, lit by the sky, and its rail.
-  line(pts,INK,15);line(pts,'rgb(214,150,170)',10);line(pts.map(([a,b])=>[a,b-3]),'rgb(255,216,180)',4);line([[x(R),-R],[x(R+128),-R]],INK,12);line([[x(R),-R],[x(R+128),-R]],'rgb(255,216,180)',6);
-  for(const u of [40,120])line([[x(R+u),-R],[x(R+u),-R-46]],'rgb(120,96,140)',6);line([[x(R+36),-R-46],[x(R+126),-R-46]],'rgb(214,160,170)',7);oval(x(R),-R-2,8,8,'rgb(255,240,214)')
+ // The low wall at the back closes on itself. Behind some stretches there is a bed of plants.
+ const lowWall=green=>()=>{
+  const w=WALL*102,h=78;if(green){const q=rng(91);for(let i=0;i<5;i++)q();for(let x=30;x<w-20;x+=15){const l=16+20*q();shape([[x-14,-h+4],[x-6,-h-l*.7,x+4*(q()-.5),-h-l],[x+9,-h-l*.5,x+15,-h+4]],['rgb(52,98,66)','rgb(96,132,62)','rgb(190,160,66)','rgb(38,76,60)'][floor(q()*4)])}}
+  box(0,-h,w,h+10,fade(0,-h,0,0,[0,'rgb(94,86,122)'],[1,'rgb(130,114,142)']));inside(0,-h,w,h,()=>rainMarks(0,w,h,37));for(const x of [0,w/3,w*2/3,w])line([[x,0],[x,-h]],'rgba(56,34,78,.7)',4);line([[-10,-h+4],[w+10,-h+4]],'rgb(64,42,86)',7);line([[-10,-h],[w+10,-h]],'rgb(226,204,192)',5);line([[-10,0],[w+10,0]],INK,5)
  };
+ sprite('wallA',lowWall(0));sprite('wallB',lowWall(1));
+ // Three wide steps to sit on.
+ sprite('stand',()=>{
+  const w=STEPS.w*102,h=STEPS.h*102,n=3;for(let i=n-1;i>=0;i--){const y=-(i+1)*h/n,a=i*16;box(a,y,w-2*a,h/n+2,fade(0,y,0,y+h/n,[0,'rgb(158,140,156)'],[1,'rgb(104,94,128)']));box(a,y,w-2*a,10,'rgb(255,234,206)');line([[a,y],[a,y+h/n]],INK,4);line([[w-a,y],[w-a,y+h/n]],INK,4);line([[a,y+h/n],[w-a,y+h/n]],INK,4)}
+  for(let x=170;x<w-60;x+=170)line([[x,0],[x,-h+4]],'rgba(56,34,78,.5)',3)
+ });
+ // The ledge on the court: a concrete block with a steel edge.
+ sprite('block',()=>{const w=(BLOCK.to-BLOCK.from)*130,h=BLOCK.h*130;box(0,-h,w,h,fade(0,-h,0,0,[0,'rgb(214,190,178)'],[1,'rgb(150,132,150)']));inside(0,-h,w,h,()=>rainMarks(0,w,h,51));for(const x of [w/3,w*2/3])line([[x,0],[x,-h]],'rgba(56,34,78,.7)',4);shape([[0,-h],[w,-h],[w-10,-h-15],[10,-h-15]],'rgb(255,226,194)',INK,4);steel([[0,-h],[w,-h]],6);line([[0,0],[0,-h]],INK,5);line([[w,0],[w,-h]],INK,5);line([[0,0],[w,0]],INK,6)});
+ // Quarter pipes seen from the side: the curve is the one motion.js rides. A skin of plywood on a frame of posts and beams.
+ const quarter=side=>()=>{
+  const R=RAMP.r*102,x=u=>side*u,pts=[],W1=R+128;for(let i=0;i<=16;i++){const a=i/16*PI/2;pts.push([x(R*sin(a)),-(R-R*cos(a))])}
+  const body=[...pts,[x(W1),-R],[x(W1),0],[x(0),0]],post=(pts,k=1)=>{line(pts,INK,15);line(pts,rgb([206,138,96],k),9)};shape(body,'rgb(52,32,62)',INK,4);
+  clip(body,()=>{for(const u of [R*.46,R*.72,R*.98,R+62,W1-7])post([[x(u),0],[x(u),-R]],u>R?1:.86);for(const y of [-7,-R*.36,-R*.70])post([[x(R*.3),y],[x(W1),y]],.94);line([[x(R+4),-R*.36],[x(W1-10),-R*.70]],'rgb(160,100,84)',7);line([[x(R+4),-8],[x(W1-10),-R*.36]],'rgb(160,100,84)',7)});
+  line(pts,INK,19);line(pts,'rgb(232,170,122)',13);line(pts.map(([a,b])=>[a,b-4]),'rgb(255,226,186)',5);line([[x(R),-R],[x(W1),-R]],INK,14);line([[x(R),-R],[x(W1),-R]],'rgb(255,214,172)',8);
+  for(const u of [40,120])line([[x(R+u),-R],[x(R+u),-R-46]],'rgb(150,152,172)',6);line([[x(R+36),-R-46],[x(R+126),-R-46]],'rgb(226,226,236)',7);oval(x(R),-R-2,9,9,'rgb(250,250,255)')
+ };
+ // The floor of the half-pipe, between the two curves.
+ sprite('deck',()=>{const w=(RAMP.to-RAMP.from)*102;box(-4,-13,w+8,15,INK);box(-4,-10,w+8,9,'rgb(196,140,108)');box(-4,-11,w+8,5,'rgb(255,226,186)')});
  // Anchors are at the corner of the sheet cell: the ramp starts where the flat ends.
- sprite('quarterR',()=>quarter(1,201)());sprite('quarterL',()=>quarter(-1,207)());
+ sprite('quarterR',()=>quarter(1)());sprite('quarterL',()=>quarter(-1)());
 
- // IN THE SHADE. A big old tree behind a painted ledge, where friends sit.
+ // IN THE SHADE. A big old tree behind a concrete ledge, where friends sit.
  sprite('tree',()=>{
   const bark=fade(-90,0,90,0,[0,'rgb(58,30,48)'],[.55,'rgb(112,58,54)'],[1,'rgb(224,120,66)']);
   shape([[-78,14],[-58,-120,-62,-260],[-70,-420,-190,-560],[-150,-590],[-40,-470,-16,-430],[10,-520,40,-640],[78,-640],[70,-520,64,-440],[150,-540,330,-600],[338,-572],[180,-500,86,-330],[62,-160,96,14]],bark,INK,5);
   for(const [a,b,d] of [[-30,-60,-250],[0,-90,-330],[26,-30,-210],[44,-220,-380]])line([[a,b],[a-9,(b+d)/2,a+3,d]],'rgb(50,24,42)',5);line([[70,-20],[48,-190,72,-330]],'rgb(255,176,84)',8);
   crown(-230,-650,190,120,71,22,240);crown(250,-680,230,130,77,22,300);crown(-20,-740,250,130,83,22,330);crown(490,-650,150,90,87,20,150);crown(-20,-610,110,50,91,18,60);crown(-330,-560,80,60,95,18,60);crown(420,-560,110,56,97,18,80)
  });
- sprite('ledge',w=>{
-  const h=128,W1=740;box(0,-h,W1,h,'rgb(196,130,140)');c.save();c.beginPath();c.rect(0,-h,W1,h);c.clip();mural(0,-h+16,W1,h-16,301);c.fillStyle=fade(0,0,W1,0,[0,'rgba(50,24,80,.45)'],[.5,'rgba(50,24,80,.18)'],[1,'rgba(255,190,120,.10)']);c.fillRect(0,-h,W1,h);c.restore();
-  shape([[0,-h],[W1,-h],[W1-14,-h-15],[14,-h-15]],'rgb(255,204,166)',INK,4);box(0,-h,W1,9,'rgb(214,140,140)');line([[0,0],[0,-h]],INK,5);line([[W1,0],[W1,-h]],INK,5);line([[0,0],[W1,0]],INK,5);
+ sprite('ledge',()=>{
+  const h=128,W1=740;box(0,-h,W1,h,fade(0,0,W1,0,[0,'rgb(116,104,134)'],[.45,'rgb(166,146,156)'],[1,'rgb(232,200,176)']));inside(0,-h,W1,h,()=>{rainMarks(0,W1,h,61);c.fillStyle=fade(0,-h,0,0,[0,'rgba(255,220,180,.10)'],[1,'rgba(60,34,90,.34)']);c.fillRect(0,-h,W1,h)});for(const x of [W1/3,W1*2/3])line([[x,0],[x,-h]],'rgba(56,34,78,.7)',4);
+  shape([[0,-h],[W1,-h],[W1-14,-h-15],[14,-h-15]],'rgb(255,228,198)',INK,4);steel([[0,-h+3],[W1,-h+3]],6);line([[0,0],[0,-h]],INK,5);line([[W1,0],[W1,-h]],INK,5);line([[0,0],[W1,0]],INK,5);
   for(const x of [30,54,700,722])for(let i=-1;i<2;i++)line([[x,0],[x+i*9,-24-6*(i===0)]],'rgb(120,150,60)',5)
  });
  sprite('bin',()=>{shape([[-44,-118],[44,-118],[36,0],[-36,0]],fade(-44,0,44,0,[0,'rgb(30,78,96)'],[1,'rgb(84,176,160)']),INK,5);box(-50,-130,100,16,'rgb(110,196,176)');for(const x of [-18,8])line([[x,-108],[x*.85,-10]],'rgb(24,60,80)',5);shape([[-14,-84],[20,-90],[24,-58],[-10,-54]],'rgb(255,214,110)',INK,3)});
