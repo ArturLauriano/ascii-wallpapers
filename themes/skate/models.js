@@ -105,16 +105,16 @@ function drawBoard(b,look,far=0){
 // THE SKATER. j: joints in metres, from motion.js. look: clothes and hair.
 // yaw: how far the foot is turned across the board, on its ball: the shoe looks shorter and the toe comes towards us.
 function shoe(x,y,turn,look,k,far,yaw=0){
- const c=cos(turn),s=sin(turn),a=cos(yaw),b=sin(yaw)*SLOPE,z=look.big||1,q=(u0,v0)=>{u0=.02+(u0-.02)*z;v0*=z;const u=.07+(u0-.07)*a,v=v0-(u0-.07)*b;return [x+(u*c-v*s),y+u*s+v*c]};
+ const c=cos(turn),s=sin(turn),a=cos(yaw),b=sin(yaw)*SLOPE,z=look.foot||1,q=(u0,v0)=>{u0=.02+(u0-.02)*z;v0*=z;const u=.07+(u0-.07)*a,v=v0-(u0-.07)*b;return [x+(u*c-v*s),y+u*s+v*c]};
  form([[-.112,.020],[-.112,.090],[-.075,.150],[.020,.146],[.078,.104],[.158,.082],[.192,.045],[.180,.012]].map(p=>q(...p)),tone(look.shoe,k),{shade:.24});
- if(look.big){form([[-.120,.030],[.186,.030],[.204,.018],[.188,-.006],[-.108,-.006],[-.124,.010]].map(p=>q(...p)),tone(look.sole,k),{shade:.08,ink:.5,m:2});}
+ if(look.foot){form([[-.120,.030],[.186,.030],[.204,.018],[.188,-.006],[-.108,-.006],[-.124,.010]].map(p=>q(...p)),tone(look.sole,k),{shade:.08,ink:.5,m:2});}
  else form([[-.122,.050],[.178,.050],[.206,.026],[.186,-.006],[-.108,-.006],[-.126,.014]].map(p=>q(...p)),tone(look.sole,k),{shade:.12,ink:.8,m:2});
  if(!far){for(const u of [.036,.066,.096])wire([q(u-.004,.128-u*.42),q(u+.030,.096-u*.25)],.008,tone(look.sole,k),1)}
 }
 function leg(hip,knee,foot,look,k,far){
  const b=look.baggy,an=[foot[0]+.085*(1-cos(foot[3]||0))-.015*cos(foot[2])-.10*sin(foot[2]),foot[1]+.115*cos(foot[2])+.085*sin(foot[3]||0)*SLOPE];
  shoe(foot[0],foot[1],foot[2],look,k,far,foot[3]);
- const c=tone(look.pants,k),d=unit([an[0]-knee[0],an[1]-knee[1],0]),up=look.big?.045:.012,hem=[an[0]-d[0]*up,an[1]-d[1]*up];
+ const c=tone(look.pants,k),d=unit([an[0]-knee[0],an[1]-knee[1],0]),up=look.foot?.045:.012,hem=[an[0]-d[0]*up,an[1]-d[1]*up];
  tube([[...hip,.118*b],[...lerp2(hip,knee,.55),.112*b],[...knee,.102*b],[...lerp2(knee,an,.5),.092*b],[...hem,.090*b]],c,{shade:.32,m:3,cut:2});
  if(far)return;
  // Seam and folds of the denim.
@@ -190,7 +190,7 @@ function skater(j,look,far=0){
  arm(j.shB,j.elB,j.haB,look,1,far)
 }
 const LOOKS={
- lead:{skin:[230,148,92],hair:[150,82,56],head:1.12,cut:'curls',hat:'back',cap:[236,62,40],top:[255,236,200],pants:[92,122,168],seam:[255,176,92],denim:1,shoe:[20,118,255],big:1.16,sole:[255,252,244],baggy:1,wide:1,ring:1,beard:1,chain:1},
+ lead:{skin:[230,148,92],hair:[150,82,56],head:1.12,cut:'curls',hat:'back',cap:[236,62,40],top:[255,236,200],pants:[92,122,168],seam:[255,176,92],denim:1,shoe:[20,118,255],foot:.84,sole:[255,252,244],baggy:1,wide:1,ring:1,beard:1,chain:1},
  crew:[
   {skin:[226,146,96],hair:[103,65,65],head:1.16,cut:'short',hat:'beanie',cap:[60,150,150],top:[255,248,238],pants:[70,84,170],shoe:[120,92,120],sole:[255,250,240],baggy:1,wide:1.05,print:[236,90,70]},
   {skin:[230,160,112],hair:[158,90,62],head:1.16,cut:'short',hat:'front',cap:[255,196,64],top:[62,84,176],pants:[226,176,104],shoe:[150,96,84],sole:[255,250,240],baggy:1,wide:1,print:[255,220,130]},
