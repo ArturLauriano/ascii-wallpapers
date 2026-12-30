@@ -106,8 +106,8 @@ function paintScene(W,make){
   line([[2,-2],[T,-h]],'rgb(255,214,170)',7);coping(T,E,-h);
   for(let i=0;i<n;i++){const y=-h+(i+1)*h/(n+1);line([[E+i*sw+3,y],[E+(i+1)*sw,y]],'rgb(255,240,210)',7);line([[E+i*sw,y-h/(n+1)+6],[E+i*sw,y]],INK,7);box(E+i*sw+4,y+5,sw-4,7,'rgb(150,86,120)')}
   // Handrail.
-  const top=-h-62,low=-62,bar=[[E-46,top],[E,top],[Z+6,low],[Z+44,low]];for(const [x,y0,y1] of [[E-24,top,-h],[E+sw*2.5,top+(low-top)*.49,-h*.5],[Z+22,low,0]]){line([[x,y0],[x,y1]],INK,11);line([[x,y0],[x,y1]],'rgb(214,150,90)',6)}
-  line(bar,INK,14);line(bar,'rgb(255,190,80)',9);line(bar.map(([a,b])=>[a,b-2]),'rgb(255,236,170)',3)
+  const top=-h-62,low=-62,bar=[[E-46,top],[E,top],[Z+6,low],[Z+44,low]];for(const [x,y0,y1] of [[E-24,top,-h],[E+sw*2.5,top+(low-top)*.49,-h*.5],[Z+22,low,0]]){line([[x,y0],[x,y1]],INK,11);line([[x,y0],[x,y1]],'rgb(168,172,190)',6)}
+  line(bar,INK,14);line(bar,'rgb(190,196,212)',9);line(bar.map(([a,b])=>[a,b-2]),'rgb(250,250,255)',4)
  });
  // The low wall at the back closes on itself.
  const lowWall=(paint)=>()=>{const w=WALL*102,h=78;box(0,-h,w,h+10,fade(0,-h,0,0,[0,'rgb(112,78,136)'],[1,'rgb(158,104,140)']));if(paint)inside(90,-h,w-180,h,()=>mural(90,-h+12,w-180,h-12,paint,0));for(const x of [90,w-90])line([[x,0],[x,-h]],'rgb(84,54,100)',4);coping(-10,w+10,-h);line([[-10,0],[w+10,0]],INK,5)};

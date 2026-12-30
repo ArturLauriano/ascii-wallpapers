@@ -4,8 +4,8 @@
 const fs=require('fs'),path=require('path');
 module.exports=({w,W,snap,assert})=>{
  const root=path.join(__dirname,'..','..'),code=['core/math.js','core/mesh.js',...['layout','models','motion'].map(n=>'themes/skate/'+n+'.js')].map(f=>fs.readFileSync(path.join(root,f),'utf8')).join('\n');
- const names='LINE,SPEED,PAD,BAR,RAIL,NOLLIE,PUSHES,FRONT,BACK,TRUCK,TIP,AXLE,WHEEL,lineState,boardFrame,LAYERS,RIDERS,riderState,riderPlace';
- const {LINE,SPEED,PAD,BAR,RAIL,NOLLIE,PUSHES,FRONT,BACK,TRUCK,TIP,AXLE,WHEEL,lineState,boardFrame,LAYERS,RIDERS,riderState,riderPlace}=Function(code+'\nreturn {'+names+'}')();
+ const names='LINE,SPEED,PAD,BAR,RAIL,NOLLIE,PUSHES,SHUFFLES,FRONT,BACK,TRUCK,TIP,AXLE,WHEEL,lineState,boardFrame,LAYERS,RIDERS,riderState,riderPlace';
+ const {LINE,SPEED,PAD,BAR,RAIL,NOLLIE,PUSHES,SHUFFLES,FRONT,BACK,TRUCK,TIP,AXLE,WHEEL,lineState,boardFrame,LAYERS,RIDERS,riderState,riderPlace}=Function(code+'\nreturn {'+names+'}')();
  let last=null,foot=false;const pushes=[];
  for(let f=0;f<=LINE*120;f++){
   const c=f/120%LINE,p=c>LINE-1?c-LINE:c,s=lineState(c),at=boardFrame({x:s[9],y:s[10],pitch:s[11],yaw:s[12],roll:s[13]}),box=x=>{const X=p*SPEED+x;return X>PAD.from&&X<PAD.to?PAD.h:0},say=' em '+c.toFixed(2)+' s da linha';
@@ -19,14 +19,20 @@ module.exports=({w,W,snap,assert})=>{
   if(turning){assert(Math.min(...wheels)>.02,'skate: o shape gira encostado no chão'+say);for(const k of [15,18])assert(s[k]>s[10]+Math.tan(s[11])*(s[k-1]-s[9])-.08,'skate: um pé fica embaixo do shape'+say)}
   if(c>.95&&c<2.4){assert(Math.abs(wheels[1])<.004,'skate: roda da frente fora do palquinho'+say);assert(wheels[0]>.07,'skate: roda de trás encostada no nose manual'+say)}
   const down=c>3.6&&BACK(c)[0]<.01&&s[15]<.03&&s[10]<.2;if(down&&!foot)pushes.push(c);foot=down;
-  if(last)s.forEach((v,i)=>{const d=Math.abs(v-last[i]),lim=i===12||i===13?.35:i===11||i===16||i===19?.11:i>13?.075:.05;if((i===12||i===13)&&d>3)return;assert(d<lim,'skate: salto no valor '+i+' de '+d.toFixed(3)+say)});last=s
+  if(last)s.forEach((v,i)=>{const d=Math.abs(v-last[i]),lim=i===12||i===13?.35:i===11||i===16||i===19||i>19?.11:i>13?.075:.05;if((i===12||i===13)&&d>3)return;assert(d<lim,'skate: salto no valor '+i+' de '+d.toFixed(3)+say)});last=s
  }
  const near2=(a,b)=>Math.abs(a-b)<1e-6,mid=lineState(.80),off=lineState(3.5),up=lineState(7.5),down=lineState(10.8),PI=Math.PI;
  assert(near2(mid[12],2*PI)&&near2(mid[13],2*PI),'skate: o 360 flip não completa as duas voltas');assert(near2(off[12],2*PI)&&near2(off[13],4*PI),'skate: o nollie flip não gira só no eixo comprido');
  assert(near2(down[12]-up[12],PI)&&near2(down[13],up[13]),'skate: o nollie varial não é meia volta sem flip');
  assert(pushes.length===2&&pushes[0]<NOLLIE&&pushes[1]>RAIL[1],'skate: remadas em '+pushes.map(v=>v.toFixed(2)));
  for(const p of PUSHES){let n=0;for(let u=0;u<2.3;u+=.01)if(BACK(p+u)[0]<.5)n+=.01;assert(n>1.6,'skate: remada apressada, '+n.toFixed(2)+' s')}
- // His feet before the 360 flip: the kicking foot goes back and both are lifted more than once.
+ // He stretches the leg ahead of the nose before the foot lands.
+ for(const p of pushes)assert(lineState(p)[14]-lineState(p)[9]>TIP+.15,'skate: o pé da remada não vai lá na frente');
+ // His feet before a trick: they swing from side to side without leaving the deck. For the 360 flip the kicking foot comes back, for the nollie it goes ahead.
+ for(const {a,b,kick} of SHUFFLES){let turns=0,dir=0,was=0;for(let c=a;c<b;c+=.01){assert(FRONT(c)[0]===1&&BACK(c)[0]===1,'skate: um pé sai do shape na sambadinha em '+c.toFixed(2));const v=lineState(c)[kick?21:20],d=Math.sign(v-was);if(d&&d!==dir){turns++;dir=d}was=v}assert(turns>=5,'skate: o pé quase não balança antes da manobra')}
+ assert(BACK(7.5)[1]-BACK(6.3)[1]>.13&&FRONT(7.5)[1]>FRONT(6.3)[1],'skate: os pés não se ajeitam antes do nollie');
+ // On the rail the board does the balancing, not the arms.
+ {const range=i=>{let a=9,b=-9;for(let c=8.5;c<9.7;c+=.01){const v=lineState(c)[i];a=Math.min(a,v);b=Math.max(b,v)}return b-a};assert(range(12)>.3&&range(11)>.12,'skate: o shape não se ajusta no corrimão');for(const i of [5,6,7,8])assert(range(i)<.16,'skate: os braços balançam demais no corrimão')}
  assert(FRONT(13.4)[1]-FRONT(14.9)[1]>.13&&BACK(13.4)[1]-BACK(14.9)[1]>.10,'skate: os pés não se ajeitam antes do 360 flip');
  for(let i=1;i<LAYERS.length;i++)assert(LAYERS[i].s>LAYERS[i-1].s*1.15,'skate: paralaxe errada em '+LAYERS[i].name);
  // Friends: wheels out of the ground, spins only in the air, and everybody on his own way.

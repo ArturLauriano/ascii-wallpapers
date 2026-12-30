@@ -98,15 +98,16 @@ function drawBoard(b,look,far=0){
 }
 
 // THE SKATER. j: joints in metres, from motion.js. look: clothes and hair.
-function shoe(x,y,turn,look,k,far){
- const c=cos(turn),s=sin(turn),q=(u,v)=>[x+(u*c-v*s),y+u*s+v*c];
+// yaw: how far the foot is turned across the board, on its ball: the shoe looks shorter and the toe comes towards us.
+function shoe(x,y,turn,look,k,far,yaw=0){
+ const c=cos(turn),s=sin(turn),a=cos(yaw),b=sin(yaw)*SLOPE,q=(u0,v0)=>{const u=.07+(u0-.07)*a,v=v0-(u0-.07)*b;return [x+(u*c-v*s),y+u*s+v*c]};
  form([[-.112,.020],[-.112,.090],[-.075,.150],[.020,.146],[.078,.104],[.158,.082],[.192,.045],[.180,.012]].map(p=>q(...p)),tone(look.shoe,k),{shade:.24});
  form([[-.122,.050],[.178,.050],[.206,.026],[.186,-.006],[-.108,-.006],[-.126,.014]].map(p=>q(...p)),tone(look.sole,k),{shade:.12,ink:.8,m:2});
  if(!far){for(const u of [.036,.066,.096])wire([q(u-.004,.128-u*.42),q(u+.030,.096-u*.25)],.008,tone(look.sole,k),1)}
 }
 function leg(hip,knee,foot,look,k,far){
- const b=look.baggy,an=[foot[0]-.015*cos(foot[2])-.10*sin(foot[2]),foot[1]+.115*cos(foot[2])];
- shoe(foot[0],foot[1],foot[2],look,k,far);
+ const b=look.baggy,an=[foot[0]+.085*(1-cos(foot[3]||0))-.015*cos(foot[2])-.10*sin(foot[2]),foot[1]+.115*cos(foot[2])+.085*sin(foot[3]||0)*SLOPE];
+ shoe(foot[0],foot[1],foot[2],look,k,far,foot[3]);
  const c=tone(look.pants,k),d=unit([an[0]-knee[0],an[1]-knee[1],0]),hem=[an[0]-d[0]*.012,an[1]-d[1]*.012];
  tube([[...hip,.118*b],[...lerp2(hip,knee,.55),.112*b],[...knee,.102*b],[...lerp2(knee,an,.5),.092*b],[...hem,.090*b]],c,{shade:.32,m:3,cut:2});
  if(far)return;
