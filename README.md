@@ -10,6 +10,16 @@ Each scene combines 3D models, converted to characters on every frame, with a ba
 
 Each ZIP works on all the screen sizes [listed below](#resolutions).
 
+### Skatepark · Golden Hour
+
+![Skatepark · Golden Hour](themes/skate/preview.jpg)
+
+Late afternoon at a skatepark in the city. The camera rolls along with a skater in a red cap who does the same line over and over: a 360 flip up onto the blue box, a nose manual all the way across it, a nollie flip off the end, one push and on to the next box. His friends keep him company at the back: they push, pop flip tricks and carve the painted walls, one flies out of the ramp and others sit under a tree and throw their arms up when he lands. The park is one place in perspective, so everything passes at its own speed: weeds in front, then the box, the big tree, the ramps, the fence, the palms, the skyline and the clouds.
+
+- Click **anywhere** and the whole crew answers with a trick, starting near your click. The skater adds a kickflip as soon as he is back on the flat.
+
+**[Download for Lively (ZIP, 1.3 MB)](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/SKATE-LINE-Lively.zip)** · [Theme code](themes/skate)
+
 ### Rainy Street · Ramen Night
 
 ![Rainy Street · Ramen Night](themes/chuva/preview.jpg)
@@ -135,6 +145,7 @@ There is a single engine, and each wallpaper is a folder. A new theme does not t
 ```text
 core/               engine: 3D meshes, light, routes, letter selection and page
 themes/
+  skate/            skatepark at golden hour
   chuva/            rainy Japanese street
   jazz/             jazz quintet by the sea
   treno/            Christmas sleigh

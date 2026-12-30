@@ -1,0 +1,16 @@
+{
+  "name": "SKATE-LINE",
+  "title": "Skatepark · Golden Hour",
+  "description": "Golden hour at the skatepark in ASCII: the camera rolls along with a skater who 360 flips onto a box, holds a nose manual, nollie flips off and pushes on to the next one, while his friends skate behind him and the park, the trees and the city slide by at their own speeds.",
+  "hint": "Click anywhere and the whole crew answers with a trick.",
+  "author": "Abissal",
+  "interactive": true,
+  "thumbAt": 47.71,
+  "type": {
+    "fill": 0
+  },
+  "click": [
+    960,
+    540
+  ]
+}

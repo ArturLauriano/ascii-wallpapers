@@ -1,4 +1,4 @@
 {
-  "order": ["chuva", "jazz", "treno", "gatas", "estadio", "xeque", "canion", "abissal"],
+  "order": ["skate", "chuva", "jazz", "treno", "gatas", "estadio", "xeque", "canion", "abissal"],
   "start": { "xeque": "xeque-ascii" }
 }
