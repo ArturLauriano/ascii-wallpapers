@@ -5,14 +5,16 @@
 // pixels per second, so near things pass faster than far ones without any other rule.
 const SKY=520,EYE=1.171,MAIN=350;
 // The skater does the same line every LINE seconds. In JOURNEY seconds the camera covers TOUR metres.
-const SPEED=2.2,LINE=7.5,TOUR=SPEED*120,GAP=SPEED*LINE;
+const SPEED=2,LINE=15,TOUR=SPEED*120,GAP=SPEED*LINE;
 const floorAt=s=>SKY+EYE*s;
 // The box. from and to: metres from the place where he pops the 360 flip. near and far: its front and back edges.
-const PAD={from:.88,to:6.02,h:.30,near:378,far:318};
+const PAD={from:.80,to:5.50,h:.30,near:378,far:318};
+// The flat rail on the ground, measured from the same place.
+const BAR={from:16.10,to:20.55,h:.38};
 // Every layer repeats after len metres, a whole number of times in the tour.
 const LAYERS=[
- {name:'clouds',s:15,len:264},{name:'city',s:24,len:264},{name:'trees',s:60,len:88},{name:'fence',s:85,len:88},
- {name:'park',s:102,len:88},{name:'shade',s:170,len:88},{name:'close',s:600,len:44}
+ {name:'clouds',s:15,len:240},{name:'city',s:24,len:240},{name:'trees',s:60,len:80},{name:'fence',s:85,len:80},
+ {name:'park',s:102,len:80},{name:'court',s:130,len:80},{name:'shade',s:170,len:80},{name:'close',s:600,len:40}
 ];
 // SHEET: plane, x, y, width and height on the sheet, then the anchor of the sprite.
 const SHEET={
@@ -21,18 +23,15 @@ const SHEET={
  bushA:[0,0,864,480,216,240,200],bushB:[0,480,864,480,216,240,200],ledge:[0,960,864,840,216,60,196],
  treeA:[1,0,0,480,360,240,352],treeB:[1,480,0,420,360,210,352],palmA:[1,900,0,300,520,150,512],palmB:[1,1200,0,264,520,132,512],
  flood:[1,1464,0,156,520,78,512],fence:[1,1620,0,300,280,0,272],bin:[1,1620,280,150,180,75,168],
- bankA:[1,0,520,1920,200,0,188],bankB:[1,0,720,960,200,0,188],stairs:[1,960,720,480,200,0,188],wall:[1,1440,720,480,200,0,188],
- tree:[2,0,0,1200,900,420,880],quarterR:[2,1200,0,360,300,0,288],quarterL:[2,1560,0,360,300,360,288],bench:[2,1200,300,600,300,300,288]
+ bank:[1,0,520,1920,200,0,188],funbox:[1,0,720,1200,240,30,228],wallA:[1,1200,720,680,120,0,110],wallB:[1,1200,840,680,120,0,110],block:[1,0,960,640,110,20,96],
+ tree:[2,0,0,1200,900,420,880],quarterR:[2,1200,0,360,300,0,288],quarterL:[2,1560,0,360,300,360,288]
 };
-// What stands where, in metres along each layer.
-const PARK=[['bankA',0],['stairs',18.8],['wall',23.5],['wall',28.2],['quarterL',38],['quarterR',45],['wall',50],['bankB',55],['bankA',64.4],['stairs',83.2]];
-// Long curved walls that a skater can carve: from, to.
-const BANKS=[[.3,18.4],[55.3,82.8]];
-const RAMP={from:38,to:45,r:2.15};
-const layout=W=>{
- const pick=(a,b,c)=>W<2200?a:W<3000?b:c;
- return {W,vx:W/2,skater:pick(640,820,1220),
-  // Friends: lane in pixels per metre, place on the screen, look and rhythm.
-  crew:pick([[150,.74,0,0],[126,.52,1,5.2],[156,.12,2,3.1]],[[150,.70,0,0],[126,.50,1,5.2],[156,.11,2,3.1],[142,.90,3,6.4]],[[150,.60,0,0],[126,.47,1,5.2],[156,.10,2,3.1],[142,.75,3,6.4],[154,.91,4,1.7]])
- }
-};
+// THE PARK, in metres along it. One low wall closes it at the back from end to end. In front of the wall, from left
+// to right: a long curved bank, a platform with a slope on one side and stairs on the other, a half-pipe and an open
+// court with a ledge. Everything the friends ride is measured here.
+const WALL=80/12,BANK={from:1,to:19.8,h:1.5};
+const FUNBOX={from:25,top:27.7,edge:33.2,to:35,h:1.02,steps:5};
+const RAMP={from:46.2,to:51.2,r:2.15};
+const BLOCK={from:68,to:72.4,h:.42};
+const TREES=[22,62];
+const layout=W=>({W,vx:W/2,skater:W<2200?640:W<3000?820:1220});

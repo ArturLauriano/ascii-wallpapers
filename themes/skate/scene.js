@@ -79,33 +79,41 @@ function paintScene(W,make){
   box(0,-232,w,9,'rgb(150,124,150)');box(0,-233,w,3,'rgb(255,204,160)');box(0,-118,w,5,'rgb(110,88,124)');for(const x of [0,150]){box(x,-238,11,240,'rgb(122,98,136)');box(x+7,-238,4,240,'rgb(250,186,146)')}
  });
 
- // THE PARK. Curved walls that face us: dark at the top, where they are steep, and sunny at the foot.
+ // THE PARK. Everything is the same concrete, with the same light edge on top, so that it reads as one place.
  const WAVES=[[242,96,72],[255,176,66],[46,160,156],[232,96,140],[104,74,160],[255,214,110],[60,120,190]];
- const mural=(x,y,w,h,seed)=>{
-  const q=rng(seed);for(let i=0;i<5;i++)q();const n=7,o=floor(q()*7),A=.22+.16*q(),B=q()*6;
-  for(let i=0;i<n;i++){const top=u=>y+h*(-.42+i/n*1.5+A*sin(u*5+B+i*.35)+.09*sin(u*11+i)),pts=[[x,y+h+4]];for(let k=0;k<=24;k++)pts.push([x+w*k/24,top(k/24)]);pts.push([x+w,y+h+4]);shape(pts,rgb(WAVES[(i+o)%7]),INK,2.4)}
-  // Big leaves painted on top.
-  if(q()<.75){const X=x+w*(.3+.4*q()),Y=y+h;for(let i=0;i<5;i++){const g=-PI*(.14+.72*i/4),l=h*.86,ex=X+cos(g)*l,ey=Y+sin(g)*l*.95;shape([[X,Y],[X+cos(g-.42)*l*.6,Y+sin(g-.42)*l*.6,ex,ey],[X+cos(g+.42)*l*.6,Y+sin(g+.42)*l*.6,X,Y]],i&1?'rgb(40,140,104)':'rgb(74,176,110)',INK,2.4)}}
+ // Paint on the concrete: broad waves that rise from the ground, and a big leaf.
+ const mural=(x,y,w,h,seed,leafy=1)=>{
+  const q=rng(seed);for(let i=0;i<5;i++)q();const n=4,o=floor(q()*7),B=q()*6;
+  for(let i=0;i<n;i++){const top=u=>y+h*(.04+i/n*.95+.16*sin(u*4.2+B+i*.5)),pts=[[x,y+h+4]];for(let k=0;k<=24;k++)pts.push([x+w*k/24,top(k/24)]);pts.push([x+w,y+h+4]);shape(pts,rgb(WAVES[(i*2+o)%7]),INK,2.4)}
+  if(leafy){const X=x+w*.55,Y=y+h;for(let i=0;i<5;i++){const g=-PI*(.14+.72*i/4),l=h*.82,ex=X+cos(g)*l,ey=Y+sin(g)*l*.95;shape([[X,Y],[X+cos(g-.42)*l*.6,Y+sin(g-.42)*l*.6,ex,ey],[X+cos(g+.42)*l*.6,Y+sin(g+.42)*l*.6,X,Y]],i&1?'rgb(40,140,104)':'rgb(74,176,110)',INK,2.4)}}
  };
  const curved=(w,h)=>fade(0,-h,0,0,[0,'rgb(116,84,146)'],[.45,'rgb(168,112,150)'],[.8,'rgb(232,148,130)'],[1,'rgb(255,186,140)']);
  const shine=(w,h)=>{c.fillStyle=fade(0,-h,0,0,[0,'rgba(60,30,90,.50)'],[.5,'rgba(60,30,90,.10)'],[1,'rgba(255,200,140,.18)']);c.fillRect(0,-h,w,h)};
  const coping=(x0,x1,y)=>{line([[x0,y+4],[x1,y+4]],'rgb(70,46,92)',7);line([[x0,y],[x1,y]],'rgb(255,222,180)',5)};
- const bank=(w,h,seed)=>()=>{
-  const top=[[0,0],[34,-h*.16,58,-h],[w-58,-h],[w-34,-h*.16,w,0]];
-  shape(top,curved(w,h),INK,4);
-  clip(top,()=>{for(const [a,b,s] of w>1500?[[250,470,1],[800,330,2],[1290,430,3]]:[[330,420,4]]){c.save();path([[a,2],[a+50,-h*.4,a+62,-h],[a+b-62,-h],[a+b-50,-h*.4,a+b,2]]);c.closePath();c.clip();mural(a,-h,b,h,seed+s);c.restore();line([[a,2],[a+50,-h*.4,a+62,-h]],INK,3);line([[a+b,2],[a+b-50,-h*.4,a+b-62,-h]],INK,3)}
-   shine(w,h);for(let x=190;x<w;x+=215)line([[x,0],[x,-h]],'rgba(60,34,80,.55)',3)});
-  coping(60,w-60,-h)
- };
- sprite('bankA',w=>bank(w,164,60)());sprite('bankB',w=>bank(w,164,90)());
- sprite('stairs',()=>{
-  const n=6,h=112;shape([[0,0],[0,-h],[150,-h],[420,0]],'rgb(120,84,144)',INK,4);
-  for(let i=0;i<n;i++){const x=150+i*45,y=-h+(i+1)*h/n;box(20,y-h/n,x-20+45*0,h/n,i&1?'rgb(176,118,150)':'rgb(160,106,146)');box(20,y-h/n,x-20,5,'rgb(255,200,160)');box(20,y-3,x-20,3,'rgb(70,46,92)')}
-  shape([[150,-h-4],[430,-2],[404,0],[150,-h+16]],'rgb(236,160,140)',INK,3);
-  // Handrail.
-  line([[128,-h-58],[168,-h-58],[430,-52],[430,0]],INK,12);line([[128,-h-58],[168,-h-58],[430,-52],[430,0]],'rgb(120,96,140)',7);line([[128,-h-61],[168,-h-61],[430,-55]],'rgb(255,214,170)',3);line([[150,-h-56],[150,-h]],'rgb(120,96,140)',6);line([[290,-114],[290,-54]],'rgb(120,96,140)',6)
+ const inside=(x,y,w,h,draw)=>{c.save();c.beginPath();c.rect(x,y,w,h);c.clip();draw();c.restore()};
+ // The bank: a long wave of concrete that faces us, dark where it is steep and sunny at the foot.
+ sprite('bank',()=>{
+  const w=(BANK.to-BANK.from)*102,h=BANK.h*102,body=[[0,0],[26,-h*.10,30,-h],[w-30,-h],[w-26,-h*.10,w,0]];shape(body,curved(w,h),INK,4);
+  clip(body,()=>{for(const [a,b,k] of [[420,420,31],[1260,420,64]])inside(a,-h,b,h,()=>mural(a,-h+10,b,h-10,k));shine(w,h);for(let x=210;x<w-60;x+=210)line([[x,0],[x,-h]],'rgba(50,28,74,.75)',3.4);line([[0,-h*.20],[w,-h*.20]],'rgba(255,214,160,.45)',3)});
+  coping(28,w-28,-h)
  });
- sprite('wall',w=>{const h=92;box(0,-h,w,h,curved(w,h));c.save();c.beginPath();c.rect(0,-h,w,h);c.clip();mural(40,-h,w-110,h,130);shine(w,h);c.restore();coping(0,w,-h);line([[0,-1],[w,-1]],INK,4)});
+ // The platform, seen from the side: slope, flat top, stairs, and a handrail that goes down with them.
+ sprite('funbox',()=>{
+  const m=v=>(v-FUNBOX.from)*102,h=FUNBOX.h*102,T=m(FUNBOX.top),E=m(FUNBOX.edge),Z=m(FUNBOX.to),n=FUNBOX.steps,sw=(Z-E)/n,body=[[0,0],[T,-h],[E,-h]];
+  for(let i=0;i<n;i++){const y=-h+(i+1)*h/(n+1);body.push([E+i*sw,y],[E+(i+1)*sw,y])}body.push([Z,0]);
+  shape(body,fade(0,-h,0,0,[0,'rgb(250,176,140)'],[1,'rgb(206,126,130)']),INK,6);
+  clip(body,()=>{inside(T+30,-h,E-T-60,h,()=>mural(T+30,-h+16,E-T-60,h-16,12,0));for(const x of [T+30,E-30])line([[x,0],[x,-h]],INK,4);c.fillStyle='rgba(60,30,90,.10)';c.fillRect(0,-h,Z,h)});
+  line([[2,-2],[T,-h]],'rgb(255,214,170)',7);coping(T,E,-h);
+  for(let i=0;i<n;i++){const y=-h+(i+1)*h/(n+1);line([[E+i*sw+3,y],[E+(i+1)*sw,y]],'rgb(255,240,210)',7);line([[E+i*sw,y-h/(n+1)+6],[E+i*sw,y]],INK,7);box(E+i*sw+4,y+5,sw-4,7,'rgb(150,86,120)')}
+  // Handrail.
+  const top=-h-62,low=-62,bar=[[E-46,top],[E,top],[Z+6,low],[Z+44,low]];for(const [x,y0,y1] of [[E-24,top,-h],[E+sw*2.5,top+(low-top)*.49,-h*.5],[Z+22,low,0]]){line([[x,y0],[x,y1]],INK,11);line([[x,y0],[x,y1]],'rgb(214,150,90)',6)}
+  line(bar,INK,14);line(bar,'rgb(255,190,80)',9);line(bar.map(([a,b])=>[a,b-2]),'rgb(255,236,170)',3)
+ });
+ // The low wall at the back closes on itself.
+ const lowWall=(paint)=>()=>{const w=WALL*102,h=78;box(0,-h,w,h+10,fade(0,-h,0,0,[0,'rgb(112,78,136)'],[1,'rgb(158,104,140)']));if(paint)inside(90,-h,w-180,h,()=>mural(90,-h+12,w-180,h-12,paint,0));for(const x of [90,w-90])line([[x,0],[x,-h]],'rgb(84,54,100)',4);coping(-10,w+10,-h);line([[-10,0],[w+10,0]],INK,5)};
+ sprite('wallA',lowWall(0));sprite('wallB',lowWall(130));
+ // The ledge on the court, with a steel edge.
+ sprite('block',()=>{const w=(BLOCK.to-BLOCK.from)*130,h=BLOCK.h*130;box(0,-h,w,h,'rgb(206,92,84)');inside(0,-h,w,h,()=>{for(let x=-40;x<w;x+=92)shape([[x,0],[x+40,0],[x+40+h,-h],[x+h,-h]],'rgb(255,206,110)')});shape([[0,-h],[w,-h],[w-10,-h-15],[10,-h-15]],'rgb(250,184,150)',INK,4);line([[0,-h],[w,-h]],'rgb(255,240,214)',6);line([[0,0],[0,-h]],INK,5);line([[w,0],[w,-h]],INK,5);line([[0,0],[w,0]],INK,6)});
  // Quarter pipes seen from the side: the curve is the one motion.js rides.
  const quarter=(side,seed)=>()=>{
   const R=RAMP.r*102,x=u=>side*u,pts=[];for(let i=0;i<=16;i++){const a=i/16*PI/2;pts.push([x(-R*0+R*sin(a)),-(R-R*cos(a))])}
@@ -129,11 +137,6 @@ function paintScene(W,make){
   const h=128,W1=740;box(0,-h,W1,h,'rgb(196,130,140)');c.save();c.beginPath();c.rect(0,-h,W1,h);c.clip();mural(0,-h+16,W1,h-16,301);c.fillStyle=fade(0,0,W1,0,[0,'rgba(50,24,80,.45)'],[.5,'rgba(50,24,80,.18)'],[1,'rgba(255,190,120,.10)']);c.fillRect(0,-h,W1,h);c.restore();
   shape([[0,-h],[W1,-h],[W1-14,-h-15],[14,-h-15]],'rgb(255,204,166)',INK,4);box(0,-h,W1,9,'rgb(214,140,140)');line([[0,0],[0,-h]],INK,5);line([[W1,0],[W1,-h]],INK,5);line([[0,0],[W1,0]],INK,5);
   for(const x of [30,54,700,722])for(let i=-1;i<2;i++)line([[x,0],[x+i*9,-24-6*(i===0)]],'rgb(120,150,60)',5)
- });
- sprite('bench',()=>{
-  // A planter with a round bush, and a bench beside it.
-  crown(-150,-150,120,76,111,17,190);shape([[-256,-96],[-44,-96],[-62,0],[-238,0]],fade(-256,0,-44,0,[0,'rgb(120,62,70)'],[1,'rgb(246,140,92)']),INK,5);box(-262,-104,224,16,'rgb(255,190,140)');line([[-262,-88],[-38,-88]],INK,4);
-  for(const y of [-150,-124])box(20,y,250,17,'rgb(206,120,72)');box(8,-84,274,18,'rgb(255,170,104)');line([[8,-65],[282,-65]],INK,5);for(const x of [34,250]){box(x-7,-150,14,150,'rgb(62,44,80)')}
  });
  sprite('bin',()=>{shape([[-44,-118],[44,-118],[36,0],[-36,0]],fade(-44,0,44,0,[0,'rgb(30,78,96)'],[1,'rgb(84,176,160)']),INK,5);box(-50,-130,100,16,'rgb(110,196,176)');for(const x of [-18,8])line([[x,-108],[x*.85,-10]],'rgb(24,60,80)',5);shape([[-14,-84],[20,-90],[24,-58],[-10,-54]],'rgb(255,214,110)',INK,3)});
  // CLOSE TO THE CAMERA: weeds and leaves that flash by at the bottom.

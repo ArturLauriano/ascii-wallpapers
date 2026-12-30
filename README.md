@@ -14,9 +14,11 @@ Each ZIP works on all the screen sizes [listed below](#resolutions).
 
 ![Skatepark · Golden Hour](themes/skate/preview.jpg)
 
-Late afternoon at a skatepark in the city. The camera rolls along with a skater in a red cap who does the same line over and over: a 360 flip up onto the blue box, a nose manual all the way across it, a nollie flip off the end, one push and on to the next box. His friends keep him company at the back: they push, pop flip tricks and carve the painted walls, one flies out of the ramp and others sit under a tree and throw their arms up when he lands. The park is one place in perspective, so everything passes at its own speed: weeds in front, then the box, the big tree, the ramps, the fence, the palms, the skyline and the clouds.
+Late afternoon at a skatepark in the city. The camera rolls along with a skater in a red cap who does the same line over and over: his feet look for their place, then a 360 flip up onto the blue box, a nose manual all the way across it, a nollie flip off the end, a long loose push, a nollie varial into a crooked grind on the flat rail, arms out to keep his balance, one more push and again.
 
-- Click **anywhere** and the whole crew answers with a trick, starting near your click. The skater adds a kickflip as soon as he is back on the flat.
+His friends skate their own spots at the back: one jumps the stairs while another films him, one carves the bank, one flies out of the half-pipe, one slides the ledge, some just pass by, and those under the trees throw their arms up when he lands something hard. The park is one place in perspective, so everything passes at its own speed: weeds in front, then the box and the rail, the big trees, the ramps, the fence, the palms, the skyline and the clouds.
+
+- Click **anywhere** and the crew cheers and answers with tricks, each as soon as there is room in what he or she is doing. The skater pops a kickflip where the next push would be.
 
 **[Download for Lively (ZIP, 1.3 MB)](https://github.com/ArturLauriano/ascii-wallpapers/raw/main/downloads/SKATE-LINE-Lively.zip)** · [Theme code](themes/skate)
 

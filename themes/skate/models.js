@@ -90,8 +90,8 @@ function drawBoard(b,look,far=0){
   if(top){flat(px(low),look.wood,{ink:0,shade:0,rim:0});flat(px(face),look.grip,{ink:0,shade:0,rim:0})}
   else{
    flat(px(face),look.wood,{ink:0,shade:0,rim:0});flat(px(low),look.art[0],{ink:0,shade:0,rim:0});
-   // Stripes across the bottom.
-   const bar=(a,c,col)=>{const q=[[a,.103],[c,.103],[c-.05,-.103],[a-.05,-.103]].map(([u,v])=>pt(u,-T+kick(u),v));flat(px(q),col,plain)};bar(-.17,-.08,look.art[1]);bar(-.05,.05,look.art[2]);bar(.09,.18,look.art[1])
+   // Stripes across the bottom, the same from both ends.
+   const bar=(a,c,col)=>{const q=[[a,.103],[c,.103],[c-.05,-.103],[a-.05,-.103]].map(([u,v])=>pt(u,-T+kick(u),v));flat(px(q),col,plain)};bar(-.15,-.06,look.art[1]);bar(-.02,.07,look.art[2]);bar(.11,.20,look.art[1])
   }
  };
  if(top){trucks();deck()}else{deck();trucks()}
@@ -188,7 +188,12 @@ const LOOKS={
   {skin:[206,136,96],hair:[118,75,68],head:1.16,cut:'curls',top:[196,204,224],pants:[104,92,140],shoe:[240,236,230],sole:[255,250,240],baggy:1,wide:1,print:[96,104,124]},
   {skin:[186,116,76],hair:[112,68,65],head:1.16,cut:'afro',top:[180,120,200],pants:[230,214,190],shoe:[250,120,90],sole:[255,250,240],baggy:.95,wide:.92},
   {skin:[240,170,122],hair:[190,110,70],head:1.16,cut:'short',hat:'front',cap:[90,190,120],top:[255,206,90],pants:[110,120,200],shoe:[240,236,230],sole:[255,250,240],baggy:1,wide:1},
-  {skin:[196,120,82],hair:[104,64,60],head:1.16,cut:'braids',top:[90,200,200],pants:[220,120,90],shoe:[240,236,230],sole:[255,250,240],baggy:.95,wide:.95}
+  {skin:[196,120,82],hair:[104,64,60],head:1.16,cut:'braids',top:[90,200,200],pants:[220,120,90],shoe:[240,236,230],sole:[255,250,240],baggy:.95,wide:.95},
+  {skin:[224,150,104],hair:[96,62,62],head:1.16,cut:'short',hat:'back',cap:[120,200,90],top:[240,96,70],pants:[90,110,170],shoe:[240,236,230],sole:[255,250,240],baggy:1,wide:1},
+  {skin:[176,106,72],hair:[104,64,60],head:1.16,cut:'curls',top:[250,214,90],pants:[70,120,140],shoe:[240,236,230],sole:[255,250,240],baggy:1,wide:1.02,print:[60,90,160]},
+  {skin:[232,160,114],hair:[120,72,60],head:1.16,cut:'braids',hat:'beanie',cap:[236,90,110],top:[110,190,150],pants:[90,84,130],shoe:[255,250,240],sole:[255,120,90],baggy:1,wide:1.02,print:[255,236,150]},
+  {skin:[186,116,78],hair:[104,64,60],head:1.16,cut:'afro',top:[250,150,60],pants:[96,120,190],shoe:[240,236,230],sole:[255,250,240],baggy:1,wide:1,print:[255,240,220]},
+  {skin:[236,170,126],hair:[210,120,70],head:1.16,cut:'curls',top:[220,214,240],pants:[150,80,100],shoe:[104,84,112],sole:[255,250,240],baggy:1,wide:1,print:[90,90,170]}
  ],
  board:{grip:[112,98,140],wood:[255,176,92],wheel:[255,240,206],art:[[240,86,66],[255,214,96],[62,190,184]]}
 };

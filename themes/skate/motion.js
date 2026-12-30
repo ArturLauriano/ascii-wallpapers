@@ -15,32 +15,65 @@ function track(keys,period=0){
 const turnOver=(a,b,t)=>TAU*mix(sat((t-a)/(b-a)),smooth(a,b,t),.45);
 
 // THE LINE, in seconds after the pop of the 360 flip. Heights are metres above the ground, x is measured from the
-// middle of the board. BODY: hip x, hip y, lean, nod, how round the back is.
-const BODY=track([[0,-.02,.95,.26,.02,.2],[.14,.02,1.16,.26,-.04,.2],[.36,.04,1.32,.38,-.16,.5],[.58,.07,1.25,.34,-.12,.4],[.80,.13,1.10,.30,-.06,.3],[.98,.15,1.00,.36,-.02,.4],[1.40,.16,1.06,.20,.02,.2],[1.95,.15,1.05,.26,0,.2],[2.34,.17,.95,.44,.02,.5],[2.55,.15,1.17,.28,-.04,.2],[2.74,.10,1.40,.32,-.14,.4],[2.98,.06,1.35,.36,-.14,.4],[3.34,.02,.90,.38,-.04,.4],[3.54,0,.70,.66,.10,.9],[3.98,-.01,.86,.32,.04,.3],[4.36,.10,.87,.30,0,.2],[4.72,.15,.80,.42,.04,.4],[5.06,.16,.84,.46,.04,.4],[5.45,.12,.90,.30,0,.2],[5.90,.03,.92,.16,0,0],[6.35,0,.88,.22,0,.1],[6.85,-.05,.64,.70,.10,.8],[7.24,-.06,.58,.80,.14,1],[7.42,-.04,.76,.52,.08,.5]],LINE);
-// Hands, from their shoulders: back hand x, y, front hand x, y.
-const HANDS=track([[0,-.36,-.24,.38,-.12],[.16,-.45,-.02,.44,.08],[.36,-.46,.10,.45,.14],[.60,-.47,.02,.46,-.02],[.80,-.44,.06,.45,-.06],[1.0,-.45,-.06,.44,-.16],[1.4,-.44,.12,.42,-.12],[1.95,-.46,.02,.45,-.04],[2.34,-.38,-.24,.36,-.28],[2.55,-.42,-.10,.42,.02],[2.78,-.47,.10,.45,.12],[3.05,-.46,.04,.45,.0],[3.36,-.44,-.12,.42,-.14],[3.56,-.40,-.24,.38,-.26],[4.0,-.26,-.38,.24,-.38],[4.40,.06,-.44,-.02,-.44],[4.74,-.22,-.40,.34,-.30],[5.08,.24,-.38,-.10,-.42],[5.45,-.06,-.44,.16,-.42],[5.95,-.17,-.43,.20,-.41],[6.35,-.20,-.42,.24,-.40],[6.85,-.34,-.32,.36,-.32],[7.24,-.40,-.24,.34,-.36],[7.42,-.42,-.26,.36,-.24]],LINE);
+// middle of the board. 0: 360 flip up the box. .8: nose manual. 2.55: nollie flip off. PUSHES[0]: push. NOLLIE: nollie
+// varial up to the rail. RAIL: crooked grind. PUSHES[1]: push, then his feet look for their place and it starts again.
+const PUSHES=[4.05,11.25],NOLLIE=7.60,RAIL=[8.16,10.06],CROOK=.46;
+// Keys that are written from the beginning of a movement.
+const from=(at,keys)=>keys.map(k=>[k[0]+at,...k.slice(1)]);
+// The push, slow and loose: he sinks on the front leg, the foot reaches ahead, strokes, floats behind him and comes home.
+// STROKE: how long the foot is on the ground.
+const STROKE=[.74,1.13],PUSH_BODY=[[0,.0,.89,.24,.02,.1],[.36,.06,.875,.34,.05,.2],[.72,.10,.815,.46,.06,.35],[.95,.10,.805,.52,.04,.4],[1.15,.08,.86,.46,-.02,.25],[1.48,.10,.935,.30,-.06,0],[1.85,.07,.93,.22,-.04,0],[2.18,.02,.90,.22,0,.05]];
+const PUSH_HANDS=[[0,-.18,-.43,.21,-.41],[.36,-.31,-.36,.10,-.45],[.74,-.40,-.24,.30,-.35],[.98,-.14,-.42,.06,-.45],[1.20,.22,-.38,-.16,-.42],[1.52,.29,-.34,-.24,-.38],[1.86,.02,-.45,.02,-.46],[2.18,-.18,-.43,.21,-.41]];
+const PUSH_BACK=[[0,1,-.25,-.25,.2,0],[.16,1,-.25,-.25,.2,0],[.32,0,-.25,-.18,.19,-.16],[.52,0,-.25,.10,.13,.08],[.66,0,-.25,.31,.06,.14],[.74,0,-.25,.36,0,.03],[1.13,0,-.25,-.42,.10,-.6],[1.32,0,-.25,-.66,.22,-1.02],[1.58,0,-.25,-.64,.33,-.88],[1.86,0,-.25,-.42,.31,-.34],[2.08,1,-.25,-.26,.21,0]];
+// BODY: hip x, hip y, lean, nod, how round the back is.
+const BODY=track([[0,-.02,.95,.26,.02,.2],[.14,.02,1.16,.26,-.04,.2],[.36,.04,1.32,.38,-.16,.5],[.58,.07,1.25,.34,-.12,.4],[.80,.13,1.10,.30,-.06,.3],[.98,.15,1.00,.36,-.02,.4],[1.40,.16,1.06,.20,.02,.2],[1.95,.15,1.05,.26,0,.2],[2.34,.17,.95,.44,.02,.5],[2.55,.15,1.17,.28,-.04,.2],[2.74,.10,1.40,.32,-.14,.4],[2.98,.06,1.35,.36,-.14,.4],[3.34,.02,.90,.38,-.04,.4],[3.54,0,.70,.66,.10,.9],
+ ...from(PUSHES[0],PUSH_BODY),[6.72,.05,.86,.30,.04,.2],[7.12,.08,.80,.40,.08,.4],[7.44,.08,.63,.68,.13,.8],[7.60,.09,.86,.36,.02,.4],[7.76,.08,1.20,.28,-.12,.3],[7.95,.06,1.36,.36,-.14,.4],[8.16,.07,1.16,.44,-.02,.5],[8.34,.10,1.03,.54,.02,.6],[8.68,.05,1.12,.24,-.04,.2],[9.02,.14,1.08,.06,-.02,.1],[9.36,.04,1.13,.42,.02,.4],[9.70,.11,1.09,.18,-.02,.2],[9.94,.10,1.00,.54,.04,.7],[10.08,.08,1.18,.32,-.06,.3],[10.30,.05,1.40,.34,-.14,.4],[10.54,.03,1.17,.38,-.06,.4],[10.70,.02,.90,.40,.02,.5],[10.88,0,.68,.68,.12,.9],
+ ...from(PUSHES[1],PUSH_BODY),[13.85,0,.87,.28,.06,.2],[14.25,-.03,.80,.38,.10,.4],[14.52,-.05,.72,.52,.12,.6],[14.78,-.06,.58,.80,.14,1],[14.92,-.04,.76,.52,.08,.5]],LINE);
+// Hands, from their shoulders: back hand x, y, front hand x, y. On the rail the arms swing to keep the balance.
+const HANDS=track([[0,-.36,-.24,.38,-.12],[.16,-.45,-.02,.44,.08],[.36,-.46,.10,.45,.14],[.60,-.47,.02,.46,-.02],[.80,-.44,.06,.45,-.06],[1.0,-.45,-.06,.44,-.16],[1.4,-.44,.12,.42,-.12],[1.95,-.46,.02,.45,-.04],[2.34,-.38,-.24,.36,-.28],[2.55,-.42,-.10,.42,.02],[2.78,-.47,.10,.45,.12],[3.05,-.46,.04,.45,.0],[3.36,-.44,-.12,.42,-.14],[3.56,-.40,-.24,.38,-.26],
+ ...from(PUSHES[0],PUSH_HANDS),[6.72,-.24,-.40,.28,-.38],[7.12,-.32,-.34,.36,-.30],[7.46,-.42,-.18,.36,-.32],[7.62,-.44,-.04,.42,.04],[7.80,-.46,.12,.44,.16],[8.02,-.47,.06,.46,.02],[8.18,-.43,.18,.45,-.12],[8.40,-.40,.27,.46,-.06],[8.70,-.47,.04,.40,.26],[9.02,-.46,-.12,.31,.36],[9.36,-.32,.35,.47,-.10],[9.70,-.47,.02,.41,.22],[9.94,-.42,-.10,.42,-.14],[10.10,-.45,.04,.44,.08],[10.30,-.46,.10,.45,.12],[10.56,-.46,-.02,.44,-.04],[10.72,-.44,-.14,.42,-.16],[10.90,-.40,-.24,.38,-.26],
+ ...from(PUSHES[1],PUSH_HANDS),[13.85,-.24,-.40,.27,-.38],[14.25,-.30,-.36,.33,-.34],[14.52,-.35,-.32,.36,-.32],[14.78,-.42,-.22,.34,-.36],[14.92,-.43,-.24,.36,-.24]],LINE);
+// DRIFT: he loses a little speed on the obstacles and gets it back with the push: his place on the screen, in metres.
+const DRIFTS=[[0,.02],[2.5,-.04],[PUSHES[0]+STROKE[0]-.06,-.13],[PUSHES[0]+STROKE[1]+.05,-.05],[7.4,.05],[8.2,.04],[10.1,-.05],[PUSHES[1]+STROKE[0]-.06,-.12],[PUSHES[1]+STROKE[1]+.05,-.05],[13.9,.02]],DRIFT=track(DRIFTS,LINE);
+// Before a trick his feet dance: each one is lifted and put down a little further, on the beat: [time, foot, height, twist].
+const STEPS=[[6.42,0,.040,.22],[6.62,1,.034,-.16],[6.84,0,.036,.20],[7.05,1,.040,-.20],[13.52,1,.040,-.18],[13.74,0,.044,.24],[13.98,1,.038,-.16],[14.20,0,.046,.26],[14.44,0,.026,-.12]],STEP_TIME=.20;
 // Feet: on the board from 0 to 1, place along the deck, and the free way: x, y, turn.
-// DRIFT: he loses a little speed on the box and gets it back with the push: his place on the screen, in metres.
-// While he pushes, the foot stays where it touched the ground.
-const PLANT=[4.76,5.08],STEP=.36,DRIFTS=[[0,0],[2.5,-.06],[4.70,-.17],[5.12,.03],[6.3,.05]],DRIFT=track(DRIFTS,LINE),planted=c=>STEP-SPEED*(c-PLANT[0])-(DRIFT(c)[0]-DRIFT(PLANT[0])[0]),PUSHED=planted(PLANT[1]);
-const FRONT=track([[0,1,.14,.20,.42,.4],[.09,1,.24,.28,.55,.35],[.17,0,.24,.36,.74,.25],[.27,0,.24,.47,.92,.40],[.42,0,.30,.36,.96,.10],[.55,0,.31,.31,.88,0],[.67,1,.31,.31,.70,-.1],[2.50,1,.33,.33,.70,-.2],[2.56,1,.34,.33,.62,-.4],[2.68,0,.34,.35,.84,-.2],[2.78,0,.30,.33,1.02,-.05],[2.90,0,.26,.30,1.08,0],[3.06,0,.25,.27,.98,0],[3.18,1,.25,.26,.80,0],[4.0,1,.24,.26,.3,0],[4.5,1,.18,.26,.3,0],[5.9,1,.18,.26,.3,0],[6.6,1,.13,.26,.3,0],[7.3,1,.12,.2,.3,0]],LINE);
-const BACK=track([[0,1,-.36,-.34,.20,.4],[.07,1,-.35,-.30,.34,.2],[.16,0,-.30,-.24,.62,-.25],[.36,0,-.22,-.25,.95,-.10],[.53,0,-.21,-.23,.86,0],[.65,1,-.21,-.22,.70,0],[2.50,1,-.17,-.2,.7,-.2],[2.57,1,-.18,-.2,.75,-.3],[2.65,0,-.2,-.30,.88,-.40],[2.75,0,-.2,-.48,1.02,-.55],[2.92,0,-.25,-.32,1.08,-.15],[3.05,0,-.25,-.27,.98,0],[3.17,1,-.25,-.26,.80,0],[4.26,1,-.27,-.26,.2,0],[4.42,0,-.27,-.12,.17,-.10],[4.60,0,-.3,.20,.09,.18],[4.72,0,-.3,.35,.0,.12],[4.76,0,-.3,.36,-.02,.10],[5.08,0,-.3,PUSHED,-.02,-.45],[5.26,0,-.33,-.68,.16,-.95],[5.58,0,-.34,-.44,.32,-.35],[5.82,1,-.34,-.34,.2,0],[7.4,1,-.36,-.34,.2,0]],LINE);
+// 360 flip: tail foot deep in the pocket, kicking foot well behind the front bolts. Nollies: the other way round.
+const FRONT=track([[0,1,.05,.12,.42,.4],[.09,1,.13,.20,.55,.35],[.17,0,.17,.32,.74,.25],[.27,0,.24,.47,.92,.40],[.42,0,.30,.36,.96,.10],[.55,0,.31,.31,.88,0],[.67,1,.31,.31,.70,-.1],[2.50,1,.33,.33,.70,-.2],[2.56,1,.34,.33,.62,-.4],[2.68,0,.34,.35,.84,-.2],[2.78,0,.30,.33,1.02,-.05],[2.90,0,.26,.30,1.08,0],[3.06,0,.25,.27,.98,0],[3.18,1,.25,.26,.80,0],[4.0,1,.24,.26,.3,0],[4.3,1,.20,.26,.3,0],
+ [6.32,1,.21,.26,.3,0],[6.52,1,.30,.3,.3,0],[6.74,1,.30,.3,.3,0],[6.94,1,.365,.3,.3,0],[7.58,1,.365,.36,.36,-.1],[7.65,1,.36,.36,.60,-.3],[7.77,0,.34,.36,.82,-.14],[7.88,0,.32,.34,.98,-.02],[8.00,0,.30,.31,.90,0],[8.12,1,.30,.30,.70,-.1],[10.30,1,.29,.3,.7,0],[10.72,1,.26,.3,.3,0],[11.6,1,.20,.26,.3,0],
+ [13.64,1,.21,.26,.3,0],[13.84,1,.12,.2,.3,0],[14.10,1,.12,.2,.3,0],[14.30,1,.055,.2,.3,0],[14.9,1,.04,.2,.3,0]],LINE);
+const BACK=track([[0,1,-.385,-.36,.20,.4],[.07,1,-.375,-.32,.34,.2],[.16,0,-.30,-.24,.62,-.25],[.36,0,-.22,-.25,.95,-.10],[.53,0,-.21,-.23,.86,0],[.65,1,-.21,-.22,.70,0],[2.50,1,-.17,-.2,.7,-.2],[2.57,1,-.18,-.2,.75,-.3],[2.65,0,-.2,-.30,.88,-.40],[2.75,0,-.2,-.48,1.02,-.55],[2.92,0,-.25,-.32,1.08,-.15],[3.05,0,-.25,-.27,.98,0],[3.17,1,-.25,-.26,.80,0],
+ ...from(PUSHES[0],PUSH_BACK),[6.52,1,-.25,-.25,.2,0],[6.72,1,-.17,-.2,.2,0],[6.95,1,-.17,-.2,.2,0],[7.15,1,-.09,-.1,.2,0],[7.60,1,-.08,-.1,.45,0],[7.66,1,-.10,-.12,.62,.1],[7.76,0,-.16,-.18,.90,.12],[7.88,0,-.2,-.22,.99,.04],[8.00,0,-.22,-.22,.91,.04],[8.12,1,-.23,-.2,.75,0],[10.40,1,-.24,-.24,.6,0],
+ ...from(PUSHES[1],PUSH_BACK),[13.42,1,-.25,-.25,.2,0],[13.62,1,-.315,-.3,.2,0],[13.88,1,-.315,-.3,.2,0],[14.08,1,-.385,-.36,.2,0],[14.9,1,-.385,-.36,.2,0]],LINE);
+const PITCH=track([[-.09,0],[0,.62],[.10,.46],[.24,.05],[.50,0],[.66,-.07],[.80,-.19],[1.1,-.27],[1.5,-.22],[1.9,-.27],[2.3,-.22],[2.47,-.24],[2.55,-.60],[2.66,-.40],[2.82,-.04],[3.1,.03],[3.34,0],[7.52,0],[7.60,-.58],[7.70,-.36],[7.86,-.02],[8.00,-.10],[8.16,-.24],[8.5,-.30],[8.9,-.20],[9.3,-.31],[9.7,-.22],[9.96,-.26],[10.06,-.36],[10.20,-.04],[10.40,.05],[10.68,0],[14.8,0]],LINE);
+// How far the board stands across the rail in the crooked grind.
+const ACROSS=track([[7.98,0],[8.18,CROOK],[8.6,CROOK+.10],[9.05,CROOK-.08],[9.45,CROOK+.08],[9.95,CROOK],[10.08,CROOK-.04],[10.36,0]]);
+const yawOf=c=>turnOver(.04,.58,c)+turnOver(7.66,8.00,c)/2+ACROSS(c)[0];
+// Grinding: the axle at the front lies on the bar. The board looks the same from both ends, so half a turn is no turn.
+const halfTurn=a=>a-PI*Math.round(a/PI),onRail=c=>{const p=PITCH(c)[0],r=halfTurn(yawOf(c));return BAR.h+.020-TRUCK*cos(r)*sin(p)-AXLE*cos(p)};
 // The board: height of its middle (0: it rests on the ground), pitch.
-const AIR=track([[-.02,0],[0,.24],[.12,.44],[.28,.64],[.42,.68],[.58,.64],[.70,.54],[.80,.44],[.82,0],[2.53,0],[2.55,.55],[2.66,.76],[2.80,.86],[2.95,.80],[3.10,.63],[3.24,.37],[3.36,.09],[3.38,0]],LINE);
-const PITCH=track([[-.09,0],[0,.62],[.10,.46],[.24,.05],[.50,0],[.66,-.07],[.80,-.19],[1.1,-.27],[1.5,-.22],[1.9,-.27],[2.3,-.22],[2.47,-.24],[2.55,-.60],[2.66,-.40],[2.82,-.04],[3.1,.03],[3.34,0],[5,0]],LINE);
+const AIR=track([[-.02,0],[0,.24],[.12,.44],[.28,.64],[.42,.68],[.58,.64],[.70,.54],[.80,.44],[.82,0],[2.53,0],[2.55,.55],[2.66,.76],[2.80,.86],[2.95,.80],[3.10,.63],[3.24,.37],[3.36,.09],[3.38,0],[7.58,0],[7.60,.24],[7.70,.44],[7.84,.65],[7.96,.70],[8.07,.62],[RAIL[0],onRail(RAIL[0])],[RAIL[1],onRail(RAIL[1])],[10.16,.64],[10.30,.72],[10.44,.66],[10.56,.48],[10.68,.14],[10.71,0]],LINE);
+const riseAt=c=>c>=RAIL[0]&&c<=RAIL[1]?onRail(c):AIR(c)[0];
 const boxAt=x=>x>PAD.from&&x<PAD.to?PAD.h:0;
+// While he pushes, the toe stays where it touched the ground and the heel comes up.
+function pushFoot(k,u,drift0,drift){if(u<STROKE[0]||u>STROKE[1])return;const v=(u-STROKE[0])/(STROKE[1]-STROKE[0]),g=mix(.03,-.6,smooth(.25,1,v));k[2]=.36-SPEED*(u-STROKE[0])-(drift-drift0);k[3]=g<0?.17*sin(-g):0;k[4]=g}
+const REACH=.36-SPEED*(STROKE[1]-STROKE[0]);
 // State of a rider: numbers only, so that two states can be blended.
 // [hip x, y, lean, nod, bend, back hand x, y, front hand x, y, board x, y, pitch, yaw, roll, back foot x, y, turn, front foot x, y, turn]
-function feetOn(s,back,front){
- const at=boardFrame({x:s[9],y:s[10],pitch:s[11],yaw:0,roll:0});
- for(const [n,f] of [[14,back],[17,front]]){const [on,u,x,y,g]=f,k=smooth(0,1,on),q=seenAt(at(u,kick(u)+.012,0)),r=s[11]+(abs(u)>.27?.32*Math.sign(u):0);s[n]=mix(x+s[9],q[0],k);s[n+1]=mix(y,q[1],k);s[n+2]=mix(g,r,k)}
+// steps: [height, twist] of each foot over the deck, back foot first.
+function feetOn(s,back,front,steps=[0,0,0,0]){
+ const at=boardFrame({x:s[9],y:s[10],pitch:s[11],yaw:halfTurn(s[12]),roll:0});
+ for(const [n,f,e] of [[14,back,0],[17,front,2]]){const [on,u,x,y,g]=f,k=smooth(0,1,on),q=seenAt(at(u,kick(u)+.012,0)),r=s[11]+.32*Math.sign(u)*smooth(.23,.33,abs(u));s[n]=mix(x+s[9],q[0],k);s[n+1]=mix(y,q[1]+steps[e],k);s[n+2]=mix(g,r+steps[e+1],k)}
  return s
 }
 function lineState(c,ground=boxAt,drift=DRIFT(c)[0]){
- const b=BODY(c),h=HANDS(c),pitch=PITCH(c)[0],place=c>LINE-1?c-LINE:c,x=drift,rest=restAt(u=>ground(place*SPEED+u),x,pitch),y=max(rest,AIR(c)[0]),k=BACK(c);
- if(c>=PLANT[0]&&c<=PLANT[1]){k[2]=planted(c);k[3]=-.02}
+ const b=BODY(c),h=HANDS(c),pitch=PITCH(c)[0],place=c>LINE-1?c-LINE:c,x=drift,rest=restAt(u=>ground(place*SPEED+u),x,pitch),y=max(rest,riseAt(c)),k=BACK(c),steps=[0,0,0,0];
+ for(const p of PUSHES)pushFoot(k,c-p,DRIFT(p+STROKE[0])[0],DRIFT(c)[0]);
+ // The dance: the body answers every step with a bounce and a sway.
+ for(const [at,foot,up,twist] of STEPS){const m=sat((c-at)/STEP_TIME);if(m<=0||m>=1)continue;const w=sin(PI*m)**2;steps[foot?0:2]+=up*1.6*w;steps[foot?1:3]+=twist*1.4*w;b[1]+=.030*w;b[0]+=(foot?.034:-.028)*w;b[2]+=(foot?.08:-.06)*w;h[1]+=.05*w;h[3]+=.05*w}
  if(c>.80&&c<2.45){const m=window01(.85,1.2,2.2,2.45,c);h[1]+=m*.05*sin(c*9);h[3]-=m*.05*sin(c*9+.6);b[2]+=m*.03*sin(c*7)}
- return feetOn([b[0]+x,b[1],b[2],b[3],b[4],...h,x,y,pitch,turnOver(.04,.58,c),turnOver(.08,.61,c)+turnOver(2.62,3.08,c),0,0,0,0,0,0],k,FRONT(c))
+ if(c>RAIL[0]&&c<RAIL[1]){const m=window01(8.2,8.5,9.7,10.0,c);h[1]+=m*.05*sin(c*13);h[3]-=m*.05*sin(c*13+.8);b[2]+=m*.035*sin(c*11);b[0]+=m*.014*sin(c*11+.5)}
+ return feetOn([b[0]+x,b[1],b[2],b[3],b[4],...h,x,y,pitch,yawOf(c),turnOver(.08,.61,c)+turnOver(2.62,3.08,c),0,0,0,0,0,0],k,FRONT(c),steps)
 }
 // One trick on the flat, in seconds after its pop. flips and spins: turns round the long and the upright axis.
 const T_BODY=track([[-.95,0,.90,.18,0,0],[-.30,-.05,.62,.72,.1,.9],[-.08,-.03,.78,.5,.06,.5],[0,-.01,.95,.28,0,.2],[.16,.02,1.10,.28,-.06,.3],[.34,.03,1.17,.36,-.14,.4],[.52,.03,1.06,.36,-.1,.4],[.70,.02,.84,.40,0,.4],[.88,0,.64,.68,.1,.9],[1.35,0,.90,.18,0,0]]);
@@ -54,9 +87,9 @@ function trickState(u,kind,x=0){
  const {flips,spins}=TRICKS[kind],b=T_BODY(u),pitch=T_PITCH(u)[0],y=max(restAt(()=>0,x,pitch),T_AIR(u)[0]),s=[b[0]+x,b[1],b[2],b[3],b[4],...T_HANDS(u),x,y,pitch,turnOver(.04,.54,u)*spins,turnOver(.08,.54,u)*flips,0,0,0,0,0,0];
  return feetOn(s,T_BACK(u),T_FRONT(u))
 }
-const flatGround=()=>0,CRUISE=6.15,rolling=(t,x=0)=>{const s=lineState(CRUISE,flatGround,x),b=.012*sin(t*TAU*.5);s[1]+=b;s[2]+=.03*sin(t*TAU*.25);s[6]+=.02*sin(t*TAU*.5+1);return s};
-// Yaw and roll go by the shortest way: a board that has turned twice stands like one that never did.
-const blendState=(a,b,k)=>k<=0?a:k>=1?b:a.map((v,i)=>mix(v,i===12||i===13?b[i]+TAU*Math.round((v-b[i])/TAU):b[i],k));
+const flatGround=()=>0,CRUISE=6.30,rolling=(t,x=0)=>{const s=lineState(CRUISE,flatGround,x),b=.012*sin(t*TAU*.5);s[1]+=b;s[2]+=.03*sin(t*TAU*.25);s[6]+=.02*sin(t*TAU*.5+1);return s};
+// Yaw and roll go by the shortest way: a board that has turned twice stands like one that never did, and half a turn is no turn.
+const blendState=(a,b,k)=>k<=0?a:k>=1?b:a.map((v,i)=>mix(v,i===12?b[i]+PI*Math.round((v-b[i])/PI):i===13?b[i]+TAU*Math.round((v-b[i])/TAU):b[i],k));
 // Joints from a state.
 function rig(s,o={}){
  const hip=[s[0],s[1]],lean=s[2],ux=sin(lean),uy=cos(lean),T=(u,v)=>[hip[0]+ux*v+uy*u,hip[1]+uy*v-ux*u],neck=T(.0,.50),g=lean*.45+.16,head=[neck[0]+.185*sin(g)+.012,neck[1]+.185*cos(g)];
@@ -83,20 +116,22 @@ function lay(w,s,name,x,y){
 }
 // Noise that closes after n steps in x.
 const softNoise=(x,y,n)=>{const i=floor(x),j=floor(y),u=smooth(0,1,x-i),v=smooth(0,1,y-j),h=(a,b)=>hash(mod(a,n),b);return mix(mix(h(i,j),h(i+1,j),u),mix(h(i,j+1),h(i+1,j+1),u),v)};
-const TILE=44,JOINTS=[111,136,182,262,440];
+const TILE=40,JOINTS=[111,136,182,262,440];
 function build(w){
  w.sheet=w.planes;const n=w.planes[0].length;w.planes=[0,1,2].map(()=>new Uint8Array(n));w.banked=false;
- const {cw,ch,cols:C,rows:R,W}=w,S=w.strips={},SPAN={clouds:[0,560],city:[260,600],trees:[90,640],fence:[60,640],park:[330,660],shade:[0,740],close:[780,1080]};
+ const {cw,ch,cols:C,rows:R,W}=w,S=w.strips={},SPAN={clouds:[0,560],city:[260,600],trees:[90,640],fence:[60,640],park:[330,660],court:[580,700],shade:[0,740],close:[780,1080]};
  for(const l of LAYERS){const cols=Math.round(l.len*l.s/cw),s=S[l.name]=blankStrip(cols,...SPAN[l.name],w);s.s=cols*cw/l.len;s.len=l.len;s.depth=l.s}
  const at=(name,sprite,x,y)=>lay(w,S[name],sprite,x*S[name].s,y);
- for(const [q,x,y] of [['cloudA',58,452],['wisp',122,150],['cloudB',140,330],['cloudB',206,400],['wisp',222,96],['cloudA',196,500]])at('clouds',q,x,y);
- for(const [q,x] of [['cityA',0],['cityB',76],['cityA',150],['cityB',206]])at('city',q,x,524);
- for(const [q,x] of [['palmA',2],['treeA',7],['treeB',12],['palmB',21],['palmA',24.5],['treeB',30],['treeA',41],['palmB',45.5],['treeB',52],['palmA',59.5],['treeA',63],['palmB',71.5],['palmA',75],['treeB',80],['treeA',85]])at('trees',q,x,floorAt(60)+(q[0]==='p'?18:14));
- for(let x=0;x<88;x+=3.52)at('fence','fence',x,floorAt(85));for(const x of [20.6,35.4,49.6,64,86.4])at('fence','flood',x,floorAt(85)-22);
- for(const [q,x] of PARK)at('park',q,x,floorAt(102));
- for(const [q,x,y] of [['tree',12,-8],['ledge',10.6,0],['bin',17.2,4],['bench',40,0],['tree',60,-8],['ledge',58.2,0],['bench',72.5,2]])at('shade',q,x,floorAt(170)+y);
- for(const [q,x,y] of [['bushA',3,1112],['bushB',14,1120],['bushB',25.6,1108],['bushA',37,1122]])at('close',q,x,y);
- const DIM={clouds:.98,city:1,trees:1.08,fence:1,park:1.12,shade:1.12,close:.80};for(const l of LAYERS){const p=S[l.name].px,k=DIM[l.name];for(let i=0;i<p.length;i+=4){p[i]*=k;p[i+1]*=k;p[i+2]*=k}}
+ for(const [q,x,y] of [['cloudA',52,452],['wisp',112,150],['cloudB',128,330],['cloudB',188,400],['wisp',204,96],['cloudA',226,500]])at('clouds',q,x,y);
+ for(const [q,x] of [['cityA',0],['cityB',70],['cityA',138],['cityB',180]])at('city',q,x,524);
+ for(const [q,x] of [['palmA',2],['treeA',7],['treeB',12],['palmB',19],['palmA',22.5],['treeB',28],['treeA',38],['palmB',42.5],['treeB',47],['palmA',54.5],['treeA',58],['palmB',65.5],['palmA',69],['treeB',74]])at('trees',q,x,floorAt(60)+(q[0]==='p'?18:14));
+ for(let i=0;i<23;i++)at('fence','fence',i*80/23,floorAt(85));for(const x of [20.6,40.4,57,77.4])at('fence','flood',x,floorAt(85)-22);
+ for(let i=0;i<12;i++)at('park',[3,7,9,11].includes(i)?'wallB':'wallA',i*WALL,floorAt(102)-6);
+ at('park','bank',BANK.from,floorAt(102));at('park','funbox',FUNBOX.from,floorAt(102));at('park','quarterL',RAMP.from,floorAt(102));at('park','quarterR',RAMP.to,floorAt(102));
+ at('court','block',BLOCK.from,floorAt(130));
+ for(const x of TREES){at('shade','tree',x,floorAt(170)-8);at('shade','ledge',x-1.4,floorAt(170))}at('shade','bin',TREES[0]+3.6,floorAt(170)+4);
+ for(const [q,x,y] of [['bushA',3,1112],['bushB',13,1120],['bushB',23.6,1108],['bushA',34,1122]])at('close',q,x,y);
+ const DIM={clouds:.98,city:1,trees:1.08,fence:1,park:1.12,court:1.1,shade:1.12,close:.80};for(const l of LAYERS){const p=S[l.name].px,k=DIM[l.name];for(let i=0;i<p.length;i+=4){p[i]*=k;p[i+1]*=k;p[i+2]*=k}}
  // Sky: teal at the top, rose and orange where the sun went.
  const sky=w.sky=new Float32Array(R*3);for(let j=0;j<R;j++){const v=(j+.5)*ch/600,c=[[30,96,116],[68,142,146],[176,122,118],[236,128,92],[240,146,98]],u=sat(v)*4,i=min(3,floor(u));for(let e=0;e<3;e++)sky[j*3+e]=mix(c[i][e],c[i+1][e],u-i)*(.98+.06*sat(v))}
  // THE GROUND: one ring of letters for each row, as long as TILE metres are at that depth.
@@ -104,11 +139,11 @@ function build(w){
  for(let j=w.floorTop;j<R;j++){
   const y=(j+.5)*ch,s=(y-SKY)/EYE,cols=Math.round(TILE*s/cw),px=new Float32Array(cols*3),s2=(y+ch-SKY)/EYE,z=1000/s,light=mix(.78,1,smooth(640,800,y))*mix(1,.80,smooth(900,1080,y)),along=JOINTS.some(q=>q>=s&&q<s2);
   for(let i=0;i<cols;i++){
-   const X=(i+.5)*TILE/cols,dx=cw/s,grain=r(),joint=floor((X+dx/2)/2.2)!==floor((X-dx/2)/2.2),patch=softNoise(X/TILE*40,z*.8+3,40),fine=softNoise(X/TILE*220,z*7,220);
-   // Long shadows of trees that are behind us, in streaks.
-   const leafy=.60*softNoise(X/TILE*13+y*.004,y/88+9,13)+.26*softNoise(X/TILE*37,y/46+3,37)+.14*softNoise(X/TILE*110,y/24+1,110),shade=smooth(.555,.60,leafy);
-   let k=light*(.88+.13*(patch-.5)+.16*(fine-.5)+.10*(grain-.5));let c=blend3([236,146,116],[104,76,150],shade*.9);
-   if(joint||along)k*=.46;else if(floor((X+dx*1.5)/2.2)!==floor((X+dx*.5)/2.2))k*=1.12;
+   const X=(i+.5)*TILE/cols,dx=cw/s,grain=r(),joint=floor((X+dx/2)/2.5)!==floor((X-dx/2)/2.5),patch=softNoise(X/TILE*40,z*.8+3,40),fine=softNoise(X/TILE*220,z*7,220);
+   // Shade falls where something stands: dapples under the trees, and a band at the foot of the walls.
+   const far=min(...TREES.map(q=>{const d=mod(X-mod(q-1.5,TILE)+TILE/2,TILE)-TILE/2;return (d/7.2)**2+((s-215)/88)**2})),leafy=softNoise(X/TILE*96,y/17+3,96)*.6+softNoise(X/TILE*220,y/9+1,220)*.4,shade=max(sat((1-far)*3)*smooth(.40,.52,leafy),smooth(112,104,s));
+   let k=light*(.90+.10*(patch-.5)+.12*(fine-.5)+.08*(grain-.5));let c=blend3([240,150,118],[104,76,150],shade*.85);
+   if(joint||along)k*=.46;else if(floor((X+dx*1.5)/2.5)!==floor((X+dx*.5)/2.5))k*=1.12;
    for(let e=0;e<3;e++)px[i*3+e]=c[e]*k
   }
   w.floor.push({cols,px,row:j})
@@ -162,32 +197,62 @@ function drawBox(w,x0,x1){
  }
 }
 
+// THE RAIL: a square steel bar on legs, right under his line.
+function drawRail(w,x0){
+ const {cols:C,rows:R,cw,ch,L,box,boxOn}=w,S=MAIN,a=L.vx+(x0+BAR.from-w.cam)*S,b=L.vx+(x0+BAR.to-w.cam)*S;if(b<0||a>w.W)return;
+ const y0=floorAt(S),yt=y0-BAR.h*S,put=(i,j,c)=>{if(i<0||i>=C||j<0||j>=R)return;const n=j*C+i,q=n*3;box[q]=c[0];box[q+1]=c[1];box[q+2]=c[2];if(!boxOn[n]){boxOn[n]=1;w.boxCells.push(n)}},j0=floor(yt/ch+.3),j1=floor(y0/ch),i0=Math.round(a/cw),i1=Math.round(b/cw);
+ for(let k=0;k<4;k++){const x=Math.round((a+(b-a)*(.07+.86*k/3))/cw);for(let j=j0+2;j<=j1;j++){put(x-1,j,[250,150,70]);put(x,j,[214,96,64]);put(x+1,j,[120,54,72])}for(let i=-6;i<=6;i++)put(x+i,j1,i<4?[236,134,74]:[130,60,76])}
+ for(let i=i0;i<=i1;i++){const u=(i-i0)*cw/S;put(i,j0,[255,244,206]);const c=mod(u,1.1)<.55?[255,206,70]:[250,96,60];put(i,j0+1,c);put(i,j0+2,[c[0]*.8,c[1]*.72,c[2]*.8]);put(i,j0+3,[96,44,72])}
+}
+
 // THE FRIENDS
-// Those on the flat push, roll and pop tricks, each at his own rhythm: [start, 'push'] or [pop, trick].
-const RHYTHM=[
- {every:12,list:[[.2,'push'],[4.6,0],[7.4,'push'],[10.4,1]]},{every:12,list:[]},{every:15,list:[[.6,'push'],[3.4,'push'],[7.2,3],[10.8,4],[12.4,'push']]},{every:10,list:[[1,'push'],[5.2,1],[8.2,4]]},{every:12,list:[[.4,'push'],[5,2],[8,'push']]}
+// Each friend skates his own spot of the park, at his own speed and in his own direction, while the camera goes by.
+// Seconds are counted inside his lap of T seconds, places in metres along the park, h is what he stands on.
+// tricks: [pop, tricks taken in turns]. pushes: beginnings. busy: when he cannot answer a click with another trick.
+const PARK_LEN=80,wave=(t,T)=>sin(t/T*TAU),carveAt=(t,T)=>.10+1.02*pow(wave(t,T),4)+.30*sin(t/T*TAU*2)**2*(1-wave(t,T)**4);
+const slopeAt=x=>FUNBOX.h*sat((x-FUNBOX.from)/(FUNBOX.top-FUNBOX.from)),stairsX=track([[0,21.6],[2.2,23.9],[4.0,27.5],[6.0,32.7],[6.74,35.25],[9.0,39.4],[10.2,40.1],[11.6,38.9],[17.0,27],[19.0,22.3]],20),stairsH=track([[6.16,1],[6.35,.74],[6.55,.30],[6.72,0]]);
+const ledgeX=track([[0,64.0],[2.2,65.4],[3.5,67.3],[4.22,69.0],[5.7,71.9],[6.42,73.6],[9.0,77.5],[10.2,78],[11.4,77.1],[16.8,66.6],[18.8,64.2]],20),ledgeH=track([[3.58,0],[3.77,.62],[3.95,.95],[4.21,1],[5.78,1],[5.97,.80],[6.20,.28],[6.41,0]]);
+// Laps of 20 s meet the camera at the same moment every time it passes, so that the best trick is always in sight.
+const RIDERS=[
+ // He climbs the platform, flies down the stairs and comes back along the front.
+ {who:0,T:20,off:11.5,x:stairsX,h:(t,x)=>t<6?slopeAt(x):t<9?FUNBOX.h*stairsH(t)[0]:0,lane:track([[0,108],[2.2,102.6],[7.8,102.6],[10.2,109],[11.6,113],[18,113]],20),tricks:[[6.0,[0,2]]],pushes:[.5,11.6,14.2],busy:[[0,7.2],[9.2,11.2],[18,20]]},
+ // She goes up the bank, turns at the top and comes down the other way.
+ {who:1,T:12,x:t=>[(BANK.from+BANK.to)/2+7.1*wave(t,12)],h:t=>carveAt(t,12),lane:()=>[102.8],carve:1,tricks:[],pushes:[],busy:[[1.3,4.7],[7.3,10.7]]},
+ // Flat ground, to and fro.
+ {who:2,T:20,x:track([[0,5],[1.2,6],[8.8,16],[10,17],[11.2,16],[18.8,6]],20),h:()=>0,lane:track([[0,146],[5,142],[10,146],[15,150]],20),tricks:[[4.4,[1,0]],[7.2,[4,3]],[14.6,[2,1]]],pushes:[1.0,11.0,16.2],busy:[[0,1],[9,11],[19,20]]},
+ // The ledge on the court.
+ {who:3,T:20,off:10.5,x:ledgeX,h:t=>t<8?BLOCK.h*ledgeH(t)[0]:0,lane:track([[0,136],[2.2,130.4],[7.6,130.4],[10.2,137],[11.4,142],[18,142]],20),tricks:[[3.5,[4]],[5.7,[4,1]]],low:[4.05,5.75],pushes:[.3,11.5,14.1],busy:[[0,6.6],[9.2,11.2],[18,20]]},
+ // Flat ground by the half-pipe.
+ {who:11,T:20,off:6,x:track([[0,55.5],[1.2,56.4],[8.8,65],[10,65.8],[11.2,65],[18.8,56.4]],20),h:()=>0,lane:track([[0,110],[10,114]],20),tricks:[[3.9,[3,0]],[7.0,[1,2]],[14.8,[4,3]]],pushes:[.8,10.9,16.3],busy:[[0,1],[9,11],[19,20]]},
+ // Two who are just passing: one comes towards us, one is in more of a hurry than the camera.
+ {who:4,T:12,x:t=>[30-2*t],go:-2,h:()=>0,lane:()=>[156],tricks:[[6.6,[0,4]]],pushes:[.4,2.7,8.6],busy:[]},
+ {who:10,T:10,x:t=>[8+80*5/120*t],go:80*5/120,h:()=>0,lane:()=>[134],tricks:[[7,[1,3,4]]],pushes:[.3,2.6],busy:[]}
 ];
-// answers: seconds since the pop of each answer to a click. His own trick gives way when it had not begun by then.
-const ANSWER=.35,gives=(own,answer)=>answer-own>=TRICK_FROM*-1-ANSWER&&answer-own<TRICK_TO-TRICK_FROM;
-function flatState(t,rhythm,answers=[]){
- const {every,list}=rhythm,c=mod(t,every);let s=rolling(t);
- for(const [at,kind] of list)for(const u of [c-at,c-at-every,c-at+every]){
-  if(kind==='push'){if(u>0&&u<2.0)s=blendState(s,lineState(4.15+u,flatGround,0),window01(0,.25,1.75,2.0,u))}
-  else if(u>TRICK_FROM&&u<TRICK_TO&&!answers.some(a=>gives(u,a)))s=blendState(s,trickState(u,kind),window01(TRICK_FROM,TRICK_FROM+.2,TRICK_TO-.25,TRICK_TO,u))
- }
+const ANSWER=.35;
+// First moment from t on when a rider has room for one more trick. taken: pops of the answers he already owes, in his seconds.
+function freeAt(r,t,taken){for(let k=0;k<150;k++){const p=t+k*.1,c=mod(p+(r.off||0),r.T),near=q=>{const d=mod(c-q+r.T/2,r.T)-r.T/2;return d>-1.75&&d<1.45};if(!r.busy.some(([a,b])=>c+1.1>a&&c-ANSWER<b||c+1.1-r.T>a)&&!r.tricks.some(q=>near(q[0]))&&!taken.some(q=>p-q<1.75))return p}return null}
+function riderState(r,t){
+ t+=r.off||0;const c=mod(t,r.T),lap=floor(mod(t,JOURNEY)/r.T+1e-6);let s=rolling(t);
+ for(const at of r.pushes)for(const u of [c-at,c-at+r.T])if(u>0&&u<2.3)s=blendState(s,lineState(PUSHES[0]+u,flatGround,0),window01(0,.25,2.0,2.3,u));
+ if(r.low)s=blendState(s,lineState(2.38,flatGround,0),.7*window01(r.low[0],r.low[0]+.2,r.low[1]-.2,r.low[1],c));
+ for(const [at,kinds] of r.tricks){const u=c-at;if(u>TRICK_FROM&&u<TRICK_TO)s=blendState(s,trickState(u,kinds[lap%kinds.length]),window01(TRICK_FROM,TRICK_FROM+.2,TRICK_TO-.25,TRICK_TO,u))}
  return s
 }
-// Is he in the middle of a trick of his own, u seconds from now, that an answer popping then would cut?
-const ownTrick=(t,{every,list},answers)=>list.some(([at,kind])=>kind!=='push'&&[0,-every,every].some(e=>{const u=mod(t,every)-at+e;return u>TRICK_FROM+ANSWER&&u<TRICK_TO+ANSWER&&!answers.some(a=>gives(u,a))}));
-// How high the curved wall lets him go at a place of the park.
-const wallAt=X=>{let v=0;X=mod(X,88);for(const [a,b] of BANKS)v=max(v,window01(a+.4,a+3.4,b-3.4,b-.4,X));return v};
-const carve=(t,X)=>(.10+.62*(.5-.5*cos(t*TAU/4)))*wallAt(X)*1.38;
+// Place, height, slope under the board and the way he faces: 1 right, -1 left, in between while he turns.
+function riderPlace(r,t){
+ const c=mod(t+(r.off||0),r.T),e=.06,X=q=>r.x(q)[0],go=r.go??(X(mod(c+e,r.T))-X(mod(c-e,r.T)))/(2*e),x=r.go?r.x(t)[0]:X(c),face=max(-1,min(1,go/1.1));let h=r.h(c,x),rot=0;
+ if(r.carve)rot=atan2(r.h(mod(c+e,r.T))-r.h(mod(c-e,r.T)),2*e*max(.35,abs(go)))*.8*(go<0?-1:1);
+ else if(h>0&&c<5.9&&r.who===0){const a=slopeAt(x-.25),b=slopeAt(x+.25);h=(a+b)/2;rot=atan2(b-a,.5)}
+ return {x,h,rot,face,go,lane:r.lane(c)[0]}
+}
+// Place on the screen of something in the park, at any depth: the copy closest to the middle.
+function spot(w,X,s){const len=PARK_LEN*s;return w.W/2+mod(w.L.vx+(X-w.cam)*s-w.W/2+len/2,len)-len/2}
 // One lap of the ramp: up one side, turn in the air, down, across, up the other side.
 const LAP=5,HANG=1.05;
-function rampPose(t){
+function rampPose(t,high=1.05){
  const f=mod(t,LAP)/LAP*2,side=f<1?1:-1,u=(f%1)*LAP/2,{from,to,r}=RAMP,mid=(from+to)/2,half=(to-from)/2,curve=.42,flat=LAP/2-HANG-2*curve;
  // u=0: he leaves the coping of this side.
- if(u<HANG){const k=u/HANG,h=1.05*4*k*(1-k),lean=.55*sin(PI*k);return {x:mid+side*(half+r-.10+.10*cos(PI*(2*k-1))),y:r+h,rot:side*(PI/2-lean),face:side*cos(PI*smooth(.12,.88,k)),air:h,k}}
+ if(u<HANG){const k=u/HANG,h=high*4*k*(1-k),lean=.55*sin(PI*k);return {x:mid+side*(half+r-.10+.10*cos(PI*(2*k-1))),y:r+h,rot:side*(PI/2-lean),face:side*cos(PI*smooth(.12,.88,k)),air:h,k}}
  if(u<HANG+curve){const g=(1-smooth(-.35,1.35,(u-HANG)/curve)*1.0),a=PI/2*sat((g-smoothEnd)/(1-2*smoothEnd));return {x:mid+side*(half+r*sin(a)),y:r-r*cos(a),rot:side*a,face:-side,air:0,k:0}}
  if(u<HANG+curve+flat){const k=(u-HANG-curve)/flat;return {x:mid+side*half*(1-2*k),y:0,rot:0,face:-side,air:0,k:0}}
  const a=PI/2*sat((smooth(-.35,1.35,(u-HANG-curve-flat)/curve)-smoothEnd)/(1-2*smoothEnd));return {x:mid-side*(half+r*sin(a)),y:r-r*cos(a),rot:-side*a,face:-side,air:0,k:0}
@@ -199,62 +264,78 @@ function sitter(look,t,up,far){
  const knB=[.36,.06],knF=[.38,.10],ftB=[.36+swing,-.36,-.1],ftF=[.44-swing,-.34,.05],mixP=(p,q)=>lerp2(p,q,up),haB=mixP([.26,.13],[shB[0]-.16+w,shB[1]+.46]),haF=mixP([.36,.16],[shF[0]+.18-w,shF[1]+.45]);
  const g=lean*.5+.1;skater({hip,neck,lean,head:[neck[0]+.185*sin(g)+.012,neck[1]+.185*cos(g)],nod:.05*sin(t*TAU/5)+.10*up,bend:.3*(1-up),shB,shF,haB,haF,elB:joint(shB,haB,.27,.255,mix(-.6,.5,up)),elF:joint(shF,haF,.27,.255,mix(-.6,-.5,up)),ftB,ftF,hipB:[-.05,0],hipF:[.05,.01],knB,knF},look,far)
 }
-const SITTING=[[13.05,6],[59.4,7],[61.3,6],[41.02,8]];
+// Place along the shade layer and look of those who sit under the trees.
+const SITTING=[[TREES[0]+1.05,6],[TREES[1]-.6,7],[TREES[1]+1.3,8]];
+
+// Those who stand: [place, lane, look, side he faces, does he film]. up: both arms in the air.
+const STANDING=[[37.4,120,9,-1,1],[21.2,108,12,1,0],[54.9,116,13,1,0]];
+function stander(look,t,up,films){
+ const b=.008*sin(t*TAU/4),lean=films?.10-.10*up:-.03,hip=[.01*sin(t*TAU/8),.90+b],T=(u,v)=>[hip[0]+sin(lean)*v+cos(lean)*u,hip[1]+cos(lean)*v-sin(lean)*u],neck=T(0,.50),shB=T(-.15,.425),shF=T(.115,.425),g=lean+.04,w=up*.05*sin(t*TAU*1.6);
+ const haB=lerp2(films?[shB[0]+.44,shB[1]+.04+.02*sin(t*TAU/3)]:[shB[0]-.12,shB[1]-.44],[shB[0]-.16+w,shB[1]+.46],up),haF=lerp2(films?[shF[0]+.24,shF[1]-.12]:[shF[0]+.17,shF[1]-.42],[shF[0]+.18-w,shF[1]+.45],up),ftB=[-.17,0,0],ftF=[.15,0,0],hipB=[hip[0]-.055,.88+b],hipF=[hip[0]+.06,.88+b],q=[haB[0]+.10,haB[1]+.03];
+ // The board stands on its tail in front of him.
+ if(!films){const {x,y,s,D,dir}=FIG;stand(FIG.w,x+dir*.42*s,y-.42*s,s,D,dir);drawBoard({x:0,y:0,pitch:1.42,yaw:0,roll:-1.2,spin:0},LOOKS.board,1);stand(FIG.w,x,y,s,D,dir);FIG.haze=.05}
+ skater({hip,neck,lean,head:[neck[0]+.185*sin(g)+.012,neck[1]+.185*cos(g)],nod:.05*sin(t*TAU/6),bend:.1,shB,shF,haB,haF,elB:joint(shB,haB,.27,.255,-.6),elF:joint(shF,haF,.27,.255,-.6),ftB,ftF,hipB,hipF,knB:joint(hipB,[-.17,.115],.40,.40,.8),knF:joint(hipF,[.15,.115],.40,.40,.8)},look,1);
+ if(films)sharp([[q[0]-.03,q[1]-.07],[q[0]+.03,q[1]-.07],[q[0]+.03,q[1]+.09],[q[0]-.03,q[1]+.09]],[250,240,220],{shade:0,rim:0})
+}
 
 function pose(w,time,now){
  if(!w.strips)build(w);w.noise.set(w.still);
  const {L}=w,t=mod(now,JOURNEY),S=MAIN;w.clock=t;w.cam=SPEED*t;w.shadows=[];w.sparks=[];w.face=[];
  // LEAD
  const c=mod(t,LINE),place=(L.skater-L.vx)/S,start=w.cam-SPEED*c+place;w.lineAt=c;
- for(const n of w.boxCells||[])w.boxOn[n]=0;w.boxCells=[];for(const k of [-1,0,1])drawBox(w,start+k*GAP+PAD.from,start+k*GAP+PAD.to);
+ for(const n of w.boxCells||[])w.boxOn[n]=0;w.boxCells=[];for(const k of [-1,0,1]){drawBox(w,start+k*GAP+PAD.from,start+k*GAP+PAD.to);drawRail(w,start+k*GAP)}
  for(const g of w.gestures)if(!g.seen){g.seen=true;(w.calls=w.calls||[]).push({at:now,x:g.x,y:g.y})}
- w.calls=(w.calls||[]).filter(q=>now>=q.at&&now-q.at<12).slice(-8);const call=w.calls.at(-1),since=call?now-call.at:-1;
+ w.calls=(w.calls||[]).filter(q=>now>=q.at&&now-q.at<24).slice(-8);const call=w.calls.at(-1),since=call?now-call.at:-1;
  let s=lineState(c);
- // After a click he also pops one more trick, as soon as he is rolling on the flat.
- if(call){const at=call.pop??(call.pop=w.calls.find(q=>q.pop+TRICK_TO>now)?.pop??call.at+(c>3.95&&c<5.05?0:mod(3.98-c,LINE))+.95),u=now-at;if(u>TRICK_FROM&&u<TRICK_TO)s=blendState(s,trickState(u,0,s[9]),window01(TRICK_FROM,TRICK_FROM+.22,TRICK_TO-.3,TRICK_TO,u))}
- const y0=floorAt(S),bx=L.skater+s[9]*S,g=boxAt((c>LINE-1?c-LINE:c)*SPEED+s[9]),lift=max(0,s[10]-g-.09);w.lead={s,x:bx,y:y0-s[10]*S,ground:g,c};
+ // After a click he pops a kickflip where the next push would be: between two obstacles there is room for one or the other.
+ for(const q of w.calls){
+  if(q.pop===undefined){const last=w.calls.find(p=>p!==q&&p.pop+TRICK_TO>now);q.pop=last?null:now+min(...PUSHES.map(p=>mod(p+.05-c,LINE)))-TRICK_FROM}
+  if(q.pop===null)continue;const u=now-q.pop;if(u>TRICK_FROM&&u<TRICK_TO)s=blendState(s,trickState(u,0,s[9]),window01(TRICK_FROM,TRICK_FROM+.22,TRICK_TO-.3,TRICK_TO,u))
+ }
+ const y0=floorAt(S),bx=L.skater+s[9]*S,g=boxAt((c>LINE-1?c-LINE:c)*SPEED+s[9]),grind=c>RAIL[0]&&c<RAIL[1],lift=grind?0:max(0,s[10]-g-.09);w.lead={s,x:bx,y:y0-s[10]*S,ground:g,c};
  w.shadows.push([bx-26-lift*60,y0-g*S+4,S*(.60-.16*sat(lift)),S*.060,.62-.28*sat(lift),360]);
- stand(w,L.skater,y0,S,360);drawRider(s,LOOKS.lead,0,{air:sat(lift*1.6)*(c<.4||c>2.5&&c<2.85?-.6:1),blink:mod(t+.6,3.75)<.13,spin:t*SPEED/WHEEL,wind:.6});
- // Dust and sparks: where the tail or the nose strikes, where he lands and where his foot pushes.
- for(const [at,x,y,n,hot] of [[0,-.42,0,9,0],[.80,.25,PAD.h,7,1],[2.55,.40,PAD.h,9,1],[3.36,0,0,12,0],[4.76,.27,0,7,0]]){const age=c-at;if(age>=0&&age<.55)w.sparks.push([L.skater+(x-SPEED*age*.8)*S,y0-y*S,age/.55,n,hot,at])}
- // FRIENDS that roll along with him.
- const answersOf=(i,x,t1,rhythm)=>{
-  // Each friend decides once for each click: when he pops and what. Whoever is in the middle of a trick just finishes it.
-  const past=[];for(const q of w.calls){const pops=q.pops||(q.pops=[]);if(pops[i]===undefined){const at=q.at+.10+abs(x-q.x)/w.W*1.1+ANSWER;pops[i]=past.some(p=>at-ANSWER<p.at+TRICK_TO)||ownTrick(t1+at-now,rhythm,past.map(p=>at-p.at))?null:{at,kind:floor(hash(i+3,floor(q.at*7))*4)}}if(pops[i])past.push(pops[i])}
-  return past
- };
- const joinIn=(st,answers)=>{for(const p of answers){const u=now-p.at;if(u>-ANSWER&&u<TRICK_TO)st=blendState(st,trickState(u,p.kind),window01(-ANSWER,-.12,TRICK_TO-.25,TRICK_TO,u))}return st};
+ stand(w,L.skater,y0,S,360);drawRider(s,LOOKS.lead,0,{air:sat(lift*1.6)*(c<.4||c>2.5&&c<2.85||c>7.6&&c<7.9?-.6:1),blink:mod(t+.6,3.75)<.13,spin:grind?0:t*SPEED/WHEEL,wind:.6});
+ // Dust and sparks: where the tail or the nose strikes, where he lands and where his foot pushes. Steel on steel throws them all along the rail.
+ const burst=(at,x,y,n,hot)=>{const age=c-at;if(age>=0&&age<.55)w.sparks.push([L.skater+(x-SPEED*age*.8)*S,y0-y*S,age/.55,n,hot,at])};
+ for(const q of [[0,-.42,0,9,0],[.80,.25,PAD.h,7,1],[2.55,.40,PAD.h,9,1],[3.36,0,0,12,0],[NOLLIE,.44,0,9,0],[RAIL[0],.26,BAR.h,9,1],[RAIL[1],.26,BAR.h,7,1],[10.70,0,0,12,0]])burst(...q);
+ if(s[10]<.2)for(const p of PUSHES)burst(p+STROKE[0]+.02,.34,0,5,0);
+ for(let at=RAIL[0]+.12;at<RAIL[1];at+=.13)burst(at,.24,BAR.h,3,1);
+ // FRIENDS, each at his own spot.
  w.friends=[];
- L.crew.forEach(([lane,u,who,off],i)=>{
-  const wander=.045*w.W*sin(t*TAU/JOURNEY*(3+i%3)+off)+.012*w.W*sin(t*TAU/JOURNEY*(11+i)+i),x=u*w.W+wander,look=LOOKS.crew[who],spin=t*SPEED/WHEEL;
-  if(who===1){
-   // He carves the curved wall: up, over and down again.
-   const X=w.cam+(x-L.vx)/102,h=carve(t,X),e=.05,d=(carve(t+e,X+SPEED*e)-carve(t-e,X-SPEED*e))/(2*e*SPEED),y=floorAt(102)+4-h*102,low=1-sat(h/.9);
-   let st=blendState(rolling(t),lineState(7.0,flatGround,0),.25+.55*low*wallAt(X));st=joinIn(st,answersOf(i,x,t+off,RHYTHM[who]));
-   w.shadows.push([x-10,y+3,lane*.42,lane*.06,.55,lane,atan2(d,1)]);stand(w,x,y,lane,lane,1,atan2(d,1)*.95);FIG.haze=.06;drawRider(st,look,1,{spin});w.friends.push([x,y,who,h,st]);return
-  }
-  const answers=answersOf(i,x,t+off,RHYTHM[who]),st=joinIn(flatState(t+off,RHYTHM[who],answers.map(p=>now-p.at)),answers),y=floorAt(lane);w.shadows.push([x-8-st[10]*20,y+3,lane*.46,lane*.055,.55-.25*sat(st[10]-.1),lane]);
-  stand(w,x,y,lane,lane);FIG.haze=.05;drawRider(st,look,1,{spin});w.friends.push([x,y,who,st[10],st])
+ RIDERS.forEach((r,i)=>{
+  const p=riderPlace(r,t),x=spot(w,p.x,p.lane),seen=x>-160&&x<w.W+160;
+  // For each click he decides once when he answers and with what: as soon as there is room in what he is doing.
+  const answers=[];for(const q of w.calls){const pops=q.pops||(q.pops=[]);if(pops[i]===undefined){const t1=t+q.at-now,at=freeAt(r,t1+.45+(seen?abs(x-q.x)/w.W*.8:0),answers.map(a=>t+a.at-now));pops[i]=at===null?null:{at:at+now-t,kind:floor(hash(i+3,floor(q.at*7))*4)}}if(pops[i])answers.push(pops[i])}
+  if(!seen){w.friends.push([x,0,r.who,0,null,0]);return}
+  let st=riderState(r,t);
+  if(r.carve)st=blendState(st,lineState(14.5,flatGround,0),.25+.55*sat(1-p.h/.5)+.35*sat((p.h-.6)*2));
+  for(const a of answers){const u=now-a.at;if(u>-ANSWER&&u<TRICK_TO)st=blendState(st,trickState(u,a.kind),window01(-ANSWER,-.12,TRICK_TO-.25,TRICK_TO,u))}
+  const lane=p.lane,y=floorAt(lane)-p.h*lane,look=LOOKS.crew[r.who],f=p.face,air=sat(st[10]-.1);
+  w.shadows.push([x-8-st[10]*20,(r.who===0&&p.h>.2&&p.h<1?floorAt(lane):y)+3,lane*.46*max(.5,abs(f)),lane*.055,.55-.25*air,lane,r.carve||p.rot?p.rot:0]);
+  // While he turns round, the drawing narrows and opens on the other side.
+  stand(w,x,y,lane,lane,1,p.rot);FIG.dir=(f<0?-1:1)*max(.30,abs(f));FIG.haze=.05;drawRider(st,look,1,{spin:t*abs(p.go)/WHEEL});w.friends.push([x,y,r.who,st[10],st,p.h,p.face])
  });
- // The one on the ramp, going to and fro as we pass.
- {const p=rampPose(t),s1=w.strips.park.s,x=pin(w,'park',p.x);if(x>-200&&x<w.W+200){
-  const y=floorAt(102)-p.y*s1-3,tuck=p.air?1:sat(p.y/1.4),st=blendState(rolling(t),lineState(7.15,flatGround,0),.35+.6*tuck);stand(w,x,y,102,102.6,1,p.rot);
+ // The one in the half-pipe. After a click the next airs go higher.
+ {const hang=now-mod(t,LAP/2),p=rampPose(t,w.calls.some(q=>hang>=q.at&&hang<q.at+5)?1.55:1.05),s1=w.strips.park.s,x=pin(w,'park',p.x);w.rampX=x;if(x>-200&&x<w.W+200){
+  const y=floorAt(102)-p.y*s1-3,tuck=p.air?1:sat(p.y/1.4),st=blendState(rolling(t),lineState(14.7,flatGround,0),.35+.6*tuck);stand(w,x,y,102,102.6,1,p.rot);
   // In the air he turns round his own axis, so the drawing narrows and opens on the other side.
-  FIG.dir=(p.face<0?-1:1)*max(.30,abs(p.face));if(p.air){st[7]=.10;st[8]=-.42;st[5]=-.46;st[6]=.10}FIG.haze=.04;drawRider(st,LOOKS.crew[5],1,{spin:t*4});w.shadows.push([x-6,floorAt(102)+2,44,5,.4,102]);w.rampX=x}}
- // Those who sit and watch: arms up when he lands the 360 flip next to them, or when you click.
+  FIG.dir=(p.face<0?-1:1)*max(.30,abs(p.face));if(p.air){st[7]=.10;st[8]=-.42;st[5]=-.46;st[6]=.10}FIG.haze=.04;drawRider(st,LOOKS.crew[5],1,{spin:t*4});w.shadows.push([x-6,floorAt(102)+2,44,5,.4,102])}}
+ // Those who watch: arms up when he makes something hard next to them, or when you click.
+ const cheer=x=>max(max(window01(.75,1.0,2.0,2.5,c),window01(8.7,9.0,10.7,11.3,c))*(abs(x-L.skater)<w.W*.48?1:0),...w.calls.map(q=>window01(.10,.35,2.6,3.1,now-q.at-abs(x-q.x)/w.W*.6)));w.crowd=[];
  SITTING.forEach(([X,who],i)=>{
-  const x=pin(w,'shade',X);if(x<-160||x>w.W+160)return;const joy=max(window01(.75,1.0,2.0,2.5,c)*(abs(x-L.skater)<w.W*.48?1:0),...w.calls.map(q=>window01(.15,.4,2.6,3.1,now-q.at-abs(x-q.x)/w.W))),bench=i===3;
-  stand(w,x,floorAt(170)-(bench?84:142),158,170.6,i===2?-1:1);sitter(LOOKS.crew[who],t+i*1.7,joy,1);
-  // His board leans on the ledge.
-  if(!bench){stand(w,x-(i===2?-110:110),floorAt(170)-66,165,170.7);drawBoard({x:0,y:0,pitch:1.32,yaw:0,roll:-1.35,spin:0},LOOKS.board,1)}
+  const x=pin(w,'shade',X);if(x<-160||x>w.W+160)return;const joy=cheer(x);w.crowd.push(joy);
+  stand(w,x,floorAt(170)-142,158,170.6,i===2?-1:1);sitter(LOOKS.crew[who],t+i*1.7,joy,1);
+  // The board leans on the ledge.
+  stand(w,x-(i===2?-110:110),floorAt(170)-66,165,170.7);drawBoard({x:0,y:0,pitch:1.32,yaw:0,roll:-1.35,spin:0},LOOKS.board,1)
  });
+ for(const [X,lane,who,side,films] of STANDING){const x=spot(w,X,lane);if(x<-160||x>w.W+160)continue;const joy=max(films?window01(15.3,15.6,16.8,17.4,mod(t,20)):cheer(x),...w.calls.map(q=>window01(.10,.35,2.2,2.7,now-q.at-abs(x-q.x)/w.W*.6)));w.crowd.push(joy);w.shadows.push([x-6,floorAt(lane)+2,lane*.34,lane*.05,.5,lane]);stand(w,x,floorAt(lane),lane,lane,side);FIG.haze=.05;stander(LOOKS.crew[who],t,joy,films)}
  // A click shows at once where you touched.
  w.mark=call&&since<.8?[call.x,call.y,since]:null
 }
 
 function ambient(w){
  const {raw,shade,noise,grain,top,sky,strips:S,cols:C,rows:R,depth,width:N,boxOn,box,cw,ch,floor:ground,floorTop}=w;
- const list=['close','shade','park','fence','trees','city','clouds'].map(n=>{const s=S[n];return {...s,off:mod(shiftOf(w,s.s),s.cols),id:n}});
+ const list=['close','shade','court','park','fence','trees','city','clouds'].map(n=>{const s=S[n];return {...s,off:mod(shiftOf(w,s.s),s.cols),id:n}});
  for(let j=0;j<R;j++){
   const g=j>=floorTop?ground[j-floorTop]:null,sr=(j+.5)*ch,rowS=g?g.cols*cw/TILE:0,off=g?mod(shiftOf(w,rowS),g.cols):0,front=[],back=[];for(const s of list)if(j>=s.top&&j<s.top+s.rows)(s.depth>=102?front:back).push(s);
   for(let i=0;i<C;i++){
